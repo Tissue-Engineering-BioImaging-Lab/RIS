@@ -127,31 +127,31 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
   # ============================================================================
   # == Assertion Test
   # ** image_ type
-  if not np.issubdtype(image_.dtype, np.integer):
+
+  if not np.issubdtype( image_.dtype, np.integer ):
     raise AssertionError(
-      "Gray Level Coocurance Matrix can only be calculated with graylevel images  ."
-      "Convert the image to graylevel."
+      "Criterias only accept graylevel images."
     )
 
   assert image_.dtype == np.uint8, "Image must be an 8-bit image."
 
   # ** Create results folder
-  _current_dir = pathlib.Path(__file__).parent.resolve()
-  _parent_dir = _current_dir.parent.parent.parent
-  _results_folder =  pathlib.Path( _parent_dir / "results" )
-
-  os.makedirs(_results_folder, exist_ok=True)
-  assert os.path.isdir(_results_folder), "Results folder could not be created."
+  current_dir = pathlib.Path(__file__).parent.resolve()
+  parent_dir = current_dir.parent
+  results_folder =  os.path.join( parent_dir, "results" )
+  clean_file_name_ = file_name_.split( "." )[0]
+  os.makedirs( results_folder, exist_ok=True)
+  assert os.path.isdir( results_folder ), "Results folder could not be created."
 
   # ============================================================================
   # == Criteria of optimal ROI
   
-  criteria_metric = str(arg_.get("Criteria", "classic-constrast"))
-  window_scale = float(arg_.get("Window Scale", 0.3))
-  jump_step = float(arg_.get("Jump Step", 1.0))
-  num_samples = int(arg_.get("Number Samples", 5))
-  rank = best_worst = bool(arg_.get("Rank", True))
-  # ! implement other rankings : median, mean, random
+  criteria_metric = str( arg_.get( "Criteria", "classic-contrast" ) )
+  window_scale = float( arg_.get( "Window Scale", 0.3 ) )
+  jump_step = float( arg_.get( "Jump Step", 1.0 ) )
+  num_samples = int( arg_.get( "Number Samples", 5 ) )
+  rank = best_worst = bool( arg_.get("Rank", True ) )
+  plot_rois = bool( arg_.get( "Plot", True ) )
   best_worst = False if rank == 'lowest' else True
 
   hashmap_arg_to_function = {
@@ -174,6 +174,7 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
 
   # ============================================================================
   # == Calculate optimal Window Size
+
   # ! Pre calculate the optimal window size and optimal jump step 
   window_size, jump_step = calculate_optimal_window( image_, window_scale, jump_step )
   window_size_x, window_size_y = window_size[0], window_size[1]
@@ -212,78 +213,88 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
     'weight': 'normal',
     'size': 8,
   }
+  pad = 0.00
+  if plot_rois:
 
-
-  for row, col, values_list in optimal_windows:
-    
+    idx = 0
+    fig, ax = plt.subplots( 1,1, figsize=(15, 5))
     image_with_square = np.copy( image_ )
-    
-    fig, ax = plt.subplots( 1,2, figsize=(15, 5))
-    
-    top_left = ( row, col )
-    thickness = (2,2)  
 
-    bottom_right = (
-      row + window_size_x,
-      col + window_size_x
-    )
+    for row, col, values_list in optimal_windows:
 
-    rr, cc = ski.draw.rectangle_perimeter(
-      start=top_left,
-      end=bottom_right,
-      shape=image_with_square.shape,
-      clip=True,
-    )
+      top_left = ( row, col )
 
-    mask_thick = ski.morphology.dilation(
-      image_with_square, ski.morphology.footprint_rectangle( thickness )
-    )
+      bottom_right = (
+        row + window_size_x,
+        col + window_size_x
+      )
 
-    image_with_square[rr, cc] = 255
+      rr, cc = ski.draw.rectangle_perimeter(
+        start=top_left,
+        end=bottom_right,
+        shape=image_with_square.shape,
+        clip=True,
+      )
 
-    ax[0].text(
-      bottom_right[1], bottom_right[0],
-      f'{criteria_metric}: {values_list[0]:.2f}',
-      fontdict=font,
-      bbox = dict( facecolor='white', alpha=0.75 ),
-      ha='right',
-      va='bottom'
-    )
+      image_with_square[rr, cc] = 255
 
+      ax.text(
+        bottom_right[1], bottom_right[0],
+        f'{criteria_metric}: {values_list[0]:.2f}',
+        fontdict=font,
+        # bbox = dict( facecolor='black', alpha=1.0, edgecolor='none' ),
+        ha='right',
+        va='bottom'
+      )
 
-    ax[0].imshow( image_with_square, cmap='gray' )
-    ax[0].axis('off')
+      ax.imshow( image_with_square, cmap='gray' )
+      ax.axis('off')
 
-    ax[1].imshow( values_list[1] ,cmap = 'gray') 
-    ax[1].axis('off')
+      # ax[1].imshow( values_list[1] ,cmap = 'gray') 
+      # ax[1].axis('off')
 
-    plt.axis('off')
-    plt.tight_layout()
-    
+      plt.axis('off')
+
+      plt.tight_layout(
+        pad = pad,
+        w_pad = pad,
+        h_pad = pad,
+      )
+
+      plt.subplots_adjust(
+        wspace = pad,
+        hspace = pad,
+      )
+
+      idx += 1
+
     # ! Save as TIF as well
     # ! Save each ROI independently in different files
     fig.savefig(
-      f"{_results_folder}/{file_name_}.jpg",
+      f"{results_folder}/{clean_file_name_}_{criteria_metric}_{idx}.jpg",
       dpi = 600,
       bbox_inches = 'tight',
-      pad_inches = 0,
+      pad_inches = pad,
       transparent = True
     )
     # plt.show()
-  
+    plt.close( fig )
+  # -- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
   roi_masks = [ values_list[1] for row, col, values_list in optimal_windows ]
+
   mask_names = [
-    f"{file_name_}_auto-roi_{criteria_metric}_{values_list[0]}"
+    f"{clean_file_name_}_auto-roi_{criteria_metric}_{values_list[0]}"
     for row, col, values_list in optimal_windows
   ]
-  
-  zipped_masks = list(zip( roi_masks, mask_names ))
 
-  [
-    save_segmented_masks( roi_mask, roi_name, f"{_results_folder}" )
-    for roi_mask, roi_name in zipped_masks
-  ]
-  
+  zipped_masks = list( zip( roi_masks, mask_names ) )
+
+  # [
+  #   save_segmented_masks( roi_mask, roi_name, f"{results_folder}" )
+  #   for roi_mask, roi_name in zipped_masks
+  # ]
+
   return roi_masks
 
 # ==============================================================================

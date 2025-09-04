@@ -18,7 +18,6 @@ def save_segmented_masks(
   results_path_dir = os.path.join( save_path_ )
   os.makedirs(results_path_dir, exist_ok=True)
 
-  
   mask_name = str( mask_name_ )
 
   mask_name = mask_name.replace(" ", "_")[:40]
@@ -26,6 +25,7 @@ def save_segmented_masks(
   tif_mask_path = os.path.join(
     results_path_dir, f"{file_name}_{mask_name}.tif"
   )
+  
   jpg_mask_path = os.path.join(
     results_path_dir, f"{file_name}_{mask_name}.jpg"
   )
