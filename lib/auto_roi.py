@@ -1,11 +1,11 @@
 
 import os as os
 import numpy as np
+import scipy as sp
 import skimage as ski
 import icecream as ic
 import pathlib as pathlib
 import matplotlib.pyplot as plt
-
 from .save_segmented_masks import save_segmented_masks
 
 # ==============================================================================
@@ -39,17 +39,12 @@ def calculate_contrast_classic( window_ ):
   return contrast_classic
 
 # - ----------------------------------------------------------------------------
-def calculate_contrast_michelson( window_ ):
-  I_max = np.max(window_)
-  I_min = np.min(window_)
-  contrast = (I_max - I_min) / (I_max + I_min ) if (I_max + I_min) != 0 else 0
-  return contrast
-
-# - ----------------------------------------------------------------------------
 def calculate_image_snr( window_ ):
   avg_int = np.mean(window_)
   std_int = np.std(window_)
-  image_snr = avg_int**2/std_int**2
+  
+  image_snr = float( avg_int**2/std_int**2 ) if std_int != 0.0 else 0.0
+  
   return image_snr
 
 # - ----------------------------------------------------------------------------
@@ -62,11 +57,15 @@ def calculate_image_energy( window_ ):
 
 # - ----------------------------------------------------------------------------
 def calculate_image_entropy( window_ ):
-  window_size = window_.shape[0]
-  image_entropy = ski.filters.rank.entropy(
-    window_,
-    ski.morphology.footprint_rectangle((window_size, window_size))
+  bins = 256
+  histogram, _ = np.histogram(
+    window_.ravel(),
+    bins=bins,
+    range=(0, bins)
   )
+  prob_dist = histogram / histogram.sum()
+  image_entropy = sp.stats.entropy( prob_dist, base=2)
+
   return image_entropy
 
 # - ----------------------------------------------------------------------------
@@ -130,7 +129,7 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
 
   if not np.issubdtype( image_.dtype, np.integer ):
     raise AssertionError(
-      "Criterias only accept graylevel images."
+      "This method only accept graylevel images."
     )
 
   assert image_.dtype == np.uint8, "Image must be an 8-bit image."
@@ -141,18 +140,19 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
   results_folder =  os.path.join( parent_dir, "results" )
   clean_file_name_ = file_name_.split( "." )[0]
   os.makedirs( results_folder, exist_ok=True)
+
   assert os.path.isdir( results_folder ), "Results folder could not be created."
 
   # ============================================================================
   # == Criteria of optimal ROI
-  
+
   criteria_metric = str( arg_.get( "Criteria", "classic-contrast" ) )
   window_scale = float( arg_.get( "Window Scale", 0.3 ) )
   jump_step = float( arg_.get( "Jump Step", 1.0 ) )
   num_samples = int( arg_.get( "Number Samples", 5 ) )
-  rank = best_worst = bool( arg_.get("Rank", True ) )
+  rank = best_worst = str( arg_.get("Rank", "lowest" ) )
   plot_rois = bool( arg_.get( "Plot", True ) )
-  best_worst = False if rank == 'lowest' else True
+  best_worst = False if rank.lower() == 'lowest' else True
 
   hashmap_arg_to_function = {
     "glcm-homogenity" : calculate_glcm_homogenity,
@@ -163,10 +163,9 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
     "signal-entropy" : calculate_image_entropy,
     "signal-snr" : calculate_image_snr,
     "classic-contrast" : calculate_contrast_classic,
-    "michelson-contrast" : calculate_contrast_michelson,
     # ** In case you forget again the classical constrast is the variance. 
     # ** You keep forgeting that the variance is not being represented here,
-    # ** but it is in the contrast. 
+    # ** but it is in the contrast.
   }
 
   # ! To implement UX: Raised AssertionError must trigger GUI pop-ups.
@@ -187,14 +186,15 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
   auto_rois = {}
 
   for i in np.arange( 0, windows.shape[0], jump_step_x ):
+    
     for j in np.arange( 0, windows.shape[1], jump_step_y ):
-      # ** I need to save and return these windows! 
+      
       window = windows[i, j]
       criteria = criteria_function( window )
       auto_rois[(i, j)] = [criteria, window]
 
   sorted_optimal_rois = sorted(
-    auto_rois.items(), key=lambda item: item[1], reverse=best_worst
+    auto_rois.items(), key=lambda item: item[1][0], reverse=best_worst 
   )[:num_samples]
 
   optimal_windows = [
@@ -240,7 +240,7 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
 
       ax.text(
         bottom_right[1], bottom_right[0],
-        f'{criteria_metric}: {values_list[0]:.2f}',
+        f'{values_list[0]:.2f}',
         fontdict=font,
         # bbox = dict( facecolor='black', alpha=1.0, edgecolor='none' ),
         ha='right',
@@ -270,16 +270,21 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
 
     # ! Save as TIF as well
     # ! Save each ROI independently in different files
+    ski.io.imsave(
+      f"{results_folder}/{clean_file_name_}_{criteria_metric}_{idx}.png",
+      image_with_square
+    )
+
     fig.savefig(
-      f"{results_folder}/{clean_file_name_}_{criteria_metric}_{idx}.jpg",
+      f"{results_folder}/{clean_file_name_}_{criteria_metric}_{idx}.png",
       dpi = 600,
       bbox_inches = 'tight',
       pad_inches = pad,
       transparent = True
     )
-    # plt.show()
+
     plt.close( fig )
-  # -- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  # ! ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
   roi_masks = [ values_list[1] for row, col, values_list in optimal_windows ]
 

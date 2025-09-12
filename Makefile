@@ -23,3 +23,6 @@ install: $(REQUIREMENTS)
 
 run:
 	$(VENV_DIR)/bin/python $(MAIN_1)
+
+update-requirements:
+	$(VENV_DIR)/bin/pip freeze > $(REQUIREMENTS)

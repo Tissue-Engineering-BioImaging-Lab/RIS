@@ -1,12 +1,11 @@
 
+import cv2 as cv2 
 import numpy as np
 
 # //                                                                            
 def convert_to_8_bit( image_ ):
 
-  perc_1 = np.percentile(image_, 1)
-  perc_99 = np.percentile(image_, 99)
-  image = np.clip((image_ - perc_1) * 255 / (perc_99 - perc_1), 0, 255).astype(np.uint8)
+  image = cv2.convertScaleAbs(image_)
 
   return image
 
@@ -21,7 +20,8 @@ if __name__ == "__main__":
   image[30:50, 50:70] = 65535.//2
 
   print( image.dtype )
-
+  exit(1)
+  
   result = convert_to_8_bit( image )
 
   print( result.dtype )

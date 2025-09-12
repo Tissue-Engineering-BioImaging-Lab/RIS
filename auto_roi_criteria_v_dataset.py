@@ -4,37 +4,66 @@ import numpy as np
 import skimage as ski
 import matplotlib.pyplot as plt
 import lib as lib
+import tqdm as tqdm
 
 # //                                                                            
 
 def main():
+  
+  criterias = [
+    "glcm-homogenity",
+    "glcm-energy",
+    "glcm-entropy",
+    "glcm-contrast",
+    "signal-energy",
+    "signal-entropy",
+    "signal-snr",
+    "classic-contrast",
+  ]
 
-  shg_tif_path = "../00_image_datasets/josh_dataset/Lung/7017_20M_NA/"
-  fluor_jpg_path = "../00_image_datasets/tunde_dataset/clean_auto_roi/full_channels/2d_plate4/"
+  # main_folder = "../00_image_datasets/tunde_dataset/clean_auto_roi/full_channels/2d_plate4/"
+  # main_folder = "../00_image_datasets/josh_dataset/Lung/7017_20M_NA/"
+  main_folder = "../00_image_datasets/synthetic_images/auto_roi/"
+  
 
-  main_folder = fluor_jpg_path
 
-  for file in os.listdir( main_folder ):
-
+  for file in tqdm.tqdm( os.listdir( main_folder ) ):
+    
     path_to_file = f"{main_folder}{file}"
     path_to_file = os.path.join( main_folder, file )
-    rgb_image = ski.io.imread( path_to_file )
-    image = cv2.cvtColor( rgb_image, cv2.COLOR_RGB2GRAY )
 
-    # plt.imshow( image, cmap="gray" )
-    # plt.tight_layout( pad=0.01 )
-    # plt.axis( "off" )
-    # plt.show()
-    # plt.close()
+    image_format = path_to_file.split(".")[-1]
+    
+    # Josh
+    if image_format == "tif":
+      image = lib.load_tif_image( path_to_file )
 
-    # image = lib.load_tif_image( path_to_file )
-    args = {
-      "Criteria": "glcm-homogenity",
-      "Plot" : True,
-    }
+    # Tunde
+    elif image_format == "jpg":
+      rgb_image = ski.io.imread( path_to_file )
+      image = cv2.cvtColor( rgb_image, cv2.COLOR_RGB2GRAY )
 
-    lib.calculate_auto_roi( image, args, file )
+    # Synthetic
+    elif image_format == "png":
+      image = ski.io.imread( path_to_file, as_gray = True  )
+      # image = lib.convert_to_8_bit( raw_image )
 
+    else:
+      raise ValueError( f"{path_to_file} is not a valid image file." )
+
+    for criteria in criterias :
+      
+      rank = "highest" if criteria not in [ "glcm-homogenity","glcm-energy" ] else "lowest"
+      args = {
+        "Criteria": criteria,
+        "Window Scale": 0.1,
+        "Jump Step": 1.0,
+        "Number Samples": 3,
+        "Rank": rank, # Implement Average rank 
+        "Plot" : True,
+      }
+
+      lib.calculate_auto_roi( image, args, file )
 
 # //                                                                            
 
