@@ -35,97 +35,140 @@ def calculate_optimal_window( image_ , scale_=0.4, jump_=0.1 ):
 # ==============================================================================
 # == Criterias
 def calculate_contrast_classic( window_ ):
-  contrast_classic = np.std(window_)
+  
+  if ski.exposure.is_low_contrast( window_ ):
+    contrast_classic = 0
+  
+  else:
+    contrast_classic = np.std( window_ )
+
   return contrast_classic
 
 # - ----------------------------------------------------------------------------
 def calculate_image_snr( window_ ):
-  avg_int = np.mean(window_)
-  std_int = np.std(window_)
   
-  image_snr = float( avg_int**2/std_int**2 ) if std_int != 0.0 else 0.0
+  if ski.exposure.is_low_contrast( window_ ):
+    image_snr = 0
+  
+  else:
+    avg_int = np.mean( window_ )
+    std_int = np.std( window_ )
+    
+    image_snr = float( avg_int**2/std_int**2 ) if std_int != 0.0 else 0.0
   
   return image_snr
 
 # - ----------------------------------------------------------------------------
 def calculate_image_energy( window_ ):
-  edges_x = ski.filters.sobel_h( window_ )
-  edges_y = ski.filters.sobel_v( window_ )
+  if ski.exposure.is_low_contrast( window_ ):
+    image_energy = 0
 
-  image_energy = np.sum( np.sqrt(edges_x**2 + edges_y**2) )
+  else:
+    edges_x = ski.filters.sobel_h( window_ )
+    edges_y = ski.filters.sobel_v( window_ )
+
+    image_energy = np.sum( np.sqrt(edges_x**2 + edges_y**2) )
+
   return image_energy
 
 # - ----------------------------------------------------------------------------
 def calculate_image_entropy( window_ ):
-  bins = 256
-  histogram, _ = np.histogram(
-    window_.ravel(),
-    bins=bins,
-    range=(0, bins)
-  )
-  prob_dist = histogram / histogram.sum()
-  image_entropy = sp.stats.entropy( prob_dist, base=2)
+  
+  if ski.exposure.is_low_contrast( window_ ):
+    image_entropy = 0
+  
+  else:
+    bins = 256
+    histogram, _ = np.histogram(
+      window_.ravel(),
+      bins=bins,
+      range=(0, bins)
+    )
+    prob_dist = histogram / histogram.sum()
+    image_entropy = sp.stats.entropy( prob_dist, base=2)
 
   return image_entropy
 
 # - ----------------------------------------------------------------------------
 def calculate_glcm_homogenity( window_ ):
   # ! Substitute with our homemade method 
-  glcm = ski.feature.graycomatrix(
-    window_,
-    [1],
-    [0, np.pi/4, np.pi/2, 3*np.pi/4],
-    levels=256,
-    symmetric=True
-  )
-  glcm_homogenity = np.mean( ski.feature.graycoprops( glcm, 'homogeneity' ) )
+  if ski.exposure.is_low_contrast( window_ ):
+    glcm_homogenity = 0
+
+  else:
+    glcm = ski.feature.graycomatrix(
+      window_,
+      [1],
+      [0, np.pi/4, np.pi/2, 3*np.pi/4],
+      levels=256,
+      symmetric=True
+    )
+    glcm_homogenity = np.mean( ski.feature.graycoprops( glcm, 'homogeneity' ) )
+
   return glcm_homogenity
 
 # - ----------------------------------------------------------------------------
 def calculate_glcm_energy( window_ ):
   # ! Substitute with our homemade method 
-  glcm = ski.feature.graycomatrix(
-    window_,
-    [1],
-    [0, np.pi/4, np.pi/2, 3*np.pi/4],
-    levels=256,
-    symmetric=True
-  )
-  glcm_energy = np.mean( ski.feature.graycoprops( glcm, 'energy' ) )
+  if ski.exposure.is_low_contrast( window_ ):
+    glcm_energy = 0
+
+  else:
+    glcm = ski.feature.graycomatrix(
+      window_,
+      [1],
+      [0, np.pi/4, np.pi/2, 3*np.pi/4],
+      levels=256,
+      symmetric=True
+    )
+    glcm_energy = np.mean( ski.feature.graycoprops( glcm, 'energy' ) )
+
   return glcm_energy
 
 # - ----------------------------------------------------------------------------
 def calculate_glcm_contrast( window_ ):
   # ! Substitute with our homemade method 
-  glcm = ski.feature.graycomatrix(
-    window_,
-    [1],
-    [0, np.pi/4, np.pi/2, 3*np.pi/4],
-    levels=256,
-    symmetric=True
-  )
-  glcm_contrast = np.mean( ski.feature.graycoprops( glcm, 'contrast' ) )
+  
+  if ski.exposure.is_low_contrast( window_ ):
+    glcm_contrast = 0
+
+  else:
+    glcm = ski.feature.graycomatrix(
+      window_,
+      [1],
+      [0, np.pi/4, np.pi/2, 3*np.pi/4],
+      levels=256,
+      symmetric=True
+    )
+    glcm_contrast = np.mean( ski.feature.graycoprops( glcm, 'contrast' ) )
+
   return glcm_contrast
 
 # - ----------------------------------------------------------------------------
 def calculate_glcm_entropy( window_ ):
   # ! Substitute with our homemade method 
-  glcm = ski.feature.graycomatrix(
-    window_,
-    [1],
-    [0, np.pi/4, np.pi/2, 3*np.pi/4],
-    levels=256,
-    symmetric=True
-  )
-  glcm_entropy = np.mean( ski.feature.graycoprops( glcm, 'entropy' ) )
+  
+  if  ski.exposure.is_low_contrast( window_ ):
+    glcm_entropy = 0
+
+  else:
+    glcm = ski.feature.graycomatrix(
+      window_,
+      [1],
+      [0, np.pi/4, np.pi/2, 3*np.pi/4],
+      levels=256,
+      symmetric=True
+    )
+    glcm_entropy = np.mean( ski.feature.graycoprops( glcm, 'entropy' ) )
 
   return glcm_entropy
 
 # ==============================================================================
+# == Main Function
 def calculate_auto_roi(	image_,	arg_,	file_name_):
   # ============================================================================
   # == Assertion Test
-  # ** image_ type
+  # - Image_ type
 
   if not np.issubdtype( image_.dtype, np.integer ):
     raise AssertionError(
@@ -134,7 +177,7 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
 
   assert image_.dtype == np.uint8, "Image must be an 8-bit image."
 
-  # ** Create results folder
+  # - Create results folder
   current_dir = pathlib.Path(__file__).parent.resolve()
   parent_dir = current_dir.parent
   results_folder =  os.path.join( parent_dir, "results" )
@@ -319,7 +362,7 @@ def auto_roi( image_list_, arg_, file_name_ ):
   return results_list
 
 # ==============================================================================
-
+# == Unit test
 if __name__ == "__main__":
 
   image = np.zeros((100, 100), dtype=int)

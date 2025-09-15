@@ -42,6 +42,10 @@ venv/
 logs/
 *.log
 
+# Results and Backups
+backup/
+*.zip
+
 # Files
 *.pdf
 

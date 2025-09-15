@@ -2,14 +2,14 @@
 import cv2 as cv2 
 import numpy as np
 
-# //                                                                            
+# ==============================================================================
 def convert_to_8_bit( image_ ):
 
-  image = cv2.convertScaleAbs(image_)
+  image = cv2.convertScaleAbs( image_ )
 
-  return image
+  return image.astype( np.uint8 )
 
-# //                                                                            
+# ==============================================================================
 
 if __name__ == "__main__":
 
@@ -18,9 +18,6 @@ if __name__ == "__main__":
   image[50:70, 50:70] = 65535.
   image[50:70, 30:50] = 65535.//2
   image[30:50, 50:70] = 65535.//2
-
-  print( image.dtype )
-  exit(1)
   
   result = convert_to_8_bit( image )
 
