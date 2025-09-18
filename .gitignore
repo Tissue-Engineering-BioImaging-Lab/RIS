@@ -48,10 +48,12 @@ backup/
 
 # Files
 *.pdf
+*.csv
 
 # Images
 *.czi
 *.tif
+*.png
 *.tiffile
 *.jpg
 

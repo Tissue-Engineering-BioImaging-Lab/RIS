@@ -12,8 +12,6 @@ main_file_2 := "auto_roi_criteria_v_window_size.py"
 
 sep := "\n<----------------------------------------------------------------->\n"
 
-# Default recipe
-default: restart-project run
 
 # TO DO
 # Show operating system
@@ -55,23 +53,31 @@ update-requirements:
 	@{{venv_dir}}/bin/pip freeze > {{requirements}}
 	@echo " {{sep}} Python dependencies updated ✅ {{sep}}"
 
-# Run the main Python script
-run:
-	@echo " {{sep}} Running Python script...💿 {{sep}} "
-	just run_1
-	echo "\n"
-	just run_2
-	@echo " {{sep}} Python script run ✅ {{sep}} "
 
-run_1:
-	@echo " {{sep}} Run first analysis {{main_file_1}}...💿 {{sep}} "
-	@time {{venv_dir}}/bin/python {{main_file_1}}
-	@echo " {{sep}} Finished first analysis...💿 {{sep}} "
-
-run_2:
-	@echo " {{sep}} Run Second analysis {{main_file_2}}...💿 {{sep}} "
-	@time {{venv_dir}}/bin/python {{main_file_2}}
-	@echo " {{sep}} Finished second analysis...💿 {{sep}} "
+# run module:
+# 	if {{module}} == "1" {\
+# 		@echo " {{sep}} Run first analysis {{main_file_1}}...💿 {{sep}} "\
+# 		@time {{venv_dir}}/bin/python {{main_file_1}}\
+# 		@echo " {{sep}} Finished first analysis...💿 {{sep}} "\
+# 	}	else if {{module}} == "2" {\
+# 		@echo " {{sep}} Run Second analysis {{main_file_2}}...💿 {{sep}} "\
+# 		@time {{venv_dir}}/bin/python {{main_file_2}}\
+# 		@echo " {{sep}} Finished second analysis...💿 {{sep}} "\
+# 	}\
+# Run analysis over datasets
+run module:
+	@if [ "{{module}}" = "1" ]; then \
+		echo " {{sep}} Run first analysis {{main_file_1}}...💿 {{sep}} "; \
+		time {{venv_dir}}/bin/python {{main_file_1}}; \
+		echo " {{sep}} Finished first analysis...💿 {{sep}} "; \
+	elif [ "{{module}}" = "2" ]; then \
+		echo " {{sep}} Run Second analysis {{main_file_2}}...💿 {{sep}} "; \
+		time {{venv_dir}}/bin/python {{main_file_2}}; \
+		echo " {{sep}} Finished second analysis...💿 {{sep}} "; \
+	else \
+		echo "Error: Invalid mode."; \
+		exit 1; \
+	fi
 
 # Run with PyPy
 pypy:

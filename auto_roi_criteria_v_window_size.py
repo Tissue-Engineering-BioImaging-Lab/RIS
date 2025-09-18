@@ -4,6 +4,7 @@ import cv2 as cv2
 import numpy as np
 import tqdm as tqdm
 import skimage as ski
+import icecream as ic
 import matplotlib.pyplot as plt
 
 # ==============================================================================
@@ -21,10 +22,19 @@ def main():
     "classic-contrast",
   ]
 
-  main_folder = "../00_image_dataset s/tunde_dataset/clean_auto_roi/full_channels/2d_plate4/"
-  # main_folder = "../00_image_datasets/josh_dataset/Lung/7017_20M_NA/"
-  # main_folder = "../00_image_datasets/synthetic_images/auto_roi/"
-  # main_folder = "../00_image_datasets/Nadia_SHG/preprocessed/"
+  tunde_dapi_folder = "../00_image_datasets/tunde_dataset/clean_auto_roi/full_channels/2d_plate4/"
+  tunde_mtdr_folder = "../00_image_datasets/tunde_dataset/clean_auto_roi/full_channels/2d_plate4/"
+  tunde_phalloidin_folder = "../00_image_datasets/tunde_dataset/clean_auto_roi/full_channels/2d_plate4/"
+  josh_folder = "../00_image_datasets/josh_dataset/Lung/7017_20M_NA/"
+  synthetic_folder = "../00_image_datasets/synthetic_images/auto_roi/"
+  nadia_20x_folder = "../00_image_datasets/Nadia_SHG/preprocessed/"
+
+  # main_folder = tunde_dapi_folder
+  # main_folder = tunde_mtdr_folder
+  # main_folder = tunde_phalloidin_folder
+  main_folder = josh_folder
+  # main_folder = synthetic_folder
+  # main_folder = nadia_20x_folder
 
   for file in tqdm.tqdm( os.listdir( main_folder ) ):
 
@@ -50,23 +60,29 @@ def main():
     else:
       raise ValueError( f"{path_to_file} is not a valid image file." )
 
-    criteria = "glcm-homogenity"
 
-    for window_scale in [ 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 ]:
+    # if criteria in [ "glcm-homogenity","glcm-energy", "signal-entropy" ]:
+    #   rank = "highest"
 
-      for jump_step in [ 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 ]:
+    # criteria = "signal-entropy"
+    criteria = "classic-contrast"
+    rank = "highest"
+    window_scale = 0.1
+    jump_step = 0.05
 
-          rank = "highest" if criteria not in [ "glcm-homogenity","glcm-energy" ] else "lowest"
-          args = {
-            "Criteria": criteria,
-            "Window Scale": window_scale,
-            "Jump Step": jump_step,
-            "Number Samples": 3,
-            "Rank": rank, # Implement Average rank
-            "Plot" : True,
-          }
+    # for window_scale in np.arange( 0.1, 1.0, 0.1 ):
+    # for jump_step in np.arange( 0.1, 1.0, 0.25 ):
 
-          lib.calculate_auto_roi( image, args, file )
+    args = {
+      "Criteria": criteria,
+      "Window Scale": window_scale,
+      "Jump Step": jump_step,
+      "Number Samples": 5,
+      "Rank": rank, # Implement Average rank
+      "Plot" : True,
+    }
+
+    lib.calculate_auto_roi( image, args, file )
 
 # ==============================================================================
 # == Unit test

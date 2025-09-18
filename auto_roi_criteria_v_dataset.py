@@ -61,7 +61,9 @@ def main():
 
     for criteria in criterias :
 
-      rank = "highest" if criteria not in [ "glcm-homogenity","glcm-energy" ] else "lowest"
+      rank = "highest"
+      if criteria in [ "glcm-homogenity","glcm-energy" ]: rank = "lowest" 
+
       args = {
         "Criteria": criteria,
         "Window Scale": 0.1,
