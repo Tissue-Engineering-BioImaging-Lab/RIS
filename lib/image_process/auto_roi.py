@@ -6,19 +6,15 @@ import scipy as sp
 import copy as copy
 import pandas as pd
 import skimage as ski
-import icecream as ic
 import pathlib as pathlib
 import matplotlib.pyplot as plt
 from .save_segmented_masks import save_segmented_masks
 # ==============================================================================
 # >> CONSTANTS
-OUTPUT_FORMAT = 'png'
+OUTPUT_FORMAT = '.svg'
 DEFEAULT_NOISE_SD = 0.3
 DEFEAULT_NOISE_SNR = 5.0
 COR_THRESHOLD = 0.3
-# ==============================================================================
-lib.logger.LoggerFactory.configure()
-log = lib.logger.LoggerFactory.get_logger()
 # ==============================================================================
 # >> Optimal Window Size
 def calculate_window_shape( image_ , scale_=0.4, jump_=0.1 ):
@@ -36,7 +32,6 @@ def calculate_window_shape( image_ , scale_=0.4, jump_=0.1 ):
   jump_step = ( int(window_size[0]*jump_), int(window_size[1]*jump_) )
 
   return window_size, jump_step
-
 # ==============================================================================
 # >> Criterias
 def calculate_contrast_classic( window_ ):
@@ -44,7 +39,6 @@ def calculate_contrast_classic( window_ ):
   contrast_classic = np.std( window_ )
 
   return contrast_classic
-
 # - ----------------------------------------------------------------------------
 def calculate_image_snr( window_ ):
 
@@ -54,7 +48,6 @@ def calculate_image_snr( window_ ):
   image_snr = float( avg_int**2 /std_int**2 ) if std_int != 0.0 else 0.0
 
   return image_snr
-
 # - ----------------------------------------------------------------------------
 def calculate_image_energy( window_ ):
 
@@ -64,7 +57,6 @@ def calculate_image_energy( window_ ):
   image_energy = np.sum( np.sqrt(edges_x**2 + edges_y**2) )
 
   return image_energy
-
 # - ----------------------------------------------------------------------------
 def calculate_image_entropy( window_ ):
 
@@ -78,7 +70,6 @@ def calculate_image_entropy( window_ ):
   image_entropy = sp.stats.entropy( prob_dist, base=2)
 
   return image_entropy
-
 # - ----------------------------------------------------------------------------
 def calculate_glcm_homogenity( window_ ):
   # ! Substitute with our homemade method
@@ -93,7 +84,6 @@ def calculate_glcm_homogenity( window_ ):
   glcm_homogenity = np.mean( ski.feature.graycoprops( glcm, 'homogeneity' ) )
 
   return glcm_homogenity
-
 # - ----------------------------------------------------------------------------
 def calculate_glcm_energy( window_ ):
   # ! Substitute with our homemade method
@@ -108,7 +98,6 @@ def calculate_glcm_energy( window_ ):
   glcm_energy = np.mean( ski.feature.graycoprops( glcm, 'energy' ) )
 
   return glcm_energy
-
 # - ----------------------------------------------------------------------------
 def calculate_glcm_contrast( window_ ):
   # ! Substitute with our homemade method
@@ -123,7 +112,6 @@ def calculate_glcm_contrast( window_ ):
   glcm_contrast = np.mean( ski.feature.graycoprops( glcm, 'contrast' ) )
 
   return glcm_contrast
-
 # - ----------------------------------------------------------------------------
 def calculate_glcm_entropy( window_ ):
   # ! Substitute with our homemade method
@@ -138,7 +126,6 @@ def calculate_glcm_entropy( window_ ):
   glcm_entropy = np.mean( ski.feature.graycoprops( glcm, 'entropy' ) )
 
   return glcm_entropy
-
 # ==============================================================================
 def plot_rois_location(
     image_,
@@ -188,7 +175,7 @@ def plot_rois_location(
       clip=True,
     )
 
-    image_with_square[rr, cc] = 255
+    image_with_square[rr, cc,0] = 255
 
     ax.text(
       bottom_right[1], bottom_right[0],
@@ -199,7 +186,7 @@ def plot_rois_location(
       va='bottom'
     )
 
-    ax.imshow( image_with_square, cmap='gray' )
+    ax.imshow( image_with_square )
     ax.axis('off')
 
     plt.tight_layout(
@@ -223,7 +210,6 @@ def plot_rois_location(
   )
 
   plt.close( fig )
-
 # ==============================================================================
 def analyze_auto_roi(
   optimal_windows_,
@@ -256,12 +242,10 @@ def analyze_auto_roi(
     f"{results_folder_}/{clean_file_name_}_{criteria_metric_}_{window_scale_:.2f}.csv",
     index=False
   )
-
 # ==============================================================================
 def are_correlated_pearson( old_roi_, new_roi_ ):
   pcc, p_value =  ski.measure.pearson_corr_coeff( old_roi_, new_roi_ )
   return False if np.abs( pcc ) < COR_THRESHOLD else True
-
 # ==============================================================================
 def are_correlated_fft( old_roi_, new_roi_ ):
 
@@ -274,12 +258,10 @@ def are_correlated_fft( old_roi_, new_roi_ ):
 
   correlation = correlation / (old_roi_.shape[0] * old_roi_.shape[1])
   return correlation
-
 # ==============================================================================
 def are_manders_overlap_coefficient( old_roi_, new_roi_ ):
   moc = ski.measure.manders_coloc_coeff( old_roi_, new_roi_ )
   return False if np.abs( moc ) < COR_THRESHOLD else True
-
 # ==============================================================================
 def intercept( old_roi_, new_roi_, roi_size_ ):
 
@@ -289,7 +271,6 @@ def intercept( old_roi_, new_roi_, roi_size_ ):
   distance = np.sqrt( (old_roi[0] - new_roi[0])**2 + (old_roi[1] - new_roi[1])**2 )
 
   return True if distance < roi_size_ else False
-
 # ==============================================================================
 def remove_correlated_roi( roi_dict_, best_worst_, num_samples_ ):
 
@@ -342,7 +323,6 @@ def remove_correlated_roi( roi_dict_, best_worst_, num_samples_ ):
 
   assert len( final_result_window ) > 0, "No uncorrelated ROI found!"
   return final_result_window
-
 # ==============================================================================
 def remove_zero_sd_roi( roi_list_ ):
   '''
@@ -364,7 +344,6 @@ def remove_zero_sd_roi( roi_list_ ):
   assert len( valid_rois ) > 0, "No valid ROI found!"
 
   return valid_rois
-
 # ==============================================================================
 # def is_similar(  old_roi_, new_roi_ ):
 #   # REF: https://scikit-image.org/docs/0.25.x/auto_examples/transform/plot_ssim.html
@@ -374,6 +353,8 @@ def remove_zero_sd_roi( roi_list_ ):
 # ==============================================================================
 # == Main Function
 def calculate_auto_roi(	image_,	arg_,	file_name_):
+  
+  log = lib.logger.LoggerFactory.get_logger()
 
   # - Assert Image_ type and bit  size
 
@@ -497,9 +478,7 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
   # ]
 
   return auto_rois
-
 # ==============================================================================
-
 def auto_roi( image_list_, arg_, file_name_ ):
 
   assert len( image_list_) >= 1, f"""
@@ -512,11 +491,10 @@ def auto_roi( image_list_, arg_, file_name_ ):
   results_list = calculate_auto_roi(image, arg_, file_name_ )
 
   return results_list
-
 # ==============================================================================
 # == Unit test
 if __name__ == "__main__":
-
+  
   image = np.zeros((100, 100), dtype=int)
   image[30:50, 30:50] = 255
   image[50:70, 50:70] = 255
@@ -539,5 +517,4 @@ if __name__ == "__main__":
     arg_ = arg,
     file_name_ = "test_image.png"
   )
-
 # ==============================================================================

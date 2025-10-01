@@ -4,14 +4,13 @@ import lib as lib
 # ==============================================================================
 RESULTS_FOLDER = "./results/stats"
 # ==============================================================================
-lib.logger.LoggerFactory.configure()
-log = lib.logger.LoggerFactory.get_logger()
-# ==============================================================================
 def read_dataset( path_to_dir_, dataset_name_ ):
 
+  log = lib.logger.LoggerFactory.get_logger()
+  
   dataset_raw = pd.DataFrame({})
 
-  assert os.makedirs( RESULTS_FOLDER, exist_ok=True ) is None, log.debug( f"Unable to create {results_folder} folder." )
+  assert os.makedirs( RESULTS_FOLDER, exist_ok=True ) is None, log.debug( f"Unable to create {RESULTS_FOLDER} folder." )
 
   for file in os.listdir( path_to_dir_ ):
 
@@ -59,6 +58,7 @@ def read_dataset( path_to_dir_, dataset_name_ ):
   log.info( f"Dataset columns: {dataset_raw.columns}" )
   log.info( f"Dataset describe: \n{dataset_raw.describe()}" )
   log.info( f"Dataset lost entries: {initial_size - final_size}" )
+
   # todo : better describe of categorical variables
 
   assert dataset_raw.shape[0] > 0, log.debug( f"Fail to load dataset {dataset_raw} is empty" )
@@ -68,5 +68,9 @@ def read_dataset( path_to_dir_, dataset_name_ ):
 # ==============================================================================
 # >> Unit test
 if __name__ == "__main__":
+  
+  import logging as logging
+
+  log = lib.logger.LoggerFactory.configure( level_= logging.DEBUG )
   # read_dataset(  )
   pass

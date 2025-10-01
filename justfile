@@ -23,9 +23,9 @@ sep := "\n<----------------------------------------------------------------->\n"
 # Reinstall project from scratch
 restart-project:
 	@echo " {{sep}} Reinstalling Project...💿 {{sep}} "
-	just clean
-	@rm -rf {{venv_dir}}
-	just install
+	@just clean
+	@rm -rf "{{venv_dir}}"
+	@just install
 	@echo " {{sep}} Reinstalled Project ✅ {{sep}} "
 
 # Clean up results directory
@@ -38,8 +38,9 @@ clean:
 # Install Python dependencies
 install:
 	@echo " {{sep}} Installing Python dependencies...💿 {{sep}} "
-	@mkdir -p {{results_dir}}
 	@python3 -m venv {{venv_dir}}
+	@mkdir -p {{results_dir}}
+	@mkdir -p {{varlog}}
 	@{{venv_dir}}/bin/pip install --upgrade pip
 	@{{venv_dir}}/bin/pip install -r {{requirements}}
 	@echo " {{sep}} Python dependencies installed  ✅ {{sep}}"
@@ -61,11 +62,13 @@ update-requirements:
 help:
 	@just --list
 
-# Run analysis over datasets
-run module:
+# Run main scripts
+run module log_level="":
 	@echo " {{sep}} Running  {{module}}...💿 {{sep}} ";
-	@(time {{venv_dir}}/bin/python {{module}}) 2>&1 | tee "{{varlog}}{{module}}_{{today}}.log";
-	@echo " {{sep}} Finished ...💿 {{sep}} ";
+	@LOG_FLAG=""; \
+	if [ -n "{{log_level}}" ]; then LOG_FLAG="--log {{log_level}}"; fi; \
+	(time {{venv_dir}}/bin/python {{module}} $LOG_FLAG) 2>&1 | tee "{{varlog}}{{module}}_{{today}}.log";
+	@echo " {{sep}} Finished ...✅ {{sep}} ";
 
 # Run with PyPy
 
@@ -79,8 +82,9 @@ run module:
 # Delete the project and backup results
 delete-project:
 	@echo " {{sep}} Deleting Project...💿 {{sep}} "
+	@just backup-project
+	@just backup-results
 	@rm -rf {{venv_dir}}
-	just backup-results
 	@echo " {{sep}} Project deleted ✅ {{sep}} "
 
 # Backup results into a zip file

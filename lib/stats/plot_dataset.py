@@ -1,15 +1,11 @@
-from turtle import color
-
-from pyparsing import alphas
 import lib as lib 
 import matplotlib.pyplot as plt
 # ==============================================================================
 RESULTS_FOLDER = "./results/plots"
 # ==============================================================================
-lib.logger.LoggerFactory.configure()
-log = lib.logger.LoggerFactory.get_logger()
-# ==============================================================================
 def plot_dataset( dataset_, dataset_name_ ):
+
+  log = lib.logger.LoggerFactory.get_logger()
 
   unique_labels = dataset_[ 'Criteria' ].unique()
   numerical_cols = dataset_.select_dtypes( include = [ 'number' ] ).columns

@@ -1,16 +1,31 @@
+
 import os as os
 import lib as lib
 import pandas as pd
+import tqdm as tqdm
 # ==============================================================================
 RESULTS_FOLDER = "./results/stats"
+# ==============================================================================
+import argparse as arg
+import logging as logging
+parser = arg.ArgumentParser( description="Log Level" )
+parser.add_argument(
+  '--log',
+  type = str,
+  choices = ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'],
+  default = 'WARNING',
+  help = "Set log level output to console"
+)
+args = parser.parse_args()
+level_ = getattr( logging, args.log.upper(), logging.WARNING )
+# ==============================================================================
+lib.logger.LoggerFactory.configure( level_ = level_ )
+log = lib.logger.LoggerFactory.get_logger( __name__ )
 # ==============================================================================
 import git as git
 version = len( list( git.Repo(".").iter_commits( 'HEAD' ) ) )
 released = 0
 patched = 0
-# ==============================================================================
-lib.logger.LoggerFactory.configure()
-log = lib.logger.LoggerFactory.get_logger()
 # ==============================================================================
 import datetime as dt
 __author__    = f"Guilherme Contesini dos Santos"
@@ -43,28 +58,30 @@ def main():
     large_synthetic_images
   ]
 
-  # ! Assert that directories exist
-  for path_to_dir in list_data_dir:
+  for path_to_dir in tqdm.tqdm( list_data_dir ):
+    
     assert os.path.isdir(path_to_dir), f"{path_to_dir} is not a valid directory."
     log.debug( f"{path_to_dir} is a valid directory." )
 
-  path_to_dir = nadia_shg
-  dataset_name = path_to_dir.split( "/" )[-1].split("_")[0]
-  log.debug( f"Dataset name: {dataset_name}" )
+    dataset_name = path_to_dir.split( "/" )[-1].split("_")[0]
+    log.debug( f"Dataset name: {dataset_name}" )
 
-  if os.path.isfile( '{RESULTS_FOLDER}/{dataset_name}_raw_df.csv' ):
-    dataset_00 = pd.read_csv( '{RESULTS_FOLDER}/{dataset_name}' )
-  else:
-    dataset_00 = lib.stats.read_dataset( path_to_dir, dataset_name )
+    if os.path.isfile( '{RESULTS_FOLDER}/{dataset_name}_raw_df.csv' ):
+      dataset_00 = pd.read_csv( '{RESULTS_FOLDER}/{dataset_name}' )
+    else:
+      dataset_00 = lib.stats.read_dataset( path_to_dir, dataset_name )
 
-  if os.path.isfile( '{RESULTS_FOLDER}/{dataset_name}_clean_df.csv' ):
-    dataset_01 = pd.read_csv( '{RESULTS_FOLDER}/{dataset_name}_clean_df.csv' )
-  else:
-    dataset_01 = lib.stats.standardize_dataset( dataset_00, dataset_name )
+    if os.path.isfile( '{RESULTS_FOLDER}/{dataset_name}_clean_df.csv' ):
+      dataset_01 = pd.read_csv( '{RESULTS_FOLDER}/{dataset_name}_clean_df.csv' )
+    else:
+      dataset_01 = lib.stats.standardize_dataset( dataset_00, dataset_name )
 
-  lib.stats.plot_dataset( dataset_01, dataset_name )
-  # export_dataset( dataset_01, dataset_name )
+    lib.stats.plot_dataset( dataset_01, dataset_name )
 
+    log.info(f"Analysis of {dataset_name} Done")
+
+  log.info("End analyze_criteria_v_window_size.py")
 # ==============================================================================
 if __name__ == "__main__":
+  
   main()
