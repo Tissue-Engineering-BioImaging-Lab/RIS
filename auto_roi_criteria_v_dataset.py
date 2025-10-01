@@ -60,24 +60,7 @@ def main():
 
     image_format = path_to_file.split(".")[-1]
     
-    # Josh
-    if image_format == "tif":
-      image = lib.image_process.load_tif_image( path_to_file )
-
-    # Tunde
-    elif image_format == "jpg":
-      image = ski.io.imread( path_to_file )
-      image = ski.util.img_as_float( image )
-
-    # Synthetic
-    elif image_format == "png":
-      image = ski.io.imread( path_to_file, as_gray = True  )
-      # image = lib.convert_to_8_bit( raw_image )
-
-    else:
-      raise ValueError( f"{path_to_file} is not a valid image file." )
-    
-    image = lib.image_process.convert_to_8_bit( image )
+    image = lib.image_process.load_any_image( path_to_file )
 
     for criteria in criterias :
 
@@ -86,7 +69,7 @@ def main():
       args = {
         "Criteria": criteria,
         "Window Scale": 0.1,
-        "Jump Step": 1.0,
+        "Jump Step": 0.025,
         "Number Samples": 3,
         "Rank": rank, # Implement Average rank 
         "Plot" : True,

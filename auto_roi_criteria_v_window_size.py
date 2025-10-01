@@ -1,14 +1,11 @@
+
 import os as os
 import lib as lib
-import cv2 as cv2
 import numpy as np
 import tqdm as tqdm
 import skimage as ski
 import icecream as ic
-import matplotlib.pyplot as plt
-
 # ==============================================================================
-
 def main():
 
   criterias = [
@@ -56,24 +53,7 @@ def main():
       path_to_file = f"{main_folder}{file}"
       path_to_file = os.path.join( main_folder, file )
 
-      image_format = path_to_file.split(".")[-1]
-
-      # Josh and Nadia
-      if image_format == "tif":
-        image = lib.load_tif_image( path_to_file )
-
-      # Tunde
-      elif image_format == "jpg":
-        rgb_image = ski.io.imread( path_to_file )
-        image = cv2.cvtColor( rgb_image, cv2.COLOR_RGB2GRAY )
-
-      # Synthetic
-      elif image_format == "png":
-        image = ski.io.imread( path_to_file, as_gray = True  )
-        # image = lib.convert_to_8_bit( image )
-
-      else:
-        raise ValueError( f"{path_to_file} is not a valid image file." )
+      image = lib.image_process.load_any_image( path_to_file )
 
       for window_scale in np.arange( 0.1, 1.0, 0.1 ):
 
@@ -86,7 +66,7 @@ def main():
           "Plot" : True,
         }
 
-        lib.calculate_auto_roi( image, args, file )
+        lib.image_process.calculate_auto_roi( image, args, file )
 
 # ==============================================================================
 # == Unit test

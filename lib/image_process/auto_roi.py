@@ -10,13 +10,13 @@ import pathlib as pathlib
 import matplotlib.pyplot as plt
 from .save_segmented_masks import save_segmented_masks
 # ==============================================================================
-# >> CONSTANTS
+# == CONSTANTS
 OUTPUT_FORMAT = '.svg'
-DEFEAULT_NOISE_SD = 0.3
-DEFEAULT_NOISE_SNR = 5.0
+DEFEAULT_NOISE_SD = 0.2
+INTERCEPT_THRESHOLD = np.sqrt(2)
 COR_THRESHOLD = 0.3
 # ==============================================================================
-# >> Optimal Window Size
+# == Optimal Window Size
 def calculate_window_shape( image_ , scale_=0.4, jump_=0.1 ):
   '''
     Returns the optimal window size and jump step
@@ -33,7 +33,7 @@ def calculate_window_shape( image_ , scale_=0.4, jump_=0.1 ):
 
   return window_size, jump_step
 # ==============================================================================
-# >> Criterias
+# == Criterias
 def calculate_contrast_classic( window_ ):
 
   contrast_classic = np.std( window_ )
@@ -148,11 +148,17 @@ def plot_rois_location(
     'size': 8,
   }
 
-  pad = 0.00
-
   idx = 0
+  pad = 0.00
+  line_thickness = 5
+
   fig, ax = plt.subplots( 1,1, figsize=(15, 15))
-  image_with_square = np.copy( image_ )
+
+  if len(image_.shape) == 2:
+    image_with_square = np.stack([image_] * 3, axis=-1)
+
+  else:
+    image_with_square = np.copy(image_)
 
   for key, value in optimal_windows_.items():
 
@@ -164,24 +170,27 @@ def plot_rois_location(
     top_left = ( row, col )
 
     bottom_right = (
-      row + window_size_x_,
-      col + window_size_x_
+      row + window_size_x_ ,
+      col + window_size_x_ 
     )
 
-    rr, cc = ski.draw.rectangle_perimeter(
-      start=top_left,
-      end=bottom_right,
-      shape=image_with_square.shape,
-      clip=True,
-    )
+    for offset in np.arange( line_thickness ):
 
-    image_with_square[rr, cc,0] = 255
+      rr, cc = ski.draw.rectangle_perimeter(
+        start = (top_left[0] - offset, top_left[1] - offset),
+        end = (bottom_right[0] + offset, bottom_right[1] + offset),
+        shape = image_with_square.shape[:2],
+        clip = True,
+      )
+
+      image_with_square[rr, cc, 0] = 255 # - Red channel
+      image_with_square[rr, cc, 1] = 0   # - Green channel
+      image_with_square[rr, cc, 2] = 0   # - Blue channel
 
     ax.text(
       bottom_right[1], bottom_right[0],
       f'{criteria:.4f}',
       fontdict=font,
-      # bbox = dict( facecolor='black', alpha=1.0, edgecolor='none' ),
       ha='right',
       va='bottom'
     )
@@ -200,7 +209,6 @@ def plot_rois_location(
       hspace = pad,
     )
 
-  # plt.show()
   fig.savefig(
     f"{results_folder_}/{clean_file_name_}_{criteria_metric_}_{window_scale_}.{OUTPUT_FORMAT}",
     dpi = 600,
@@ -270,7 +278,7 @@ def intercept( old_roi_, new_roi_, roi_size_ ):
 
   distance = np.sqrt( (old_roi[0] - new_roi[0])**2 + (old_roi[1] - new_roi[1])**2 )
 
-  return True if distance < roi_size_ else False
+  return True if distance < roi_size_*INTERCEPT_THRESHOLD else False
 # ==============================================================================
 def remove_correlated_roi( roi_dict_, best_worst_, num_samples_ ):
 
@@ -431,12 +439,10 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
   # auto_rois
 
   # ! remove nearby correlated ROIs
-  # auto_rois = remove_zero_sd_roi( auto_rois )
   auto_rois = remove_correlated_roi( auto_rois, best_worst, num_samples )
-  # ic.ic( auto_rois )
-  # optimal_windows = [
-  #   (int(key[0]), int(key[1])), values) for key, values in auto_rois
-  # ]
+
+  # ============================================================================
+  # == Analyze the results
 
   analyze_auto_roi(
     auto_rois,
@@ -447,35 +453,28 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
   )
 
   # ============================================================================
-  # == Plot the ROI windows
+  # == Plot and Save the ROIs
+  plot_rois_location(
+    image_ = image_ ,
+    optimal_windows_ = auto_rois ,
+    window_size_x_ = window_size_x ,
+    criteria_metric_ = criteria_metric ,
+    results_folder_ = results_folder ,
+    clean_file_name_ = clean_file_name_ ,
+    window_scale_ = window_scale
+  )
 
-  if plot_rois:
-    plot_rois_location(
-      image_ = image_ ,
-      optimal_windows_ = auto_rois ,
-      window_size_x_ = window_size_x ,
-      criteria_metric_ = criteria_metric ,
-      results_folder_ = results_folder ,
-      clean_file_name_ = clean_file_name_ ,
-      window_scale_ = window_scale
-    )
+  rois_names = [
+    f"{clean_file_name_}_auto-roi_{criteria_metric}_{values_list[0]}"
+    for row, col, values_list in auto_rois
+  ]
 
-  # ============================================================================
-  # == Save the ROI masks
-  # roi_masks = [ values_list[1] for keys, values_list in auto_rois. items() ]
+  zipped_rois = list( zip( auto_rois, rois_names ) )
 
-
-  # mask_names = [
-  #   f"{clean_file_name_}_auto-roi_{criteria_metric}_{values_list[0]}"
-  #   for row, col, values_list in auto_rois
-  # ]
-
-  # zipped_masks = list( zip( roi_masks, mask_names ) )
-
-  # [
-  #   save_segmented_masks( roi_mask, roi_name, f"{results_folder}" )
-  #   for roi_mask, roi_name in zipped_masks
-  # ]
+  [
+    save_segmented_masks( rois, roi_name, f"{results_folder}" )
+    for rois, roi_name in zipped_rois
+  ]
 
   return auto_rois
 # ==============================================================================

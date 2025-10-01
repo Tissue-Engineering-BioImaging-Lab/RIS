@@ -1,52 +1,53 @@
 import os
 import numpy as np
 import matplotlib.pyplot as plt
-import tifffile as tif
+import PIL as pil
 from .convert_to_8_bit import convert_to_8_bit
-
+# ==============================================================================
+RESULTS_FOLDER = "./results/stats"
+OUTPUT_FORMAT = "svg"
+TIF_OUTPUT_FORMAT = "tif"
 # ==============================================================================
 def save_segmented_masks(
-    mask_,
-    mask_name_,
+    image_,
+    image_name_,
     save_path_
   ):
   ''' 
-  It save one file at a time.
+  Function that saves image as TIF files.
   '''
+
   file_name = os.path.splitext(os.path.basename(save_path_))[0]
 
-  results_path_dir = os.path.join( save_path_ )
-  os.makedirs(results_path_dir, exist_ok=True)
+  os.makedirs( RESULTS_FOLDER, exist_ok=True )
 
-  mask_name = str( mask_name_ )
+  image_name = str( image_name_ )
 
-  mask_name = mask_name.replace(" ", "_")[:40]
+  image_name = image_name.replace(" ", "_")[:40]
 
-  tif_mask_path = os.path.join(
-    results_path_dir, f"{file_name}_{mask_name}.tif"
+  tif_image_path = os.path.join(
+    RESULTS_FOLDER, f"{file_name}_{image_name}.{TIF_OUTPUT_FORMAT}"
   )
   
-  jpg_mask_path = os.path.join(
-    results_path_dir, f"{file_name}_{mask_name}.ong"
+  jpg_image_path = os.path.join(
+    RESULTS_FOLDER, f"{file_name}_{image_name}.{OUTPUT_FORMAT}"
   )
   
-  mask = mask_.astype(np.float32)
+  image = image_.astype(np.float32)
 
-  converted_image = convert_to_8_bit( mask )
+  converted_image = convert_to_8_bit( image )
 
   # Saving .tif did not worked 
   #   Pillow
   #   Scikit image 
   #   matplotlib
-
-  tif.imwrite(tif_mask_path, converted_image, photometric="minisblack")
-  plt.imsave(jpg_mask_path, mask, cmap='gray', format='jpg')
+  image.save("output_image.tiff", format="TIFF")
+  image.imwrite(tif_image_path, converted_image, photometric="minisblack")
+  plt.imsave(jpg_image_path, image, cmap='gray', format=f'{OUTPUT_FORMAT}')
 
   return True
 # ==============================================================================
 # == Unittest
-# ! Passed the test 8-Jun-2025
-
 if __name__ == "__main__":
 
   import icecream as ic

@@ -26,7 +26,6 @@ class LoggerFactory:
     cls._console_level = level_
     cls._configured = True
 
-
   @classmethod
   def get_logger( cls, name_ = None ) -> logging.Logger:
     """
