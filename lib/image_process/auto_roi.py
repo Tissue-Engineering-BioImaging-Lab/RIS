@@ -1,10 +1,6 @@
 
-from curses import window
-import dis
-from operator import index
 import os as os
-from turtle import pos
-from cv2 import sqrt
+import lib as lib
 import numpy as np
 import scipy as sp
 import copy as copy
@@ -14,15 +10,17 @@ import icecream as ic
 import pathlib as pathlib
 import matplotlib.pyplot as plt
 from .save_segmented_masks import save_segmented_masks
-
 # ==============================================================================
-# == CONSTANTS
+# >> CONSTANTS
 OUTPUT_FORMAT = 'png'
 DEFEAULT_NOISE_SD = 0.3
+DEFEAULT_NOISE_SNR = 5.0
 COR_THRESHOLD = 0.3
-
 # ==============================================================================
-# == Optimal Window Size
+lib.logger.LoggerFactory.configure()
+log = lib.logger.LoggerFactory.get_logger()
+# ==============================================================================
+# >> Optimal Window Size
 def calculate_window_shape( image_ , scale_=0.4, jump_=0.1 ):
   '''
     Returns the optimal window size and jump step
@@ -40,7 +38,7 @@ def calculate_window_shape( image_ , scale_=0.4, jump_=0.1 ):
   return window_size, jump_step
 
 # ==============================================================================
-# == Criterias
+# >> Criterias
 def calculate_contrast_classic( window_ ):
 
   contrast_classic = np.std( window_ )
@@ -53,7 +51,7 @@ def calculate_image_snr( window_ ):
   avg_int = np.mean( window_ )
   std_int = np.std( window_ )
 
-  image_snr = float( avg_int/std_int ) if std_int != 0.0 else 0.0
+  image_snr = float( avg_int**2 /std_int**2 ) if std_int != 0.0 else 0.0
 
   return image_snr
 
@@ -149,7 +147,7 @@ def plot_rois_location(
     criteria_metric_,
     results_folder_,
     clean_file_name_,
-    file_name_,
+    window_scale_,
   ):
 
   """
@@ -215,10 +213,9 @@ def plot_rois_location(
       hspace = pad,
     )
 
-    idx += 1
-  plt.show()
+  # plt.show()
   fig.savefig(
-    f"{results_folder_}/{clean_file_name_}_{criteria_metric_}_{idx}.{OUTPUT_FORMAT}",
+    f"{results_folder_}/{clean_file_name_}_{criteria_metric_}_{window_scale_}.{OUTPUT_FORMAT}",
     dpi = 600,
     bbox_inches = 'tight',
     pad_inches = pad,
@@ -443,8 +440,8 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
     for col in np.arange( 0, windows.shape[ 1 ], jump_step_y ):
 
       window_roi = windows[ row, col ]
-      # if np.std( window_roi ) < DEFEAULT_NOISE_SD:
-      #   continue
+      if np.std( window_roi ) < DEFEAULT_NOISE_SD:
+        continue
       criteria = criteria_function( window_roi )
       auto_rois[(row, col)] = [criteria, window_roi]
 
@@ -453,20 +450,20 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
   # auto_rois
 
   # ! remove nearby correlated ROIs
-  auto_rois = remove_zero_sd_roi( auto_rois )
+  # auto_rois = remove_zero_sd_roi( auto_rois )
   auto_rois = remove_correlated_roi( auto_rois, best_worst, num_samples )
   # ic.ic( auto_rois )
   # optimal_windows = [
   #   (int(key[0]), int(key[1])), values) for key, values in auto_rois
   # ]
 
-  # analyze_auto_roi(
-  #   auto_rois,
-  #   criteria_metric,
-  #   window_scale,
-  #   results_folder,
-  #   clean_file_name_
-  # )
+  analyze_auto_roi(
+    auto_rois,
+    criteria_metric,
+    window_scale,
+    results_folder,
+    clean_file_name_
+  )
 
   # ============================================================================
   # == Plot the ROI windows
@@ -479,7 +476,7 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
       criteria_metric_ = criteria_metric ,
       results_folder_ = results_folder ,
       clean_file_name_ = clean_file_name_ ,
-      file_name_ = file_name_
+      window_scale_ = window_scale
     )
 
   # ============================================================================

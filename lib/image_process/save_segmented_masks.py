@@ -29,6 +29,7 @@ def save_segmented_masks(
   jpg_mask_path = os.path.join(
     results_path_dir, f"{file_name}_{mask_name}.ong"
   )
+  
   mask = mask_.astype(np.float32)
 
   converted_image = convert_to_8_bit( mask )

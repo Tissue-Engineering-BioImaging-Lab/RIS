@@ -1,17 +1,19 @@
 # Justfile
 
 # Variables
+today := `date +'%e-%b-%y_%H-%M-%S'`
 version := "0.0.1"
 venv_dir := "venv"
+pypy_venv_dir := "pypy-venv"
 requirements := "requirements.txt"
-results_dir := "results"
-backup_results_dir := "backup/results"
-backup_project_dir := "backup/project"
+results_dir := "results/simulation/"
+backup_results_dir := "var/backup/results"
+varlog := "var/log/"
+backup_project_dir := "var/backup/project"
 main_file_1 := "auto_roi_criteria_v_dataset.py"
 main_file_2 := "auto_roi_criteria_v_window_size.py"
 
 sep := "\n<----------------------------------------------------------------->\n"
-
 
 # TO DO
 # Show operating system
@@ -30,6 +32,7 @@ restart-project:
 clean:
 	@echo " {{sep}} Cleaning {{results_dir}} directory...💿 {{sep}} "
 	@if [ -d "{{results_dir}}" ]; then rm -rf {{results_dir}}/*; fi
+	@if [ -d "{{varlog}}" ]; then rm -rf {{varlog}}/*; fi
 	@echo " {{sep}} Clean Project ✅ {{sep}} "
 
 # Install Python dependencies
@@ -46,6 +49,7 @@ add module:
 	@echo " {{sep}} Adding module...💿 {{sep}} "
 	@{{venv_dir}}/bin/pip install {{module}}
 	@echo " {{sep}} {{module}} added to the project ✅ {{sep}}"
+	just update-requirements
 
 # Update Python dependencies
 update-requirements:
@@ -53,39 +57,24 @@ update-requirements:
 	@{{venv_dir}}/bin/pip freeze > {{requirements}}
 	@echo " {{sep}} Python dependencies updated ✅ {{sep}}"
 
+# Show all the setup scripts in justfile
+help:
+	@just --list
 
-# run module:
-# 	if {{module}} == "1" {\
-# 		@echo " {{sep}} Run first analysis {{main_file_1}}...💿 {{sep}} "\
-# 		@time {{venv_dir}}/bin/python {{main_file_1}}\
-# 		@echo " {{sep}} Finished first analysis...💿 {{sep}} "\
-# 	}	else if {{module}} == "2" {\
-# 		@echo " {{sep}} Run Second analysis {{main_file_2}}...💿 {{sep}} "\
-# 		@time {{venv_dir}}/bin/python {{main_file_2}}\
-# 		@echo " {{sep}} Finished second analysis...💿 {{sep}} "\
-# 	}\
 # Run analysis over datasets
 run module:
-	@if [ "{{module}}" = "1" ]; then \
-		echo " {{sep}} Run first analysis {{main_file_1}}...💿 {{sep}} "; \
-		time {{venv_dir}}/bin/python {{main_file_1}}; \
-		echo " {{sep}} Finished first analysis...💿 {{sep}} "; \
-	elif [ "{{module}}" = "2" ]; then \
-		echo " {{sep}} Run Second analysis {{main_file_2}}...💿 {{sep}} "; \
-		time {{venv_dir}}/bin/python {{main_file_2}}; \
-		echo " {{sep}} Finished second analysis...💿 {{sep}} "; \
-	else \
-		echo "Error: Invalid mode."; \
-		exit 1; \
-	fi
+	@echo " {{sep}} Running  {{module}}...💿 {{sep}} ";
+	@(time {{venv_dir}}/bin/python {{module}}) 2>&1 | tee "{{varlog}}{{module}}_{{today}}.log";
+	@echo " {{sep}} Finished ...💿 {{sep}} ";
 
 # Run with PyPy
-pypy:
-	@echo " {{sep}} Running Python script with PyPy...💿 {{sep}} "
-	@time {{venv_dir}}/bin/python -m pypy3 {{main_file_1}}
-	@echo "\n"
-	@time {{venv_dir}}/bin/python -m pypy3 {{main_file_2}}
-	@echo " {{sep}} Python script run with PyPy ✅ {{sep}} "
+
+# pypy:
+# 	@echo " {{sep}} Running Python script with PyPy...💿 {{sep}} "
+# 	@time {{venv_dir}}/bin/python -m pypy3 {{main_file_1}}
+# 	@echo "\n"
+# 	@time {{venv_dir}}/bin/python -m pypy3 {{main_file_2}}
+# 	@echo " {{sep}} Python script run with PyPy ✅ {{sep}} "
 
 # Delete the project and backup results
 delete-project:
@@ -98,8 +87,9 @@ delete-project:
 backup-project:
 	@echo " {{sep}} Backing up project...💿 {{sep}} "
 	@mkdir -p {{backup_project_dir}}
-	@zip -r project_backup_$(whoami)_$(date +%Y-%m-%d).zip . -x "{{venv_dir}}/*" "{{results_dir}}/*" ".git/*" "*__pycache__/*" ".vscode/*"
+	@zip -r project_backup_$(whoami)_$(date +%Y-%m-%d).zip . -x "{{venv_dir}}/*" "{{pypy_venv_dir}}/*" ".git/*" "*__pycache__/*" ".vscode/*" "var/*"
 	@mv project_backup_$(whoami)_$(date +%Y-%m-%d).zip {{backup_project_dir}}
+	@tree -a -I 'venv|.git|.vscode|__pycache__|pypy-env|var/|results/simulation/' > project_structure.txt
 	@echo " {{sep}} Backed up complete ✅ {{sep}} "
 	just backup-results
 
@@ -110,3 +100,7 @@ backup-results:
 	@zip -r results_backup_$(whoami)_$(date +%Y-%m-%d).zip {{results_dir}}
 	@mv results_backup_$(whoami)_$(date +%Y-%m-%d).zip {{backup_results_dir}}
 	@echo " {{sep}} Backed up complete ✅ {{sep}} "
+
+# install pypy3-venv
+
+# run pypy3

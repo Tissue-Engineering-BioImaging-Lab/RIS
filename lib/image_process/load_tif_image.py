@@ -1,8 +1,7 @@
-from ast import Raise
 import os as os
 import numpy as np
 import glob as glob
-import tifffile as tif
+import PIL as pil
 from .convert_to_8_bit import convert_to_8_bit
 
 # ==============================================================================
@@ -15,14 +14,9 @@ def load_tif_image( image_file_path_ ):
   file_extension = os.path.splitext(image_file_path_.lower())[1]
   
   if file_extension in ['.tif', '.tiff']:
+    image_data = pil.Image.open( image_file_path_ )
+    image = convert_to_8_bit( image_data )
     
-    image_data = tif.imread( image_file_path_ )  
-    image = np.array( image_data, dtype=np.float64 )
-    
-    if image.dtype != np.uint8:
-
-      image = convert_to_8_bit( image )
-
   else:
     raise ValueError(f"{image_file_path_}Not a TIF file.")
 

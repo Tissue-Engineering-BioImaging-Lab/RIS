@@ -37,10 +37,13 @@ coverage.xml
 .env
 venv/ 
 .venv/
+pypy-env/
+pypy-venv/
 
 # Ignore directories for old builds or logs
 logs/
 *.log
+var/*
 
 # Results and Backups
 backup/
