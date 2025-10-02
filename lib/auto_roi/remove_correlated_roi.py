@@ -1,23 +1,32 @@
 
-import copy as copy
 import lib as lib 
+import numpy as np
+import copy as copy
 # ==============================================================================
 def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
 
   # ! ROI with best and worst criterias
+  if rank_ in [ "highest", "lowest" ]:
+    organized_window = dict(
+      {
+        key: value for key, value in sorted(
+          roi_dict_.items(),
+          key = lambda criteria: criteria[1][0],
+          reverse = rank_
+        )
+      }
+    )
 
-  sorted_window = dict(
-    {
-      key: value for key, value in sorted(
-        roi_dict_.items(),
-        key = lambda criteria: criteria[1][0],
-        reverse = rank_
-      )
-    }
-  )
+  elif rank_ in [ "random" ]:
+    aux = list( roi_dict_.items() )
+    np.random.shuffle( aux )
+    organized_window = dict( aux ) 
 
-  current_key = next( iter( sorted_window ) )
-  current_value = sorted_window[ current_key ]
+  else:
+    raise ValueError( "Rank must be 'highest', 'lowest' or 'random'" )
+
+  current_key = next( iter( organized_window ) )
+  current_value = organized_window[ current_key ]
 
   final_result_window = {}
   final_result_window[ current_key ] = current_value
@@ -25,31 +34,31 @@ def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
   current_window = current_value[1]
   roi_window_size = current_window.shape[0]
   
-  copy_sorted_window = copy.deepcopy( sorted_window )
+  copy_organized_window = copy.deepcopy( organized_window )
 
-  while len( sorted_window ) > 0 :
+  while len( organized_window ) > 0 :
 
-    for next_key, next_value in sorted_window.items():
+    for next_key, next_value in organized_window.items():
       
-      copy_sorted_window.pop( next_key )
+      copy_organized_window.pop( next_key )
       
       if not lib.auto_roi.intercept( current_key, next_key, roi_window_size ):
         
-        copy_sorted_window[ next_key ] = next_value
+        copy_organized_window[ next_key ] = next_value
 
-    # If i didn't pop any next_key from the current copy_sorted_window, it means
+    # If i didn't pop any next_key from the current copy_organized_window, it means
     # that there no more non-intercepted roi.
-    if sorted_window == copy_sorted_window:
+    if organized_window == copy_organized_window:
       break
     
-    sorted_window = copy.deepcopy( copy_sorted_window )
+    organized_window = copy.deepcopy( copy_organized_window )
 
     # If I have don't enough samples and I still have ROI to evaluate wihtin 
-    # sorted_window I move the current to the next and repeat the process.
-    if len( final_result_window ) < num_samples_ and len( sorted_window ) > 0:
+    # organized_window I move the current to the next and repeat the process.
+    if len( final_result_window ) < num_samples_ and len( organized_window ) > 0:
       final_result_window[ current_key ] = current_value
-      current_key = next( iter( sorted_window ) )
-      current_value = sorted_window[ current_key ]
+      current_key = next( iter( organized_window ) )
+      current_value = organized_window[ current_key ]
 
   assert len( final_result_window ) > 0, "No uncorrelated ROI found!"
   return final_result_window
