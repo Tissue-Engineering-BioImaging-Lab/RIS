@@ -28,10 +28,15 @@ restart-project:
 	@just install
 	@echo " {{sep}} Reinstalled Project ✅ {{sep}} "
 
-# Clean up results directory
-clean:
+# Clean up data simulation directory
+clean-data:
 	@echo " {{sep}} Cleaning {{results_dir}} directory...💿 {{sep}} "
 	@if [ -d "{{results_dir}}" ]; then rm -rf {{results_dir}}/*; fi
+	@echo " {{sep}} Clean Project ✅ {{sep}} "
+
+# Clean up /var/log directory
+clean-log:
+	@echo " {{sep}} Cleaning {{results_dir}} directory...💿 {{sep}} "
 	@if [ -d "{{varlog}}" ]; then rm -rf {{varlog}}/*; fi
 	@echo " {{sep}} Clean Project ✅ {{sep}} "
 

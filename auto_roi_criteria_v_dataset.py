@@ -75,7 +75,7 @@ def main():
         "Plot" : True,
       }
 
-      lib.image_process.calculate_auto_roi( image, args, filename )
+      lib.auto_roi.calculate_auto_roi( image, args, filename )
 # ==============================================================================
 if __name__ == "__main__":
   

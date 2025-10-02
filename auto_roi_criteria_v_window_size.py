@@ -3,8 +3,38 @@ import os as os
 import lib as lib
 import numpy as np
 import tqdm as tqdm
-import skimage as ski
-import icecream as ic
+# ==============================================================================
+RESULTS_FOLDER = "./results/stats"
+# ==============================================================================
+import argparse as arg
+import logging as logging
+parser = arg.ArgumentParser( description="Log Level" )
+parser.add_argument(
+  '--log',
+  type = str,
+  choices = ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'],
+  default = 'WARNING',
+  help = "Set log level output to console"
+)
+args = parser.parse_args()
+level_ = getattr( logging, args.log.upper(), logging.WARNING )
+# ==============================================================================
+lib.logger.LoggerFactory.configure( level_ = level_ )
+log = lib.logger.LoggerFactory.get_logger( __name__ )
+# ==============================================================================
+import git as git
+version = len( list( git.Repo(".").iter_commits( 'HEAD' ) ) )
+released = 0
+patched = 0
+# ==============================================================================
+import datetime as dt
+__author__    = f"Guilherme Contesini dos Santos"
+__copyright__ = f"Copyright (c) 2025 {__author__}"
+__license__   = f"GLPv3"
+__version__   = f"{released}.{patched}.{version}"
+__email__     = f"gcontesini@gmail.com"
+__status__    = f"under development"
+__date__      = f"{dt.datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 # ==============================================================================
 def main():
 
@@ -63,10 +93,9 @@ def main():
           "Jump Step": jump_step,
           "Number Samples": 5,
           "Rank": rank, # Implement Average rank
-          "Plot" : True,
         }
 
-        lib.image_process.calculate_auto_roi( image, args, file )
+        lib.auto_roi.calculate_auto_roi( image, args, file )
 
 # ==============================================================================
 # == Unit test
