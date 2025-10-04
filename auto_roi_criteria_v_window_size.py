@@ -70,11 +70,13 @@ def main():
     "signal-entropy",
     "signal-snr",
     "classic-contrast",
-   ]
+  ]
 
   criteria = "classic-contrast"
   rank = "highest"
   jump_step = 0.025
+
+  # multithread goes here
 
   for criteria in  criterias:
 
@@ -85,14 +87,14 @@ def main():
 
       image = lib.image_process.load_any_image( path_to_file )
 
-      for window_scale in np.arange( 0.1, 1.0, 0.1 ):
+      for window_scale in np.arange( 0.05, 0.5, 0.05 ):
 
         args = {
           "Criteria": criteria,
           "Window Scale": window_scale,
           "Jump Step": jump_step,
           "Number Samples": 5,
-          "Rank": rank, # Implement Average rank
+          "Rank": rank,
         }
 
         lib.auto_roi.calculate_auto_roi( image, args, file )

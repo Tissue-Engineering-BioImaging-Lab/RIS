@@ -37,7 +37,7 @@ __status__    = f"under development"
 __date__      = f"{dt.datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 # ==============================================================================
 def main():
-  
+
   log.info("Start analyze_criteria_v_window_size.py")
 
   nadia_shg = "./var/backup_results/nadia-shg-20x_criteria-v-window-size_24-sept"
@@ -83,5 +83,5 @@ def main():
   log.info("End analyze_criteria_v_window_size.py")
 # ==============================================================================
 if __name__ == "__main__":
-  
+
   main()

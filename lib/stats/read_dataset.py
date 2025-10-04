@@ -20,6 +20,8 @@ def read_dataset( path_to_dir_, dataset_name_ ):
 
       dataset = pd.read_csv( os.path.join( path_to_dir_, file ) )
 
+      dataset["label"] = file.split( "." )[0]
+
       dataset_raw = pd.concat( [dataset_raw, dataset] )
 
   #  == Clean

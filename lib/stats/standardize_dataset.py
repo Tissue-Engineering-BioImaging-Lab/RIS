@@ -21,7 +21,7 @@ def standardize_dataset( dataset_, dataset_name_  ):
 
     label_df = dataset_[ dataset_[ 'Criteria' ] == label ]
 
-    label_df[ numerical_cols ] = rescaler.fit_transform(
+    label_df.loc[ :, numerical_cols ] = rescaler.fit_transform(
       label_df[  numerical_cols ]
     )
     label_dfs.append( label_df )
