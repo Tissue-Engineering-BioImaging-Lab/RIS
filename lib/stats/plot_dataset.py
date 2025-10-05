@@ -37,7 +37,8 @@ def plot_dataset( dataset_, dataset_name_ ):
   
   for criteria_idx, criteria in enumerate( unique_criterias ):
     
-    criteria_df = dataset_[ dataset_[ 'Criteria' ] == criteria ].sort_values(by='Window Scale')
+    criteria_df = dataset_[ 
+                           dataset_[ 'Criteria' ] == criteria ].sort_values( by = 'Window Scale' )
     color_dict = { 
       filename: [ index, colors[ index ] ] for index, filename in enumerate( criteria_df[ 'label' ].unique() )
     }

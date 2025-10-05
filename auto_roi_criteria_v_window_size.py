@@ -3,6 +3,7 @@ import os as os
 import lib as lib
 import numpy as np
 import tqdm as tqdm
+import multiprocessing as mp
 # ==============================================================================
 RESULTS_FOLDER = "./results/stats"
 # ==============================================================================
@@ -36,18 +37,29 @@ __email__     = f"gcontesini@gmail.com"
 __status__    = f"under development"
 __date__      = f"{dt.datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 # ==============================================================================
-def main():
+def mp_process( args_ ):
+  folder, criteria, jump_step = args_
+  rank = "highest" if criteria in ["signal-energy", "signal-entropy", "classic-contrast"] else "lowest"
+  results = []
+  
+  for file in os.listdir( folder ):
+    
+    path_to_file = os.path.join( folder, file )
+    image = lib.image_process.load_any_image( path_to_file )
+    
+    for window_scale in np.arange(0.05, 0.5, 0.05):
+      args_dict = {
+        "Criteria": criteria,
+        "Window Scale": window_scale,
+        "Jump Step": jump_step,
+        "Number Samples": 5,
+        "Rank": rank,
+      }
+      lib.auto_roi.calculate_auto_roi(image, args_dict, file)
 
-  criterias = [
-    "glcm-homogenity",
-    "glcm-energy",
-    "glcm-entropy",
-    "glcm-contrast",
-    "signal-energy",
-    "signal-entropy",
-    "signal-snr",
-    "classic-contrast",
-  ]
+  return results
+# ==============================================================================
+def main():
 
   tunde_dapi_folder = "../00_image_datasets/tunde_dataset/DAPI/"
   tunde_mtdr_folder = "../00_image_datasets/tunde_dataset/MTDR/"
@@ -57,50 +69,54 @@ def main():
   synthetic_2_folder = "../00_image_datasets/synthetic_images/large_patches/"
   nadia_20x_folder = "../00_image_datasets/Images_savaged_Nadia/"
 
-  # main_folder = tunde_dapi_folder
-  # main_folder = tunde_mtdr_folder
-  main_folder = tunde_phalloidin_folder
-  # main_folder = josh_folder
-  # main_folder = synthetic_folder
-  # main_folder = synthetic_2_folder
-  # main_folder = nadia_20x_folder
+  # folder = tunde_dapi_folder
+  # folder = tunde_mtdr_folder
+  # folder = tunde_phalloidin_folder
+  # folder = josh_folder
+  # folder = synthetic_folder
+  # folder = synthetic_2_folder
+  # folder = nadia_20x_folder
 
-  criterias = [ 
-    "signal-energy",
-    "signal-entropy",
-    "signal-snr",
-    "classic-contrast",
+  # criteria = "classic-contrast"
+  
+  dataset_folders = [
+    tunde_dapi_folder,
+    tunde_mtdr_folder,
+    tunde_phalloidin_folder,
+    josh_folder,
+    synthetic_folder,
+    synthetic_2_folder,
+    nadia_20x_folder
   ]
 
-  criteria = "classic-contrast"
-  rank = "highest"
+  criterias = [
+    "signal-energy",
+    "signal-entropy",
+    "classic-contrast",
+    "signal-snr",
+  ]
+
   jump_step = 0.025
+  percetage_treads = 0.75
 
-  # multithread goes here
+  tasks = [
+    (folder, criteria, jump_step) for folder in dataset_folders for criteria in criterias
+  ]
+  num_treads = os.cpu_count()
+  treads_to_use = int( num_treads * percetage_treads ) if num_treads != None else 1
 
-  for criteria in  criterias:
-
-    for file in  tqdm.tqdm( os.listdir( main_folder ) ):
-
-      path_to_file = f"{main_folder}{file}"
-      path_to_file = os.path.join( main_folder, file )
-
-      image = lib.image_process.load_any_image( path_to_file )
-
-      for window_scale in np.arange( 0.05, 0.5, 0.05 ):
-
-        args = {
-          "Criteria": criteria,
-          "Window Scale": window_scale,
-          "Jump Step": jump_step,
-          "Number Samples": 5,
-          "Rank": rank,
-        }
-
-        lib.auto_roi.calculate_auto_roi( image, args, file )
+  with mp.Pool( processes= treads_to_use ) as pool:
+    list(
+      tqdm.tqdm(
+        pool.imap_unordered(
+          mp_process,
+          tasks
+        ),
+        total = len( tasks )
+      )
+    )
 
 # ==============================================================================
 # == Unit test
-
 if __name__ == "__main__":
   main()
