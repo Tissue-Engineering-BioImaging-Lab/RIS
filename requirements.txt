@@ -52,6 +52,9 @@ pydantic-extra-types==2.10.5
 pydantic_core==2.33.2
 Pygments==2.19.2
 pyparsing==3.2.3
+PyQt6==6.9.1
+PyQt6-Qt6==6.9.2
+PyQt6_sip==13.10.2
 python-dateutil==2.9.0.post0
 pytz==2025.2
 PyYAML==6.0.2

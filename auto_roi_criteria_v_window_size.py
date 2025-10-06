@@ -64,7 +64,6 @@ def main():
   tunde_dapi_folder = "../00_image_datasets/tunde_dataset/DAPI/"
   tunde_mtdr_folder = "../00_image_datasets/tunde_dataset/MTDR/"
   tunde_phalloidin_folder = "../00_image_datasets/tunde_dataset/Phalloidin/"
-  josh_folder = "../00_image_datasets/josh_dataset/Lung/7017_20M_NA/"
   synthetic_folder = "../00_image_datasets/synthetic_images/auto_roi/"
   synthetic_2_folder = "../00_image_datasets/synthetic_images/large_patches/"
   nadia_20x_folder = "../00_image_datasets/Images_savaged_Nadia/"
