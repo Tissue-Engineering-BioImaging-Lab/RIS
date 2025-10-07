@@ -1,7 +1,10 @@
 
 import numpy as np
 import skimage as ski
+import matplotlib
+import gc
 import matplotlib.pyplot as plt
+plt.switch_backend('agg')
 # ==============================================================================
 OUTPUT_FORMAT = 'svg'
 # ==============================================================================
@@ -18,7 +21,9 @@ def plot_rois_location(
   """
   Plot the optimal windows with ROI and their criteria values.
   """
-
+  
+  gc.collect()
+  
   font = {
     'family': 'serif',
     'color': 'white',
@@ -29,8 +34,8 @@ def plot_rois_location(
   idx = 0
   pad = 0.00
   line_thickness = 5
-
-  fig, ax = plt.subplots( 1,1, figsize=(15, 15))
+  plt.close('all')
+  fig = plt.figure(num=1, figsize=(15, 15), clear=True)
 
   if len(image_.shape) == 2:
     image_with_square = np.stack([image_] * 3, axis=-1)
@@ -65,7 +70,7 @@ def plot_rois_location(
       image_with_square[rr, cc, 1] = 0   # - Green channel
       image_with_square[rr, cc, 2] = 0   # - Blue channel
 
-    ax.text(
+    fig.text(
       bottom_right[1], bottom_right[0],
       f'{criteria:.4f}',
       fontdict=font,
@@ -73,8 +78,8 @@ def plot_rois_location(
       va='bottom'
     )
 
-    ax.imshow( image_with_square )
-    ax.axis('off')
+    plt.imshow( image_with_square )
+    plt.axis('off')
 
     plt.tight_layout(
       pad = pad,
@@ -89,10 +94,11 @@ def plot_rois_location(
 
   fig.savefig(
     f"{results_folder_}/{clean_file_name_}_{criteria_metric_}_{window_scale_}.{OUTPUT_FORMAT}",
-    dpi = 600,
+    dpi = 300,
     bbox_inches = 'tight',
     pad_inches = pad,
     transparent = True
   )
 
-  plt.close( fig )
+  plt.close( 'all' )
+  gc.collect()

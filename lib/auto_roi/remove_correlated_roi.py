@@ -4,7 +4,7 @@ import numpy as np
 import copy as copy
 # ==============================================================================
 def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
-
+  log = lib.logger.LoggerFactory.get_logger()
   # ! ROI with best and worst criterias
   if rank_ in [ "highest", "lowest" ]:
     organized_window = dict(
@@ -34,7 +34,7 @@ def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
   current_window = current_value[1]
   roi_window_size = current_window.shape[0]
   
-  copy_organized_window = copy.deepcopy( organized_window )
+  copy_organized_window = copy.copy( organized_window )
 
   while len( organized_window ) > 0 :
 
@@ -51,7 +51,7 @@ def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
     if organized_window == copy_organized_window:
       break
     
-    organized_window = copy.deepcopy( copy_organized_window )
+    organized_window = copy.copy( copy_organized_window )
 
     # If I have don't enough samples and I still have ROI to evaluate wihtin 
     # organized_window I move the current to the next and repeat the process.

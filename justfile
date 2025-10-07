@@ -67,16 +67,32 @@ update-requirements:
 help:
 	@just --list
 
+# There is a bug on log level here
+
 # Run main scripts
-run module log_level="":
+# run module log_level="":
+# 	@echo " {{sep}} Running  {{module}}...💿 {{sep}} ";
+# 	@LOG_FLAG=""; \
+# 	if [ -n "{{log_level}}" ]; then \
+# 		LOG_FLAG="--log {{log_level}}"; fi; \
+# 		(time {{venv_dir}}/bin/python {{module}} ${LOG_FLAG});
+# 	@echo " {{sep}} Finished ...✅ {{sep}} ";
+
+#start the software
+start:
+	{{venv_dir}}/bin/python3 gui.py
+
+run module:
 	@echo " {{sep}} Running  {{module}}...💿 {{sep}} ";
-	@LOG_FLAG=""; \
-	if [ -n "{{log_level}}" ]; then LOG_FLAG="--log {{log_level}}"; fi; \
-	(time {{venv_dir}}/bin/python {{module}} $LOG_FLAG) 2>&1 | tee "{{varlog}}{{module}}_{{today}}.log";
+	@time {{venv_dir}}/bin/python {{module}}
+	@echo " {{sep}} Finished ...✅ {{sep}} ";
+
+debug module:
+	@echo " {{sep}} Running  {{module}}...💿 {{sep}} ";
+	@time {{venv_dir}}/bin/python3 -m scalene {{module}}
 	@echo " {{sep}} Finished ...✅ {{sep}} ";
 
 # Run with PyPy
-
 # pypy:
 # 	@echo " {{sep}} Running Python script with PyPy...💿 {{sep}} "
 # 	@time {{venv_dir}}/bin/python -m pypy3 {{main_file_1}}

@@ -1,4 +1,5 @@
 
+from curses import window
 import os as os
 import lib as lib
 import numpy as np
@@ -37,17 +38,20 @@ __email__     = f"gcontesini@gmail.com"
 __status__    = f"under development"
 __date__      = f"{dt.datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 # ==============================================================================
-def mp_process( args_ ):
+def main_process( args_ ):
+
   folder, criteria, jump_step = args_
   rank = "highest" if criteria in ["signal-energy", "signal-entropy", "classic-contrast"] else "lowest"
   results = []
-  
+
   for file in os.listdir( folder ):
-    
+
     path_to_file = os.path.join( folder, file )
     image = lib.image_process.load_any_image( path_to_file )
-    
-    for window_scale in np.arange(0.05, 0.5, 0.05):
+
+    log.info( f"Processing {file}." )
+
+    for window_scale in np.arange(0.05, 0.55, 0.05):
       args_dict = {
         "Criteria": criteria,
         "Window Scale": window_scale,
@@ -66,7 +70,7 @@ def main():
   tunde_phalloidin_folder = "../00_image_datasets/tunde_dataset/Phalloidin/"
   synthetic_folder = "../00_image_datasets/synthetic_images/auto_roi/"
   synthetic_2_folder = "../00_image_datasets/synthetic_images/large_patches/"
-  nadia_20x_folder = "../00_image_datasets/Images_savaged_Nadia/"
+  nadia_20x_folder = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/"
 
   # folder = tunde_dapi_folder
   # folder = tunde_mtdr_folder
@@ -77,15 +81,14 @@ def main():
   # folder = nadia_20x_folder
 
   # criteria = "classic-contrast"
-  
+
   dataset_folders = [
-    tunde_dapi_folder,
-    tunde_mtdr_folder,
-    tunde_phalloidin_folder,
-    josh_folder,
-    synthetic_folder,
-    synthetic_2_folder,
-    nadia_20x_folder
+    # tunde_dapi_folder,
+    # tunde_mtdr_folder,
+    # tunde_phalloidin_folder,
+    # synthetic_folder,
+    # synthetic_2_folder,
+    nadia_20x_folder,
   ]
 
   criterias = [
@@ -96,25 +99,71 @@ def main():
   ]
 
   jump_step = 0.025
-  percetage_treads = 0.75
 
-  tasks = [
-    (folder, criteria, jump_step) for folder in dataset_folders for criteria in criterias
-  ]
-  num_treads = os.cpu_count()
-  treads_to_use = int( num_treads * percetage_treads ) if num_treads != None else 1
+  # ============================================================================ Debug
+  file = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/(R9 A2) Norm-24h  -spot_6-Airyscan Processing-07 - C=0.tif"
+  image = lib.image_process.load_any_image( file )
+  criteria = "classic-contrast"
+  rank = "highest"
+  window_scale = 0.25
 
-  with mp.Pool( processes= treads_to_use ) as pool:
-    list(
-      tqdm.tqdm(
-        pool.imap_unordered(
-          mp_process,
-          tasks
-        ),
-        total = len( tasks )
-      )
-    )
+  args_dict = {
+    "Criteria": criteria,
+    "Window Scale": window_scale,
+    "Jump Step": jump_step,
+    "Number Samples": 5,
+    "Rank": rank,
+  }
 
+  log.info( f"Processing {file}." )
+  lib.auto_roi.calculate_auto_roi( image, args_dict, file )
+  # ============================================================================ Multi-processing
+
+  # results = []
+  # for dataset in dataset_folders:
+
+  #   for file in os.listdir( dataset ):
+  #     path_to_file = f"{dataset}{file}"
+  #     path_to_file = os.path.join( dataset, file )
+
+  #     for criteria in criterias:
+  #       rank = "highest" if criteria in ["signal-energy", "signal-entropy", "classic-contrast"] else "lowest"
+  #       path_to_file = os.path.join( dataset, file )
+  #       image = lib.image_process.load_any_image( path_to_file )
+
+  #       for window_scale in np.arange(0.05, 0.55, 0.05):
+
+  #         print( f"dataset: {dataset}. Processing {file}. Criteria: {criteria}. Window Scale: {window_scale}." )
+
+  #         args_dict = {
+  #           "Criteria": criteria,
+  #           "Window Scale": window_scale,
+  #           "Jump Step": jump_step,
+  #           "Number Samples": 5,
+  #           "Rank": rank,
+  #         }
+
+  #         lib.auto_roi.calculate_auto_roi(image, args_dict, file)
+
+  # ============================================================================ Multi-processing
+  # tasks = [
+  #   (folder, criteria, jump_step) for folder in dataset_folders for criteria in criterias
+  # ]
+  # percetage_treads = 0.5
+  # num_treads = os.cpu_count()
+  # # treads_to_use = int( num_treads * percetage_treads ) if num_treads != None else 1
+  # treads_to_use = 2
+
+  # with mp.Pool( processes= treads_to_use ) as pool:
+  #   list(
+  #     tqdm.tqdm(
+  #       pool.imap_unordered(
+  #         main_process,
+  #         tasks
+  #       ),
+  #       total = len( tasks )
+  #     )
+  #   )
 # ==============================================================================
 # == Unit test
 if __name__ == "__main__":

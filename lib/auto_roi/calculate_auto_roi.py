@@ -14,7 +14,7 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
   
   log = lib.logger.LoggerFactory.get_logger()
 
-  # - Assert Image_ type and bit  size
+  # - Assert Image_ type and bit size
 
   if not np.issubdtype( image_.dtype, np.integer ):
     raise AssertionError(
@@ -72,14 +72,16 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
 
   windows = ski.util.view_as_windows( image_, ( window_size_x, window_size_y ) )
   auto_rois = { }
+  rows = np.arange(0, windows.shape[0], jump_step_x)
+  cols = np.arange(0, windows.shape[1], jump_step_y)
 
-  for row in np.arange( 0, windows.shape[ 0 ], jump_step_x ):
+  for row in rows:
 
-    for col in np.arange( 0, windows.shape[ 1 ], jump_step_y ):
+    for col in cols:
 
       window_roi = windows[ row, col ]
       
-      if ( np.std( window_roi ) < DEFEAULT_NOISE_SD ): continue
+      if ( np.std( window_roi, ddof=0, dtype=np.float32 ) < DEFEAULT_NOISE_SD ): continue
 
       criteria = criteria_function( window_roi )
       auto_rois[ ( row, col ) ] = [ criteria, window_roi ]
