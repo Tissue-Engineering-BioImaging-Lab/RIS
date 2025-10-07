@@ -15,7 +15,6 @@ def save_segmented_masks(
   Function that saves image as TIF files.
   '''
   output_filename_ = ouptut_filename_.split( "." )[0]
-
   
   for index, (key, value) in enumerate( image_.items() ):
     

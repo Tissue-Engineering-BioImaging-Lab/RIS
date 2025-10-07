@@ -24,16 +24,16 @@ class ParameterConstants:
   NUM_SAMPLES_DEFAULT = 5
   
   CRITERIA_OPTIONS = [
-    "variance",
-    "entropy",
-    "snr",
+    "signal-energy",
+    "signal-entropy",
+    "signal-snr",
     "classic-contrast",
   ]
   
   RANK_OPTIONS = [
-    "Highest",
-    "Lowest",
-    "Random"
+    "highest",
+    "lowest",
+    "random"
   ]
 # ==============================================================================
 class FileConstants:

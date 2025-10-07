@@ -134,33 +134,67 @@ class AutoROIWindow( QMainWindow ):
     if output_folder_path:
       self.output_folder_path = output_folder_path
       self.output_widget.set_file_path( output_folder_path )
-
+# ==============================================================================
   def start_processing( self ):
     if not self.input_image_path or not self.output_folder_path:
-      print( "Please select both input image and output folder" )
+      msg_box = QMessageBox( self )
+      msg_box.setIcon( QMessageBox.Icon.Warning )
+      msg_box.setText( "Please select both input image and output folder" )
+      msg_box.setWindowTitle( "Missing Selection" )
+      msg_box.setStandardButtons( QMessageBox.StandardButton.Ok )
+      msg_box.exec()
       return
-
-    params = self.params_widget.get_parameters()
     
-    lib.auto_roi.auto_roi( self.input_image_path, params, self.output_folder_path )
+    params = self.params_widget.get_parameters( )
+    
+    self.processing_dialog = QMessageBox( )
+    self.processing_dialog.setText( "Processing image, please wait..." )
+    self.processing_dialog.setWindowTitle( "Processing" )
+    self.processing_dialog.setStandardButtons( QMessageBox.StandardButton.NoButton )
+    self.processing_dialog.setModal( True )
+    self.processing_dialog.show( )
+
+    self.processing_thread = lib.gui.ProcessingThread(
+      self.input_image_path, 
+      params, 
+      self.output_folder_path
+    )
+    
+    self.processing_thread.finished.connect( self.on_processing_finished )
+    self.processing_thread.error.connect( self.on_processing_error )
+    self.processing_thread.start( )
+  
+# ==============================================================================
+  def contact_us( self ):
+    # todo : add contact us popups
+    print( "Contact Us clicked" )
+# ==============================================================================
+  def report_bug( self ):
+    # todo : add report bug popups
+    print( "Report Bug clicked" )
+# ==============================================================================
+  def show_info( self ):
+    # todo : add Show info popups
+    print( "Information clicked" )
+# ==============================================================================
+  def on_processing_finished(self):
+    
+    if hasattr(self, 'processing_dialog') and self.processing_dialog:
+      self.processing_dialog.close()
+      self.processing_dialog.deleteLater()  # Ensure cleanup
+    
+    msg_box = QMessageBox(self)  # Add parent
+    msg_box.setText("✔️ Image was processed")
+    msg_box.setWindowTitle("Image Processing Complete")
+    msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    msg_box.exec()
+# ==============================================================================
+  def on_processing_error(self, error_msg):
+    self.processing_dialog.close()
     
     msg_box = QMessageBox()
-    msg_box.setText( "✔️ Image was processed" )
-    msg_box.setText("Image was processed")
-    msg_box.setWindowTitle("Image Processing Complete")
-    msg_box.setStandardButtons( QMessageBox.StandardButton.Ok )
-    msg_box.exec()
-    
-    # ! Call AUTO from the backend
-
-  def contact_us( self ):
-    # todo : add contact us window
-    print( "Contact Us clicked" )
-  def report_bug( self ):
-    # todo : add report bug window
-    print( "Report Bug clicked" )
-
-  def show_info( self ):
-    # todo : add Show info window
-    print( "Information clicked" )
-
+    msg_box.setIcon(QMessageBox.Icon.Critical)
+    msg_box.setText(f"Error during processing: {error_msg}")
+    msg_box.setWindowTitle("Processing Error")
+    msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    msg_box.exec()  

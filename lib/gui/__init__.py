@@ -7,6 +7,7 @@ from .styles import StyleSheets
 from .widgets import IconButton
 from .widgets import FileSelectionWidget
 from .widgets import ParametersWidget
+from .processing_thread import ProcessingThread
 
 __all__ = [
   "UIConstants",
@@ -18,5 +19,5 @@ __all__ = [
   "IconButton",
   "FileSelectionWidget",
   "ParametersWidget",
-  
+  "ProcessingThread",
 ]
