@@ -107,17 +107,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
     window_scale_ = window_scale
   )
 
-  # rois_names = [
-  #   f"{clean_file_name_}_auto-roi_{criteria_metric}_{values_list[0]}"
-  #   for row, col, values_list in auto_rois
-  # ]
-
-  # zipped_rois = list( zip( auto_rois, rois_names ) )
-
-  # [
-  #   lib.image_process.save_segmented_masks( rois, roi_name, f"{output_folder_}" )
-  #   for rois, roi_name in zipped_rois
-  # ]
+  lib.image_process.save_segmented_masks( auto_rois, output_filename_ )
 
   return auto_rois
 

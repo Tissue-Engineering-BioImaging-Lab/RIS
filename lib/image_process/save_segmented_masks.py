@@ -4,48 +4,37 @@ import matplotlib.pyplot as plt
 import PIL as pil
 from .convert_to_8_bit import convert_to_8_bit
 # ==============================================================================
-RESULTS_FOLDER = "./results/stats"
 OUTPUT_FORMAT = "svg"
 TIF_OUTPUT_FORMAT = "tif"
 # ==============================================================================
 def save_segmented_masks(
     image_,
-    image_name_,
-    save_path_
+    ouptut_filename_,
   ):
   ''' 
   Function that saves image as TIF files.
   '''
+  output_filename_ = ouptut_filename_.split( "." )[0]
 
-  file_name = os.path.splitext(os.path.basename(save_path_))[0]
-
-  os.makedirs( RESULTS_FOLDER, exist_ok=True )
-
-  image_name = str( image_name_ )
-
-  image_name = image_name.replace(" ", "_")[:40]
-
-  tif_image_path = os.path.join(
-    RESULTS_FOLDER, f"{file_name}_{image_name}.{TIF_OUTPUT_FORMAT}"
-  )
   
-  jpg_image_path = os.path.join(
-    RESULTS_FOLDER, f"{file_name}_{image_name}.{OUTPUT_FORMAT}"
-  )
-  
-  image = image_.astype(np.float32)
+  for index, (key, value) in enumerate( image_.items() ):
+    
+    image = value[1].astype(np.float32)
+    converted_image = convert_to_8_bit( image )
 
-  converted_image = convert_to_8_bit( image )
+    # Saving .tif did not worked 
+    #   Pillow
+    #   Scikit image 
+    #   matplotlib
+    safe_key = str(key).replace('np.int64', '').replace('(', '').replace(')', '').replace(',', '_').replace(' ', '')
 
-  # Saving .tif did not worked 
-  #   Pillow
-  #   Scikit image 
-  #   matplotlib
-  image.save("output_image.tiff", format="TIFF")
-  image.imwrite(tif_image_path, converted_image, photometric="minisblack")
-  plt.imsave(jpg_image_path, image, cmap='gray', format=f'{OUTPUT_FORMAT}')
+    tif_image_path = f"{output_filename_}_{safe_key}-{index}.{TIF_OUTPUT_FORMAT}"
+    jpg_image_path = f"{output_filename_}_{safe_key}-{index}.{OUTPUT_FORMAT}"
 
-  return True
+    pil_image = pil.Image.fromarray( converted_image )
+    pil_image.save(tif_image_path, format="TIFF")
+    plt.imsave( jpg_image_path, image, cmap='gray', format=f'{OUTPUT_FORMAT}')
+
 # ==============================================================================
 # == Unittest
 if __name__ == "__main__":
@@ -60,6 +49,4 @@ if __name__ == "__main__":
   plt.show()
 
   # ! Use "results"
-  signal = save_segmented_masks(image, "test", "../../../results")
-  ic.ic( signal )
 # ==============================================================================
