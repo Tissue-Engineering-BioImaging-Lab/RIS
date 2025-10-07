@@ -1,16 +1,14 @@
 
+import os as os 
 import lib as lib
-import lib.auto_roi
 # ==============================================================================
-def auto_roi( image_list_, arg_, file_name_ ):
+def auto_roi( image_path_, arg_, ouptut_folder_ ):
 
-  assert len( image_list_) >= 1, f"""
-  Logic error while calculating auto-roi! Only one image should be passed at the
-  time. This error most likely occured because the user call auto-roi multiple
-  times!
-  """
+  image = lib.image_process.load_any_image( image_path_)
 
-  image = image_list_[0]
-  results_list = lib.auto_roi.calculate_auto_roi(image, arg_, file_name_ )
+  image_filename_ = image_path_.split( "/" )[-1]
+  output_filename_ = os.path.join( ouptut_folder_,image_filename_ )
+  
+  results_list = lib.auto_roi.calculate_auto_roi( image, arg_, output_filename_ )
 
   return results_list

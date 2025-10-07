@@ -6,9 +6,8 @@ def analyze_auto_roi(
   optimal_windows_,
   criteria_metric_,
   window_scale_,
-  results_folder_,
-  clean_file_name_
- ):
+  output_filename_
+  ):
 
   criteria_list = []
 
@@ -30,6 +29,6 @@ def analyze_auto_roi(
   results_df = pd.DataFrame( results )
 
   results_df.to_csv(
-    f"{results_folder_}/{clean_file_name_}_{criteria_metric_}_{window_scale_:.2f}.csv",
+    f"{output_filename_}_{criteria_metric_}_{window_scale_:.2f}.csv",
     index=False
   )

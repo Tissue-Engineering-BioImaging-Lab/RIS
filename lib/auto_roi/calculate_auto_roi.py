@@ -2,18 +2,15 @@
 import os as os 
 import lib as lib
 import numpy as np
-import pathlib as pathlib
 import skimage as ski
-import lib.auto_roi
-from lib.stats.plot_dataset import RESULTS_FOLDER
+import pathlib as pathlib
 # ==============================================================================
 DEFEAULT_NOISE_SD = 0.2
-RESULTS_FOLDER = "../results/simulation/"
 # ==============================================================================
-def calculate_auto_roi(	image_,	arg_,	file_name_):
+def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   
   log = lib.logger.LoggerFactory.get_logger()
-
+  
   # - Assert Image_ type and bit size
 
   if not np.issubdtype( image_.dtype, np.integer ):
@@ -24,13 +21,11 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
   assert image_.dtype == np.uint8, "Image must be an 8-bit image."
 
   # - Assert Create results folder
-  current_dir = pathlib.Path(__file__).parent.resolve()
-  parent_dir = current_dir.parent
-  results_folder =  os.path.join( parent_dir, f"{RESULTS_FOLDER}" )
-  clean_file_name_ = file_name_.split( "." )[0]
-  os.makedirs( results_folder, exist_ok=True)
+  output_folder_ =  os.path.join( *output_filename_.split('/')[:-1],'' )
 
-  assert os.path.isdir( results_folder ), "Results folder could not be created."
+  os.makedirs( output_folder_, exist_ok=True)
+
+  assert os.path.isdir( output_folder_ ), "Results folder could not be created."
 
   # ============================================================================
   # == Criteria of optimal ROI
@@ -99,8 +94,7 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
     auto_rois,
     criteria_metric,
     window_scale,
-    results_folder,
-    clean_file_name_
+    output_filename_
   )
   # ============================================================================
   # == Plot and Save the ROIs
@@ -109,8 +103,7 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
     optimal_windows_ = auto_rois ,
     window_size_x_ = window_size_x ,
     criteria_metric_ = criteria_metric ,
-    results_folder_ = results_folder ,
-    clean_file_name_ = clean_file_name_ ,
+    output_filename_ = output_filename_,
     window_scale_ = window_scale
   )
 
@@ -122,7 +115,7 @@ def calculate_auto_roi(	image_,	arg_,	file_name_):
   # zipped_rois = list( zip( auto_rois, rois_names ) )
 
   # [
-  #   lib.image_process.save_segmented_masks( rois, roi_name, f"{results_folder}" )
+  #   lib.image_process.save_segmented_masks( rois, roi_name, f"{output_folder_}" )
   #   for rois, roi_name in zipped_rois
   # ]
 
@@ -149,8 +142,8 @@ if __name__ == "__main__":
     "rank": "lowest"
   }
 
-  lib.auto_roi.auto_roi(
-    image_list_ = test_image,
-    arg_ = arg,
-    file_name_ = "test_image.png"
-  )
+  # lib.auto_roi.auto_roi(
+  #   image_list_ = test_image,
+  #   arg_ = arg,
+  #   file_name_ = "test_image.png"
+  # )

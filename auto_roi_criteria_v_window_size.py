@@ -65,8 +65,8 @@ def main_process( args_ ):
 # ==============================================================================
 def main():
 
-  tunde_dapi_folder = "../00_image_datasets/tunde_dataset/DAPI/"
-  tunde_mtdr_folder = "../00_image_datasets/tunde_dataset/MTDR/"
+  malak_dapi_folder = "../00_image_datasets/malak_dataset/DAPI/"
+  malak_mtdr_folder = "../00_image_datasets/tunde_dataset/MTDR/"
   tunde_phalloidin_folder = "../00_image_datasets/tunde_dataset/Phalloidin/"
   synthetic_folder = "../00_image_datasets/synthetic_images/auto_roi/"
   synthetic_2_folder = "../00_image_datasets/synthetic_images/large_patches/"
@@ -83,12 +83,12 @@ def main():
   # criteria = "classic-contrast"
 
   dataset_folders = [
-    # tunde_dapi_folder,
-    # tunde_mtdr_folder,
+    malak_dapi_folder,
+    # malak_mtdr_folder,
     # tunde_phalloidin_folder,
     # synthetic_folder,
     # synthetic_2_folder,
-    nadia_20x_folder,
+    # nadia_20x_folder,
   ]
 
   criterias = [
@@ -101,49 +101,47 @@ def main():
   jump_step = 0.025
 
   # ============================================================================ Debug
-  file = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/(R9 A2) Norm-24h  -spot_6-Airyscan Processing-07 - C=0.tif"
-  image = lib.image_process.load_any_image( file )
-  criteria = "classic-contrast"
-  rank = "highest"
-  window_scale = 0.25
+  # file = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/(R9 A2) Norm-24h  -spot_6-Airyscan Processing-07 - C=0.tif"
+  # image = lib.image_process.load_any_image( file )
+  # criteria = "classic-contrast"
+  # rank = "highest"
+  # window_scale = 0.25
 
-  args_dict = {
-    "Criteria": criteria,
-    "Window Scale": window_scale,
-    "Jump Step": jump_step,
-    "Number Samples": 5,
-    "Rank": rank,
-  }
+  # args_dict = {
+  #   "Criteria": criteria,
+  #   "Window Scale": window_scale,
+  #   "Jump Step": jump_step,
+  #   "Number Samples": 5,
+  #   "Rank": rank,
+  # }
 
-  log.info( f"Processing {file}." )
-  lib.auto_roi.calculate_auto_roi( image, args_dict, file )
+  # log.info( f"Processing {file}." )
+  # lib.auto_roi.calculate_auto_roi( image, args_dict, file )
   # ============================================================================ Multi-processing
+  for dataset in dataset_folders:
 
-  # results = []
-  # for dataset in dataset_folders:
+    for file in os.listdir( dataset ):
+      path_to_file = f"{dataset}{file}"
+      path_to_file = os.path.join( dataset, file )
 
-  #   for file in os.listdir( dataset ):
-  #     path_to_file = f"{dataset}{file}"
-  #     path_to_file = os.path.join( dataset, file )
+      for criteria in criterias:
+        rank = "highest" if criteria in ["signal-energy", "signal-entropy", "classic-contrast"] else "lowest"
+        path_to_file = os.path.join( dataset, file )
+        image = lib.image_process.load_any_image( path_to_file )
 
-  #     for criteria in criterias:
-  #       rank = "highest" if criteria in ["signal-energy", "signal-entropy", "classic-contrast"] else "lowest"
-  #       path_to_file = os.path.join( dataset, file )
-  #       image = lib.image_process.load_any_image( path_to_file )
+        for window_scale in np.arange(0.05, 0.55, 0.05):
 
-  #       for window_scale in np.arange(0.05, 0.55, 0.05):
+          # print( f"dataset: {dataset}. Processing {file}. Criteria: {criteria}. Window Scale: {window_scale}." )
 
-  #         print( f"dataset: {dataset}. Processing {file}. Criteria: {criteria}. Window Scale: {window_scale}." )
+          args_dict = {
+            "Criteria": criteria,
+            "Window Scale": window_scale,
+            "Jump Step": jump_step,
+            "Number Samples": 5,
+            "Rank": rank,
+          }
 
-  #         args_dict = {
-  #           "Criteria": criteria,
-  #           "Window Scale": window_scale,
-  #           "Jump Step": jump_step,
-  #           "Number Samples": 5,
-  #           "Rank": rank,
-  #         }
-
-  #         lib.auto_roi.calculate_auto_roi(image, args_dict, file)
+          lib.auto_roi.calculate_auto_roi(image, args_dict, file)
 
   # ============================================================================ Multi-processing
   # tasks = [

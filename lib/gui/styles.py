@@ -39,5 +39,5 @@ class StyleSheets:
     }
   """
   
-  FILE_LABEL_UNSELECTED = "color: #7f8c8d;"
-  FILE_LABEL_SELECTED = "color: #2c3e50;"
+  FILE_LABEL_UNSELECTED = "color: #cccccc;"
+  FILE_LABEL_SELECTED = "color: #cccccc;"

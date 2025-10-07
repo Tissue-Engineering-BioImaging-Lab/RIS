@@ -13,8 +13,7 @@ def plot_rois_location(
     optimal_windows_,
     window_size_x_,
     criteria_metric_,
-    results_folder_,
-    clean_file_name_,
+    output_filename_,
     window_scale_,
   ):
 
@@ -35,7 +34,7 @@ def plot_rois_location(
   pad = 0.00
   line_thickness = 5
   plt.close('all')
-  fig = plt.figure(num=1, figsize=(15, 15), clear=True)
+  fig, ax = plt.subplots(num=1, figsize=(15, 15), dpi=300)
 
   if len(image_.shape) == 2:
     image_with_square = np.stack([image_] * 3, axis=-1)
@@ -48,7 +47,6 @@ def plot_rois_location(
     row = key[0]
     col = key[1]
     criteria = value[0]
-    roi = value[1]
 
     top_left = ( row, col )
 
@@ -70,7 +68,7 @@ def plot_rois_location(
       image_with_square[rr, cc, 1] = 0   # - Green channel
       image_with_square[rr, cc, 2] = 0   # - Blue channel
 
-    fig.text(
+    ax.text(
       bottom_right[1], bottom_right[0],
       f'{criteria:.4f}',
       fontdict=font,
@@ -78,8 +76,8 @@ def plot_rois_location(
       va='bottom'
     )
 
-    plt.imshow( image_with_square )
-    plt.axis('off')
+    ax.imshow( image_with_square )
+    ax.axis('off')
 
     plt.tight_layout(
       pad = pad,
@@ -93,8 +91,7 @@ def plot_rois_location(
     )
 
   fig.savefig(
-    f"{results_folder_}/{clean_file_name_}_{criteria_metric_}_{window_scale_}.{OUTPUT_FORMAT}",
-    dpi = 300,
+    f"{output_filename_}_{criteria_metric_}_{window_scale_}.{OUTPUT_FORMAT}",
     bbox_inches = 'tight',
     pad_inches = pad,
     transparent = True
