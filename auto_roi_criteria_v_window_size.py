@@ -38,19 +38,70 @@ __email__     = f"gcontesini@gmail.com"
 __status__    = f"under development"
 __date__      = f"{dt.datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 # ==============================================================================
-def main_process( args_ ):
+def debug( ) :
+  
+  file = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/(R9 A2) Norm-24h  -spot_6-Airyscan Processing-07 - C=0.tif"
+  image = lib.image_process.load_any_image( file )
+  file_name = file.split("/")[-1].split(".")[0]
+  output_filename_ = os.path.join("results/simulation",file_name)
+  criteria = "classic-contrast"
+  rank = "highest"
+  
+  window_scale = 0.25
+  jump_step = 0.025
+  
+  args_dict = {
+    "Criteria": criteria,
+    "Window Scale": window_scale,
+    "Jump Step": jump_step,
+    "Number Samples": 5,
+    "Rank": rank,
+  }
+
+  log.info( f"Processing {file}." )
+  
+  lib.auto_roi.calculate_auto_roi( image, args_dict, output_filename_ )
+# ==============================================================================
+def single_run( dataset_folders, criterias, jump_step ):
+  for dataset in dataset_folders:
+
+    for file in os.listdir( dataset ):
+      path_to_file = f"{dataset}{file}"
+
+      for criteria in criterias:
+        rank = "highest" if criteria in ["signal-energy", "signal-entropy", "classic-contrast"] else "lowest"
+        path_to_file = os.path.join( dataset, file )
+        image = lib.image_process.load_any_image( path_to_file )
+        output_filename = os.path.join("results/simulation/", file.split(".")[0] )
+        
+        for window_scale in np.arange(0.05, 0.55, 0.05):
+
+          # print( f"dataset: {dataset}. Processing {file}. Criteria: {criteria}. Window Scale: {window_scale}." )
+
+          args_dict = {
+            "Criteria": criteria,
+            "Window Scale": window_scale,
+            "Jump Step": jump_step,
+            "Number Samples": 5,
+            "Rank": rank,
+          }
+
+          lib.auto_roi.calculate_auto_roi(image, args_dict, output_filename)
+# ==============================================================================
+def parallel_process( args_ ):
 
   folder, criteria, jump_step = args_
   rank = "highest" if criteria in ["signal-energy", "signal-entropy", "classic-contrast"] else "lowest"
   results = []
-
+  
   for file in os.listdir( folder ):
 
     path_to_file = os.path.join( folder, file )
     image = lib.image_process.load_any_image( path_to_file )
 
     log.info( f"Processing {file}." )
-
+    output_filename = os.path.join("results/simulation/", file.split(".")[0] ) #"results/simulation/"
+    
     for window_scale in np.arange(0.05, 0.55, 0.05):
       args_dict = {
         "Criteria": criteria,
@@ -59,9 +110,29 @@ def main_process( args_ ):
         "Number Samples": 5,
         "Rank": rank,
       }
-      lib.auto_roi.calculate_auto_roi(image, args_dict, file)
+      lib.auto_roi.calculate_auto_roi(image, args_dict, output_filename)
 
   return results
+# ==============================================================================
+def parallel_run( dataset_folders, criterias, jump_step ):
+  tasks = [
+    (folder, criteria, jump_step) for folder in dataset_folders for criteria in criterias
+  ]
+  percetage_treads = 0.5
+  num_treads = os.cpu_count()
+  # treads_to_use = int( num_treads * percetage_treads ) if num_treads != None else 1
+  treads_to_use = 2
+
+  with mp.Pool( processes= treads_to_use ) as pool:
+    list(
+      tqdm.tqdm(
+        pool.imap_unordered(
+          parallel_process,
+          tasks
+        ),
+        total = len( tasks )
+      )
+    )
 # ==============================================================================
 def main():
 
@@ -97,72 +168,14 @@ def main():
     "classic-contrast",
     "signal-snr",
   ]
-
-  jump_step = 0.025
-
-  # ============================================================================ Debug
-  # file = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/(R9 A2) Norm-24h  -spot_6-Airyscan Processing-07 - C=0.tif"
-  # image = lib.image_process.load_any_image( file )
-  # criteria = "classic-contrast"
-  # rank = "highest"
-  # window_scale = 0.25
-
-  # args_dict = {
-  #   "Criteria": criteria,
-  #   "Window Scale": window_scale,
-  #   "Jump Step": jump_step,
-  #   "Number Samples": 5,
-  #   "Rank": rank,
-  # }
-
-  # log.info( f"Processing {file}." )
-  # lib.auto_roi.calculate_auto_roi( image, args_dict, file )
   
-  # ============================================================================ Multi-processing
-  for dataset in dataset_folders:
-
-    for file in os.listdir( dataset ):
-      path_to_file = f"{dataset}{file}"
-
-      for criteria in criterias:
-        rank = "highest" if criteria in ["signal-energy", "signal-entropy", "classic-contrast"] else "lowest"
-        path_to_file = os.path.join( dataset, file )
-        image = lib.image_process.load_any_image( path_to_file )
-        output_file = os.path.join("./results/simulation/", file.split(".")[0] )
-
-        for window_scale in np.arange(0.05, 0.55, 0.05):
-
-          # print( f"dataset: {dataset}. Processing {file}. Criteria: {criteria}. Window Scale: {window_scale}." )
-
-          args_dict = {
-            "Criteria": criteria,
-            "Window Scale": window_scale,
-            "Jump Step": jump_step,
-            "Number Samples": 5,
-            "Rank": rank,
-          }
-
-          lib.auto_roi.calculate_auto_roi(image, args_dict, output_file)
-
-  # ============================================================================ Multi-processing
-  # tasks = [
-  #   (folder, criteria, jump_step) for folder in dataset_folders for criteria in criterias
-  # ]
-  # percetage_treads = 0.5
-  # num_treads = os.cpu_count()
-  # # treads_to_use = int( num_treads * percetage_treads ) if num_treads != None else 1
-  # treads_to_use = 2
-
-  # with mp.Pool( processes= treads_to_use ) as pool:
-  #   list(
-  #     tqdm.tqdm(
-  #       pool.imap_unordered(
-  #         main_process,
-  #         tasks
-  #       ),
-  #       total = len( tasks )
-  #     )
-  #   )
+  jump_step = 0.025
+  # ============================================================================
+  # debug()
+  # ============================================================================ Single-process
+  single_run( dataset_folders, criterias, jump_step )
+  # ============================================================================ Multi-process
+  # parallel_run( dataset_folders, criterias, jump_step )
 # ==============================================================================
 # == Unit test
 if __name__ == "__main__":
