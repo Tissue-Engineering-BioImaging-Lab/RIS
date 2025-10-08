@@ -117,17 +117,18 @@ def main():
 
   # log.info( f"Processing {file}." )
   # lib.auto_roi.calculate_auto_roi( image, args_dict, file )
+  
   # ============================================================================ Multi-processing
   for dataset in dataset_folders:
 
     for file in os.listdir( dataset ):
       path_to_file = f"{dataset}{file}"
-      path_to_file = os.path.join( dataset, file )
 
       for criteria in criterias:
         rank = "highest" if criteria in ["signal-energy", "signal-entropy", "classic-contrast"] else "lowest"
         path_to_file = os.path.join( dataset, file )
         image = lib.image_process.load_any_image( path_to_file )
+        output_file = os.path.join("./results/simulation/", file.split(".")[0] )
 
         for window_scale in np.arange(0.05, 0.55, 0.05):
 
@@ -141,7 +142,7 @@ def main():
             "Rank": rank,
           }
 
-          lib.auto_roi.calculate_auto_roi(image, args_dict, file)
+          lib.auto_roi.calculate_auto_roi(image, args_dict, output_file)
 
   # ============================================================================ Multi-processing
   # tasks = [
