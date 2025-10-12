@@ -48,6 +48,7 @@ class ParametersWidget( QWidget ):
   
   def __init__( self, parent_ = None ):
     super().__init__( parent_ )
+    self.imaging_mode = "Brightfield"  # Default value
     self.init_ui()
     
   def init_ui( self ):
@@ -55,6 +56,12 @@ class ParametersWidget( QWidget ):
     layout.setContentsMargins( 0, 0, 0, 0 )
     self.setLayout( layout )
     
+    # Add Imaging Mode Widget
+    self.imaging_mode_widget = ImagingModeWidget()
+    self.imaging_mode_widget.mode_changed.connect( self.set_imaging_mode )
+    layout.addWidget( self.imaging_mode_widget )
+    
+    # Parameters Group
     params_group = QGroupBox( "Parameters" )
     params_layout = QFormLayout()
     params_group.setLayout( params_layout )
@@ -86,13 +93,17 @@ class ParametersWidget( QWidget ):
     params_layout.addRow( "Rank:", self.rank_combo )
     
     layout.addWidget( params_group )
+  
+  def set_imaging_mode( self, mode_ ):
+    self.imaging_mode = mode_
     
   def get_parameters( self ):
     return {
       'criteria': self.criteria_combo.currentText(),
       'window_scale': self.window_scale_spin.value(),
-      'num_samples': self.num_samples_spin.value(),
-      'rank': self.rank_combo.currentText()
+      'number_samples': self.num_samples_spin.value(),
+      'rank': self.rank_combo.currentText(),
+      'imaging_mode': self.imaging_mode
     }
 #===============================================================================
 class IconButton( QPushButton ):
@@ -105,3 +116,61 @@ class IconButton( QPushButton ):
       lib.gui.constants.UIConstants.ICON_BUTTON_SIZE
     )
 #===============================================================================
+class ImagingModeWidget( QWidget ):
+  
+  mode_changed = pyqtSignal( str )
+  
+  def __init__( self, parent_ = None ):
+    super().__init__( parent_ )
+    self.init_ui()
+    
+  def init_ui( self ):
+    layout = QVBoxLayout()
+    layout.setContentsMargins( 0, 0, 0, 0 )
+    self.setLayout( layout )
+    
+    mode_group = QGroupBox( "Imaging Mode" )
+    mode_layout = QVBoxLayout()
+    mode_group.setLayout( mode_layout )
+    
+    from PyQt6.QtWidgets import QRadioButton, QButtonGroup
+    
+    self.button_group = QButtonGroup( self )
+    
+    self.fluorescent_radio = QRadioButton( "Fluorescent" )
+    self.brightfield_radio = QRadioButton( "Brightfield" )
+    self.darkfield_radio = QRadioButton( "Darkfield" )
+    
+    self.button_group.addButton( self.brightfield_radio )
+    self.button_group.addButton( self.darkfield_radio )
+    self.button_group.addButton( self.fluorescent_radio )
+    
+    self.fluorescent_radio.setChecked( True )
+    
+    mode_layout.addWidget( self.brightfield_radio )
+    mode_layout.addWidget( self.darkfield_radio )
+    mode_layout.addWidget( self.fluorescent_radio )
+    
+    layout.addWidget( mode_group )
+    
+    self.brightfield_radio.toggled.connect( self.on_mode_changed )
+    self.darkfield_radio.toggled.connect( self.on_mode_changed )
+    self.fluorescent_radio.toggled.connect( self.on_mode_changed )
+    
+  def on_mode_changed( self ):
+    if self.brightfield_radio.isChecked():
+      self.mode_changed.emit( "Brightfield" )
+    elif self.darkfield_radio.isChecked():
+      self.mode_changed.emit( "Darkfield" )
+    elif self.fluorescent_radio.isChecked():
+      self.mode_changed.emit( "Fluorescent" )
+      
+  def get_selected_mode( self ):
+    if self.brightfield_radio.isChecked():
+      return "Brightfield"
+    elif self.darkfield_radio.isChecked():
+      return "Darkfield"
+    elif self.fluorescent_radio.isChecked():
+      return "Fluorescent"
+    return None
+# ==============================================================================

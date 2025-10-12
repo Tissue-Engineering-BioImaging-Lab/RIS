@@ -11,6 +11,7 @@ def plot_dataset( dataset_, dataset_name_, output_folder_ ):
   numerical_cols = dataset_.select_dtypes( include = [ 'number' ] ).columns
   numerical_cols = numerical_cols.drop('Window Scale', errors='ignore')
   
+  # >> List of high contrast colors against white bg
   colors = [
   "blue", "blueviolet", "brown", "cadetblue",
   "chocolate", "cornflowerblue", "crimson", "cyan",
@@ -67,11 +68,15 @@ def plot_dataset( dataset_, dataset_name_, output_folder_ ):
           marker='o',
           x='Window Scale',
           y=col,
-          label=f'Image File - {label_idx}',
           color= color_dict[ label ][1],
           alpha=0.3,
           ax=ax,
+          label=f'{label}',
+          # label='',
+          # legend=False
         )
+        
+      ax.plot([], [], linestyle='--', marker='o', color='gray', alpha=0.3, label='Image Series')
 
       ax.grid( True, alpha=0.3,linestyle='--', zorder=-1 )
       ax.set_axisbelow(True)

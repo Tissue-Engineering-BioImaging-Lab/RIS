@@ -52,6 +52,8 @@ backup/
 # Files
 *.pdf
 *.csv
+*.yaml
+*.json
 
 # Images
 *.czi
@@ -59,6 +61,8 @@ backup/
 *.svg
 *.png
 *.tiffile
+*.tiff
 *.jpg
-
+*.vsi
+*.nd2
 

@@ -1,12 +1,15 @@
 
+import os as os
+import gc as gc
 import numpy as np
 import skimage as ski
 import matplotlib
-import gc
 import matplotlib.pyplot as plt
-plt.switch_backend('agg')
+
 # ==============================================================================
-OUTPUT_FORMAT = 'svg'
+
+OUTPUT_FORMAT = 'png'
+matplotlib.use('Agg')
 # ==============================================================================
 def plot_rois_location(
     image_,
@@ -22,27 +25,28 @@ def plot_rois_location(
   """
   
   gc.collect()
+  # ! Bug overwriting ROIS in batch mode, make it unique 
   
   font = {
     'family': 'serif',
-    'color': 'white',
+    'color': 'red',
     'weight': 'normal',
-    'size': 8,
+    'size': 16,
   }
-
-  idx = 0
+  
   pad = 0.00
   line_thickness = 5
+  
   plt.close('all')
   fig, ax = plt.subplots(num=1, figsize=(15, 15), dpi=300)
 
-  if len(image_.shape) == 2:
+  if len( image_.shape ) == 2:
     image_with_square = np.stack([image_] * 3, axis=-1)
 
   else:
     image_with_square = np.copy(image_)
 
-  for key, value in optimal_windows_.items():
+  for index, (key, value) in enumerate( optimal_windows_.items() ):
 
     row = key[0]
     col = key[1]
@@ -70,28 +74,30 @@ def plot_rois_location(
 
     ax.text(
       bottom_right[1], bottom_right[0],
-      f'{criteria:.4f}',
+      f'{index+1}',
       fontdict=font,
       ha='right',
-      va='bottom'
+      va='bottom',
+      color='red'
     )
 
-    ax.imshow( image_with_square )
-    ax.axis('off')
+  plt.axis('off')
+  plt.imshow( image_with_square )
 
-    plt.tight_layout(
-      pad = pad,
-      w_pad = pad,
-      h_pad = pad,
-    )
+  plt.tight_layout(
+    pad = pad,
+    w_pad = pad,
+    h_pad = pad,
+  )
 
-    plt.subplots_adjust(
-      wspace = pad,
-      hspace = pad,
-    )
+  plt.subplots_adjust(
+    wspace = pad,
+    hspace = pad,
+  )
 
   fig.savefig(
     f"{output_filename_}_{criteria_metric_}_{window_scale_}.{OUTPUT_FORMAT}",
+    format=OUTPUT_FORMAT,
     bbox_inches = 'tight',
     pad_inches = pad,
     transparent = True

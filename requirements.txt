@@ -21,6 +21,7 @@ elementpath==5.0.4
 executing==2.2.1
 fasteners==0.20
 fonttools==4.59.2
+fpdf==1.7.2
 frozenlist==1.7.0
 fsspec==2023.6.0
 gitdb==4.0.12
@@ -41,6 +42,7 @@ MarkupSafe==3.0.3
 matplotlib==3.10.6
 mdurl==0.1.2
 multidict==6.6.4
+nd2==0.10.3
 networkx==3.5
 numcodecs==0.16.2
 numpy==2.2.6
@@ -64,6 +66,7 @@ PyQt6_sip==13.10.2
 python-dateutil==2.9.0.post0
 pytz==2025.2
 PyYAML==6.0.2
+reportlab==4.4.4
 requests==2.32.5
 resource-backed-dask-array==0.1.0
 rich==14.1.0

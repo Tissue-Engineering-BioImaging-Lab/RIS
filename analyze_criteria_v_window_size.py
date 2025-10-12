@@ -39,23 +39,24 @@ __date__      = f"{dt.datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 def main():
 
   log.info("Start analyze_criteria_v_window_size.py")
-
-  nadia_shg = "./var/backup_results/nadia-shg-20x_criteria-v-window-size_24-sept"
-  josh_shg = "./var/backup_results/josh-shg-63x_criteria-v-window-size_23-setp"
-  tunde_dapi = "./var/backup_results/tunde-dapi_criteria-v-window-size_25-sept"
-  tunde_mtdr = "./var/backup_results/tunde-mtdr_criteria-v-window-size_27-sept"
-  tunde_phalloidin = "./var/backup_results/tunde-phalloidin_criteria-v-window-size_27-sept"
-  synthetic_images = "./var/backup_results/small-synthetic-image_criteria-v-window-size_24-sept"
-  large_synthetic_images = "./var/backup_results/large-synthetic-images_criteria-v-window-size_25-sept"
+  output_dir = "results/plots/"
+  
+  # nadia_shg = "./var/backup_results/nadia-shg-20x_criteria-v-window-size_24-sept"
+  # josh_shg = "./var/backup_results/josh-shg-63x_criteria-v-window-size_23-setp"
+  # tunde_dapi = "./var/backup_results/tunde-dapi_criteria-v-window-size_25-sept"
+  # tunde_mtdr = "./var/backup_results/tunde-mtdr_criteria-v-window-size_27-sept"
+  # tunde_phalloidin = "./var/backup_results/tunde-phalloidin_criteria-v-window-size_27-sept"
+  # synthetic_images = "./var/backup_results/small-synthetic-image_criteria-v-window-size_24-sept"
+  # large_synthetic_images = "./var/backup_results/large-synthetic-images_criteria-v-window-size_25-sept"
+  
+  nadia_shg = "./var/backup_results/nadia-shg_8-oct-2025"
+  malak_dapi = "./var/backup_results/malak-dapi_7-oct-2025"
+  malak_mtdr = "./var/backup_results/malak-mtdr_6-oct-2025"
   
   list_data_dir = [
     nadia_shg, 
-    josh_shg,
-    tunde_dapi,
-    tunde_mtdr,
-    tunde_phalloidin,
-    synthetic_images,
-    large_synthetic_images
+    malak_dapi, 
+    malak_mtdr,
   ]
 
   for path_to_dir in tqdm.tqdm( list_data_dir ):
@@ -64,6 +65,7 @@ def main():
     log.debug( f"{path_to_dir} is a valid directory." )
 
     dataset_name = path_to_dir.split( "/" )[-1].split("_")[0]
+    
     log.debug( f"Dataset name: {dataset_name}" )
 
     if os.path.isfile( '{RESULTS_FOLDER}/{dataset_name}_raw_df.csv' ):
@@ -76,7 +78,9 @@ def main():
     else:
       dataset_01 = lib.stats.standardize_dataset( dataset_00, dataset_name )
 
-    lib.stats.plot_dataset( dataset_01, dataset_name )
+    
+
+    lib.stats.plot_dataset( dataset_01, dataset_name, output_dir )
 
     log.info(f"Analysis of {dataset_name} Done")
 

@@ -39,5 +39,24 @@ class StyleSheets:
     }
   """
   
+  ABORT_BUTTON = """
+    QPushButton {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: bold;
+      border-radius: 4px;
+      max-width: 150px;
+    }
+    QPushButton:hover {
+      background-color: #c82333;
+    }
+    QPushButton:pressed {
+      background-color: #bd2130;
+    }
+  """ 
+  
   FILE_LABEL_UNSELECTED = "color: #cccccc;"
   FILE_LABEL_SELECTED = "color: #cccccc;"

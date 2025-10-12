@@ -1,10 +1,13 @@
+
 import os
-import numpy as np
-import matplotlib.pyplot as plt
+import lib as lib
 import PIL as pil
-from .convert_to_8_bit import convert_to_8_bit
+import numpy as np
+import matplotlib 
+import matplotlib.pyplot as plt
+matplotlib.use('Agg')
 # ==============================================================================
-OUTPUT_FORMAT = "svg"
+OUTPUT_FORMAT = "png"
 TIF_OUTPUT_FORMAT = "tif"
 # ==============================================================================
 def save_segmented_masks(
@@ -12,22 +15,23 @@ def save_segmented_masks(
     ouptut_filename_,
   ):
   '''
-  Function that saves image as TIF files.
+  Function that saves image as TIF and PNG files.
   '''
-
+  
   output_filename_ = ouptut_filename_.split( "." )[0]
   
   for index, (key, value) in enumerate( image_.items() ):
 
-    image = value[1].astype(np.float32)
-    converted_image = convert_to_8_bit( image )
+    image = value[1].astype( np.float32 )
+    converted_image = lib.image_process.convert_to_8_bit( image )
 
-    # Saving .tif did not worked
-    #   Pillow
-    #   Scikit image
-    #   matplotlib
+    # ! Saving .tif with following modules did not worked !
+    #   ~ scikit-image
+    #   ~ matplotlib
+    #   ~ aicsimageio
+    #   ~ opencv2
 
-    safe_key = str(key).replace('np.int64', '').replace('(', '').replace(')', '').replace(',', '_').replace(' ', '')
+    safe_key = str(f"{int(key[0])}_{int(key[1])}")
 
     tif_image_path = f"{output_filename_}_{safe_key}-{index}.{TIF_OUTPUT_FORMAT}"
     jpg_image_path = f"{output_filename_}_{safe_key}-{index}.{OUTPUT_FORMAT}"

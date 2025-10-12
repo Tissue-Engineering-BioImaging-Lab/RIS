@@ -1,5 +1,4 @@
 
-from curses import window
 import os as os
 import lib as lib
 import numpy as np
@@ -46,16 +45,18 @@ def debug( ) :
   output_filename_ = os.path.join("results/simulation",file_name)
   criteria = "classic-contrast"
   rank = "highest"
+  imaging_mode = 'fluorescent'
   
   window_scale = 0.25
   jump_step = 0.025
   
   args_dict = {
-    "Criteria": criteria,
-    "Window Scale": window_scale,
-    "Jump Step": jump_step,
-    "Number Samples": 5,
-    "Rank": rank,
+    "criteria": criteria,
+    "window_scale": window_scale,
+    "jump_step": jump_step,
+    "number_samples": 5,
+    "rank": rank,
+    "mode": imaging_mode
   }
 
   log.info( f"Processing {file}." )
@@ -69,21 +70,21 @@ def single_run( dataset_folders, criterias, jump_step ):
       path_to_file = f"{dataset}{file}"
 
       for criteria in criterias:
-        rank = "highest" if criteria in ["signal-energy", "signal-entropy", "classic-contrast"] else "lowest"
+        rank = "highest"
+        imaging_mode = 'fluorescent'
         path_to_file = os.path.join( dataset, file )
         image = lib.image_process.load_any_image( path_to_file )
         output_filename = os.path.join("results/simulation/", file.split(".")[0] )
-        
+
         for window_scale in np.arange(0.05, 0.55, 0.05):
 
-          # print( f"dataset: {dataset}. Processing {file}. Criteria: {criteria}. Window Scale: {window_scale}." )
-
           args_dict = {
-            "Criteria": criteria,
-            "Window Scale": window_scale,
-            "Jump Step": jump_step,
-            "Number Samples": 5,
-            "Rank": rank,
+            "criteria": criteria,
+            "window_scale": window_scale,
+            "jump_step": jump_step,
+            "number_samples": 5,
+            "rank": rank,
+            "mode": imaging_mode
           }
 
           lib.auto_roi.calculate_auto_roi(image, args_dict, output_filename)
@@ -91,7 +92,8 @@ def single_run( dataset_folders, criterias, jump_step ):
 def parallel_process( args_ ):
 
   folder, criteria, jump_step = args_
-  rank = "highest" if criteria in ["signal-energy", "signal-entropy", "classic-contrast"] else "lowest"
+  rank = "highest"
+  imaging_mode = 'fluorescent'
   results = []
   
   for file in os.listdir( folder ):
@@ -104,11 +106,12 @@ def parallel_process( args_ ):
     
     for window_scale in np.arange(0.05, 0.55, 0.05):
       args_dict = {
-        "Criteria": criteria,
-        "Window Scale": window_scale,
-        "Jump Step": jump_step,
-        "Number Samples": 5,
-        "Rank": rank,
+        "criteria": criteria,
+        "window_scale": window_scale,
+        "jump_step": jump_step,
+        "number_samples": 5,
+        "rank": rank,
+        "mode": imaging_mode
       }
       lib.auto_roi.calculate_auto_roi(image, args_dict, output_filename)
 
@@ -171,9 +174,9 @@ def main():
   
   jump_step = 0.025
   # ============================================================================
-  # debug()
+  debug()
   # ============================================================================ Single-process
-  single_run( dataset_folders, criterias, jump_step )
+  # single_run( dataset_folders, criterias, jump_step )
   # ============================================================================ Multi-process
   # parallel_run( dataset_folders, criterias, jump_step )
 # ==============================================================================
