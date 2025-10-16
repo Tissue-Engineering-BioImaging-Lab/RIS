@@ -157,9 +157,9 @@ def main():
   # criteria = "classic-contrast"
 
   dataset_folders = [
-    malak_dapi_folder,
+    # malak_dapi_folder,
     # malak_mtdr_folder,
-    # tunde_phalloidin_folder,
+    tunde_phalloidin_folder,
     # synthetic_folder,
     # synthetic_2_folder,
     # nadia_20x_folder,
@@ -169,16 +169,16 @@ def main():
     "signal-energy",
     "signal-entropy",
     "classic-contrast",
-    "signal-snr",
+    # "signal-snr",
   ]
   
   jump_step = 0.025
   # ============================================================================
-  debug()
+  # debug()
   # ============================================================================ Single-process
   # single_run( dataset_folders, criterias, jump_step )
   # ============================================================================ Multi-process
-  # parallel_run( dataset_folders, criterias, jump_step )
+  parallel_run( dataset_folders, criterias, jump_step )
 # ==============================================================================
 # == Unit test
 if __name__ == "__main__":

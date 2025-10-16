@@ -71,9 +71,8 @@ def plot_dataset( dataset_, dataset_name_, output_folder_ ):
           color= color_dict[ label ][1],
           alpha=0.3,
           ax=ax,
-          label=f'{label}',
-          # label='',
-          # legend=False
+          label='',
+          legend=False
         )
         
       ax.plot([], [], linestyle='--', marker='o', color='gray', alpha=0.3, label='Image Series')

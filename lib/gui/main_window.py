@@ -203,6 +203,7 @@ class AutoROIWindow( QMainWindow ):
     print( f"Imaging mode changed to: {mode_}" )
 # ==============================================================================
   def start_processing( self ):
+    
     if not self.input_folder_path or not self.output_folder_path:
       msg_box = QMessageBox( self )
       msg_box.setIcon( QMessageBox.Icon.Warning )
@@ -252,6 +253,7 @@ class AutoROIWindow( QMainWindow ):
     self.processing_thread.error.connect( self.on_processing_error )
     self.processing_thread.progress.connect( self.on_processing_progress )
     self.processing_thread.aborted.connect( self.on_processing_aborted )
+    self.processing_thread.image_error.connect(self.on_image_error)
     
     self.progress_dialog.abort_button.clicked.connect( self.processing_thread.abort )
     
@@ -261,6 +263,19 @@ class AutoROIWindow( QMainWindow ):
     """Handle progress updates from processing thread"""
     if hasattr(self, 'progress_dialog') and self.progress_dialog:
       self.progress_dialog.update_progress( current_, filename_ )
+# ==============================================================================
+  def on_image_error(self, filename, error_msg):
+    """Handle image errors in the main thread"""
+    if hasattr(self, 'progress_dialog') and self.progress_dialog:
+      self.progress_dialog.close()
+      self.progress_dialog.deleteLater()
+
+    msg_box = QMessageBox()
+    msg_box.setIcon(QMessageBox.Icon.Warning)
+    msg_box.setText(f"Unable to open image {filename}. Error: {error_msg}")
+    msg_box.setWindowTitle("Image Error")
+    msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    msg_box.exec()
 # ==============================================================================
   def contact_us( self ):
     # todo : add contact us popups
