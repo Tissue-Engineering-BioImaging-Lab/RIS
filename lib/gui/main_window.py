@@ -278,16 +278,40 @@ class AutoROIWindow( QMainWindow ):
     msg_box.exec()
 # ==============================================================================
   def contact_us( self ):
-    # todo : add contact us popups
-    print( "Contact Us clicked" )
+    msg_box = QMessageBox(self)
+    msg_box.setIcon(QMessageBox.Icon.Information)
+    msg_box.setWindowTitle("Contact Us")
+    msg_box.setText(
+      f'''
+      You are always welcome, and encourage to reach out to us via our website\n
+      https://www.teb-lab.com/
+      ''')
+    msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    msg_box.exec()
 # ==============================================================================
   def report_bug( self ):
-    # todo : add report bug popups
-    print( "Report Bug clicked" )
+    msg_box = QMessageBox(self)
+    msg_box.setIcon(QMessageBox.Icon.Information)
+    msg_box.setWindowTitle("Report Bug")
+    msg_box.setText(
+      f'''
+      To report bug please visit our github discussion page\n
+      https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/discussions.
+      ''')
+    msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    msg_box.exec()
 # ==============================================================================
   def show_info( self ):
-    # todo : add Show info popups
-    print( "Information clicked" )
+    msg_box = QMessageBox(self)
+    msg_box.setIcon(QMessageBox.Icon.Information)
+    msg_box.setWindowTitle("Documentation")
+    msg_box.setText(
+      f'''
+      The documentation can be found\n
+      <url-link-to-sphinx>
+      ''')
+    msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    msg_box.exec()
 # ==============================================================================
   def on_processing_finished(self):
     

@@ -9,7 +9,7 @@ def load_any_image( path_to_file ):
 
   image_format = path_to_file.split(".")[-1]
   image = None
-  print()
+  
   if image_format == "tif":
     try:
       image = lib.image_process.load_tif_image( path_to_file )

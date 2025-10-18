@@ -51,5 +51,3 @@ if __name__ == "__main__":
   image[30:50, 50:70] = 65535.//2
   
   result = convert_to_8_bit( image )
-
-  print( result.dtype )
