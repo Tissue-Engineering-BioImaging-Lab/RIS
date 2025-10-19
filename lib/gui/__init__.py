@@ -1,23 +1,25 @@
-from .constants import UIConstants
-from .constants import ParameterConstants
-from .constants import FileConstants
-from .dialogs import FileDialogHandler
-from .main_window import AutoROIWindow
-from .styles import StyleSheets
-from .widgets import IconButton
-from .widgets import FileSelectionWidget
-from .widgets import ParametersWidget
-from .processing_signal import ProcessingSignal
+from .constants import UI_Constants
+from .constants import Parameter_Constants
+from .constants import File_Constants
+from .dialogs import File_Dialog_Handler
+from .main_window import Auto_ROI_Window
+from .styles import Style_Sheets
+from .widgets import Icon_Button
+from .widgets import File_Selection_Widget
+from .widgets import Parameters_Widget
+from .processing_signal import Processing_Signal
+from .progress_dialog import Progress_Dialog
 
 __all__ = [
-  "UIConstants",
-  "ParameterConstants",
-  "FileConstants",
-  "FileDialogHandler",
-  "AutoROIWindow",
-  "StyleSheets",
-  "IconButton",
-  "FileSelectionWidget",
-  "ParametersWidget",
-  "ProcessingSignal",
+  "UI_Constants",
+  "Parameter_Constants",
+  "File_Constants",
+  "File_Dialog_Handler",
+  "Auto_ROI_Window",
+  "Style_Sheets",
+  "Icon_Button",
+  "File_Selection_Widget",
+  "Parameters_Widget",
+  "Processing_Signal",
+  "Progress_Dialog"
 ]

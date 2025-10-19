@@ -1,9 +1,11 @@
+
 import lib as lib
+
 from PyQt6.QtCore import QThread, pyqtSignal
-from PyQt6.QtWidgets import QMessageBox
 
 # ============================================================================
-class ProcessingSignal(QThread):
+class Processing_Signal(QThread):
+  
 	finished = pyqtSignal()
 	error = pyqtSignal(str)
 	progress = pyqtSignal(int, str)

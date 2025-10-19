@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import QApplication
 def main():
   
   app = QApplication( sys.argv )
-  window = lib.gui.AutoROIWindow()
+  window = lib.gui.Auto_ROI_Window()
   window.show()
   sys.exit( app.exec() )
   

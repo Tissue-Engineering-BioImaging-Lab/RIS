@@ -16,8 +16,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import pyqtSignal
 import lib as lib
 #===============================================================================
-class FileSelectionWidget( QWidget ):
-
+class File_Selection_Widget( QWidget ):
+  # >> File section or Folder Selection
   file_selected = pyqtSignal( str )
   # ============================================================================
   def __init__( self, button_text_, parent_ = None ):
@@ -31,8 +31,8 @@ class FileSelectionWidget( QWidget ):
     self.setLayout( layout )
 
     self.button = QPushButton( self.button_text )
-    self.label = QLabel( lib.gui.constants.FileConstants.NO_FILE_SELECTED )
-    self.label.setStyleSheet( lib.gui.styles.StyleSheets.FILE_LABEL_UNSELECTED )
+    self.label = QLabel( lib.gui.constants.File_Constants.NO_FILE_SELECTED )
+    self.label.setStyleSheet( lib.gui.styles.Style_Sheets.FILE_LABEL_UNSELECTED )
 
     layout.addWidget( self.button )
     layout.addWidget( self.label, 1 )
@@ -40,17 +40,17 @@ class FileSelectionWidget( QWidget ):
   def set_file_path( self, path_ ):
     from pathlib import Path
     self.label.setText( Path( path_ ).name )
-    self.label.setStyleSheet( lib.gui.styles.StyleSheets.FILE_LABEL_SELECTED )
+    self.label.setStyleSheet( lib.gui.styles.Style_Sheets.FILE_LABEL_SELECTED )
     self.file_selected.emit( path_ )
   # ============================================================================
   def get_button( self ):
     return self.button
 #===============================================================================
-class ParametersWidget( QWidget ):
-
+class Parameters_Widget( QWidget ):
+  # >> Build the Parameter Widget as a single block Widget
   def __init__( self, parent_ = None ):
     super().__init__( parent_ )
-    self.imaging_mode = "Brightfield"  # Default value
+    self.imaging_mode = "Brightfield"  
     self.init_ui()
   # ============================================================================
   def init_ui( self ):
@@ -58,7 +58,7 @@ class ParametersWidget( QWidget ):
     layout.setContentsMargins( 0, 0, 0, 0 )
     self.setLayout( layout )
 
-    self.imaging_mode_widget = ImagingModeWidget()
+    self.imaging_mode_widget = Imaging_Mode_Widget()
     self.imaging_mode_widget.mode_changed.connect( self.set_imaging_mode )
     layout.addWidget( self.imaging_mode_widget )
 
@@ -67,29 +67,29 @@ class ParametersWidget( QWidget ):
     params_group.setLayout( params_layout )
 
     self.criteria_combo = QComboBox()
-    self.criteria_combo.addItems( lib.gui.constants.ParameterConstants.CRITERIA_OPTIONS )
+    self.criteria_combo.addItems( lib.gui.constants.Parameter_Constants.CRITERIA_OPTIONS )
     params_layout.addRow( "Criteria:", self.criteria_combo )
 
     self.window_scale_spin = QDoubleSpinBox()
     self.window_scale_spin.setRange(
-      lib.gui.constants.ParameterConstants.WINDOW_SCALE_MIN,
-      lib.gui.constants.ParameterConstants.WINDOW_SCALE_MAX
+      lib.gui.constants.Parameter_Constants.WINDOW_SCALE_MIN,
+      lib.gui.constants.Parameter_Constants.WINDOW_SCALE_MAX
     )
-    self.window_scale_spin.setSingleStep( lib.gui.constants.ParameterConstants.WINDOW_SCALE_STEP )
-    self.window_scale_spin.setValue( lib.gui.constants.ParameterConstants.WINDOW_SCALE_DEFAULT )
-    self.window_scale_spin.setDecimals( lib.gui.constants.ParameterConstants.WINDOW_SCALE_DECIMALS )
+    self.window_scale_spin.setSingleStep( lib.gui.constants.Parameter_Constants.WINDOW_SCALE_STEP )
+    self.window_scale_spin.setValue( lib.gui.constants.Parameter_Constants.WINDOW_SCALE_DEFAULT )
+    self.window_scale_spin.setDecimals( lib.gui.constants.Parameter_Constants.WINDOW_SCALE_DECIMALS )
     params_layout.addRow( "Window Scale:", self.window_scale_spin )
 
     self.num_samples_spin = QSpinBox()
     self.num_samples_spin.setRange(
-      lib.gui.constants.ParameterConstants.NUM_SAMPLES_MIN,
-      lib.gui.constants.ParameterConstants.NUM_SAMPLES_MAX
+      lib.gui.constants.Parameter_Constants.NUM_SAMPLES_MIN,
+      lib.gui.constants.Parameter_Constants.NUM_SAMPLES_MAX
     )
-    self.num_samples_spin.setValue( lib.gui.constants.ParameterConstants.NUM_SAMPLES_DEFAULT )
+    self.num_samples_spin.setValue( lib.gui.constants.Parameter_Constants.NUM_SAMPLES_DEFAULT )
     params_layout.addRow( "Number Samples:", self.num_samples_spin )
 
     self.rank_combo = QComboBox()
-    self.rank_combo.addItems( lib.gui.constants.ParameterConstants.RANK_OPTIONS )
+    self.rank_combo.addItems( lib.gui.constants.Parameter_Constants.RANK_OPTIONS )
     params_layout.addRow( "Rank:", self.rank_combo )
 
     layout.addWidget( params_group )
@@ -106,17 +106,17 @@ class ParametersWidget( QWidget ):
       'imaging_mode': self.imaging_mode
     }
 #===============================================================================
-class IconButton( QPushButton ):
+class Icon_Button( QPushButton ):
 
   def __init__( self, icon_text_, tooltip_, parent_ = None ):
     super().__init__( icon_text_, parent_ )
     self.setToolTip( tooltip_ )
     self.setFixedSize(
-      lib.gui.constants.UIConstants.ICON_BUTTON_SIZE,
-      lib.gui.constants.UIConstants.ICON_BUTTON_SIZE
+      lib.gui.constants.UI_Constants.ICON_BUTTON_SIZE,
+      lib.gui.constants.UI_Constants.ICON_BUTTON_SIZE
     )
 #===============================================================================
-class ImagingModeWidget( QWidget ):
+class Imaging_Mode_Widget( QWidget ):
 
   mode_changed = pyqtSignal( str )
 
@@ -124,6 +124,7 @@ class ImagingModeWidget( QWidget ):
     super().__init__( parent_ )
     self.init_ui()
   # ============================================================================
+  # >> Select Circular Options
   def init_ui( self ):
     layout = QVBoxLayout()
     layout.setContentsMargins( 0, 0, 0, 0 )
@@ -157,6 +158,7 @@ class ImagingModeWidget( QWidget ):
     self.fluorescent_radio.toggled.connect( self.on_mode_changed )
   # ============================================================================
   def on_mode_changed( self ):
+    
     if self.brightfield_radio.isChecked():
       self.mode_changed.emit( "Brightfield" )
 
@@ -167,6 +169,7 @@ class ImagingModeWidget( QWidget ):
       self.mode_changed.emit( "Fluorescent" )
   # ============================================================================
   def get_selected_mode( self ):
+    
     if self.brightfield_radio.isChecked():
       return "Brightfield"
 

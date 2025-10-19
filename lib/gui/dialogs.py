@@ -3,7 +3,7 @@ import lib as lib
 from PyQt6.QtWidgets import QFileDialog
 
 # ==============================================================================
-class FileDialogHandler:
+class File_Dialog_Handler:
   
   # @staticmethod
   # def select_image( parent_ ):

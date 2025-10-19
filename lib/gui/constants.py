@@ -1,6 +1,6 @@
 
 # ==============================================================================
-class UIConstants:
+class UI_Constants:
   
   WINDOW_TITLE = "Auto-ROI Generator"
   WINDOW_MIN_WIDTH = 800
@@ -11,7 +11,7 @@ class UIConstants:
   BUTTON_SPACING = 10
 
 # ==============================================================================
-class ParameterConstants:
+class Parameter_Constants:
   
   WINDOW_SCALE_MIN = 0.0
   WINDOW_SCALE_MAX = 1.0
@@ -36,7 +36,7 @@ class ParameterConstants:
     "random"
   ]
 # ==============================================================================
-class FileConstants:
+class File_Constants:
   
   IMAGE_FILTER = "Image Files (*.png *.jpg *.jpeg *.tiff, *tiffile, *.tif, *.nd2, *.vsi, *.PNG *.JPG *.JPEG *.TIFF *.TIF *.ND2 *.VSI)"
   VALID_IMAGE_FORMATS = ["png", "jpg", "jpeg", "tiff", "tif", "tiffile", "nd2", "vsi"]
