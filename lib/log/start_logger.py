@@ -7,12 +7,13 @@
 
 import logging as log
 from os import (
-	makedirs
+	makedirs,
 )
 from sys import (
   _getframe,
 	stdout
 )
+# from os.path import basename
 from atexit import register
 from pathlib import Path
 from datetime import datetime

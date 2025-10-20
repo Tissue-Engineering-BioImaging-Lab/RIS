@@ -6,7 +6,6 @@ from lib.log import (
   Logger
 )
 # ! This is one of the worst modules that I've ever seen in python history
-# !
 # ! This shit calls multiple submodules that have no relation with image processing
 # ! creating a huge amount of dependencies that are not used but calles. This
 # ! results in a very slow and unoptimized code and more important building 

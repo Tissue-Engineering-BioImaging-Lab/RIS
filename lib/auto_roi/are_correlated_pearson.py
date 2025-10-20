@@ -2,6 +2,7 @@
 from numpy import abs
 from skimage.measure import pearson_corr_coeff
 from lib.log import Logger
+from os.path import basename
 # ==============================================================================
 COR_THRESHOLD = 0.3
 # ==============================================================================

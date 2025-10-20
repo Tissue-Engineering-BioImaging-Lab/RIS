@@ -10,7 +10,7 @@ from lib.image_process import (
 #   calculate_auto_roi
 # )
 import lib as lib
-from os.path import join
+from os.path import join, basename
 # ==============================================================================
 def auto_roi( image_path_, arg_, ouptut_folder_ ):
   log = Logger.get_logger( )

@@ -8,6 +8,7 @@ from pandas import (
   DataFrame
 )
 from lib.log import Logger
+from os.path import basename
 # ==============================================================================
 def analyze_auto_roi(
   optimal_windows_,
