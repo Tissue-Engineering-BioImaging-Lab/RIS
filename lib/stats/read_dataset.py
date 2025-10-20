@@ -1,28 +1,42 @@
-import os as os
-import pandas as pd
-import lib as lib
+
+from os import (
+  listdir,
+  makedirs
+)
+from os.path import (
+  join,
+  dirname,
+  getsize
+  
+)
+from pandas import (
+  DataFrame,
+  read_csv,
+  concat,
+)
+from lib.log import Logger
 # ==============================================================================
 RESULTS_FOLDER = "./results/stats"
 # ==============================================================================
 def read_dataset( path_to_dir_, dataset_name_ ):
 
-  log = lib.logger.LoggerFactory.get_logger()
+  log = Logger.get_logger()
   
-  dataset_raw = pd.DataFrame({})
+  dataset_raw = DataFrame({})
 
-  assert os.makedirs( RESULTS_FOLDER, exist_ok=True ) is None, log.debug( f"Unable to create {RESULTS_FOLDER} folder." )
+  assert makedirs( RESULTS_FOLDER, exist_ok=True ) is None, log.debug( f"Unable to create {RESULTS_FOLDER} folder." )
 
-  for file in os.listdir( path_to_dir_ ):
+  for file in listdir( path_to_dir_ ):
 
     if file.endswith(".csv"):
 
-      assert os.path.getsize( os.path.join( path_to_dir_, file ) ) > 0, log.debug( f"File {file} empty" )
+      assert getsize( join( path_to_dir_, file ) ) > 0, log.debug( f"File {file} empty" )
 
-      dataset = pd.read_csv( os.path.join( path_to_dir_, file ) )
+      dataset = read_csv( join( path_to_dir_, file ) )
 
       dataset["label"] = file.split( "." )[0]
 
-      dataset_raw = pd.concat( [dataset_raw, dataset] )
+      dataset_raw = concat( [dataset_raw, dataset] )
 
   #  == Clean
   dataset_raw.sort_values( by='Criteria', ascending=False )
@@ -70,9 +84,4 @@ def read_dataset( path_to_dir_, dataset_name_ ):
 # ==============================================================================
 # >> Unit test
 if __name__ == "__main__":
-  
-  import logging as logging
-
-  log = lib.logger.LoggerFactory.configure( level_= logging.DEBUG )
-  # read_dataset(  )
   pass

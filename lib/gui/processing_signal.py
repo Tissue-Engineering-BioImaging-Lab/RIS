@@ -1,10 +1,10 @@
 
-import lib as lib
-
+from lib.auto_roi import (
+	auto_roi
+)
 from PyQt6.QtCore import QThread, pyqtSignal
-
 # ============================================================================
-class Processing_Signal(QThread):
+class Processing_Signal( QThread ):
   
 	finished = pyqtSignal()
 	error = pyqtSignal(str)
@@ -13,20 +13,20 @@ class Processing_Signal(QThread):
 	image_error = pyqtSignal(str, str)
 	
 	# ============================================================================
-	def __init__(self, image_list_, params_, output_path_):
+	def __init__( self, image_list_, params_, output_path_ ):
 		super().__init__()
 		self.image_list = image_list_
 		self.params = params_
 		self.output_path = output_path_
 		self._abort_requested = False
-		
+
 	# ============================================================================
-	def abort(self):
+	def abort( self ):
 		"""Request abortion of processing"""
 		self._abort_requested = True
 
 	# ============================================================================
-	def run(self):
+	def run( self ):
 		try:
 			for index, image_file in enumerate(self.image_list, 1):
 				if self._abort_requested:
@@ -34,7 +34,7 @@ class Processing_Signal(QThread):
 					return
 
 				try:
-					lib.auto_roi.auto_roi(image_file, self.params, self.output_path)
+					auto_roi(image_file, self.params, self.output_path)
 
 				except Exception as e:
 					self.image_error.emit(image_file, str(e))

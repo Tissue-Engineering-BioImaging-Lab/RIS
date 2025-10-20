@@ -2,7 +2,7 @@ from .constants import UI_Constants
 from .constants import Parameter_Constants
 from .constants import File_Constants
 from .dialogs import File_Dialog_Handler
-from .main_window import Auto_ROI_Window
+from .main_window import Auto_ROI_GUI_Window
 from .styles import Style_Sheets
 from .widgets import Icon_Button
 from .widgets import File_Selection_Widget
@@ -15,7 +15,7 @@ __all__ = [
   "Parameter_Constants",
   "File_Constants",
   "File_Dialog_Handler",
-  "Auto_ROI_Window",
+  "Auto_ROI_GUI_Window",
   "Style_Sheets",
   "Icon_Button",
   "File_Selection_Widget",

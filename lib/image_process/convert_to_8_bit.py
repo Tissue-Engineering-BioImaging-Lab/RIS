@@ -1,6 +1,14 @@
 
-import numpy as np
-
+from numpy import (
+  uint8,
+  uint16,
+  uint32,
+  uint64,
+  float32,
+  float64,
+  asarray,
+  clip,
+)
 # ==============================================================================
 def convert_to_8_bit( image_ ):
 
@@ -19,32 +27,34 @@ def convert_to_8_bit( image_ ):
   if image_ is None:
     raise ValueError("Input image is None")
   
-  image = np.asarray(image_)
+  image = asarray(image_)
   
-  if image.dtype == np.uint8:
+  if image.dtype == uint8:
     return image.copy()
   
-  if image.dtype in [np.float32, np.float64]:
+  if image.dtype in [float32, float64]:
     if image.max() <= 1.0 and image.min() >= 0.0:
-      return (image * 255).astype(np.uint8)
+      return (image * 255).astype(uint8)
     else:
       # Normalize to [0, 1] then scale to [0, 255]
       normalized = (image - image.min()) / (image.max() - image.min())
-      return (normalized * 255).astype(np.uint8)
+      return (normalized * 255).astype(uint8)
   
   if image.min() < 0 or image.max() > 255:
     normalized = (image - image.min()) / (image.max() - image.min())
-    return (normalized * 255).astype(np.uint8)
+    return (normalized * 255).astype(uint8)
   else:
-    return np.clip(image, 0, 255).astype(np.uint8)
+    return clip(image, 0, 255).astype(uint8)
 
-  # return image.astype( np.uint8 )
+  # return image.astype( uint8 )
 
 # ==============================================================================
 
 if __name__ == "__main__":
-
-  image = np.zeros( (100, 100), dtype=np.uint16)
+  
+  from numpy import zeros
+  
+  image = zeros( (100, 100), dtype=uint16)
   image[30:50, 30:50] = 65535.
   image[50:70, 50:70] = 65535.
   image[50:70, 30:50] = 65535.//2

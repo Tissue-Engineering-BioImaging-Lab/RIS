@@ -1,6 +1,13 @@
 
-import numpy as np
-import pandas as pd
+from numpy import (
+  mean,
+  median,
+  std
+)
+from pandas import (
+  DataFrame
+)
+from lib.log import Logger
 # ==============================================================================
 def analyze_auto_roi(
   optimal_windows_,
@@ -8,15 +15,16 @@ def analyze_auto_roi(
   window_scale_,
   output_filename_
   ):
-
+  log = Logger.get_logger( )
+  log.debug(f"Entering {basename(__file__)}")
   criteria_list = []
 
   for position, criteria_value in optimal_windows_.items():
     criteria_list.append( criteria_value[ 0 ] )
 
-  criteria_mean = np.mean( criteria_list )
-  criteria_median = np.median( criteria_list )
-  criteria_std = np.std( criteria_list )
+  criteria_mean = mean( criteria_list )
+  criteria_median = median( criteria_list )
+  criteria_std = std( criteria_list )
 
   results = {
     'Criteria': [ criteria_metric_ ],
@@ -26,9 +34,11 @@ def analyze_auto_roi(
     'Window Scale': [ window_scale_ ]
   }
 
-  results_df = pd.DataFrame( results )
-
+  results_df = DataFrame( results )
+  
+  label_window_scale = f"{window_scale_:.2f}".replace( ".", "-" )
+  
   results_df.to_csv(
-    f"{output_filename_}_{criteria_metric_}_{window_scale_:.2f}.csv",
+    f"{output_filename_}_{criteria_metric_}_{label_window_scale}.csv",
     index=False
   )

@@ -1,0 +1,83 @@
+python3 -m nuitka --standalone --follow-imports --include-package=lib --include-package-data=lib auto_roi_calculator.py
+Nuitka-Options: Used command line options:
+Nuitka-Options:   --standalone --follow-imports --include-package=lib --include-package-data=lib auto_roi_calculator.py
+Nuitka-Options: Following all imports is the default for standalone mode and need not be specified.
+Nuitka: Starting Python compilation with:
+Nuitka:   Version '2.8.3' on Python 3.12 (flavor 'Debian Python') commercial grade 'not installed'.
+Nuitka-Plugins:WARNING: Use '--enable-plugin=pyqt6' for: Standalone mode support and Qt plugins.
+Nuitka-Plugins:WARNING: anti-bloat: Undesirable import of 'dask' in 'sklearn.externals.array_api_compat.common._helpers' (at
+Nuitka-Plugins:WARNING: '~/x2_research/x3_article_roi_analysis/venv/lib/python3.12/site-packages/sklearn/externals/array_api_compat/common/_helpers.py:604')
+Nuitka-Plugins:WARNING: encountered. It may slow down compilation.
+Nuitka-Plugins:WARNING:     Complex topic! More information can be found at https://nuitka.net/info/unwanted-module.html
+Nuitka-Plugins:WARNING: options-nanny: Module 'matplotlib' has plugin consideration: For matplotlib a GUI tooltkit selection might be needed use,
+Nuitka-Plugins:WARNING: use '--enable-plugin=tk-inter|PySide6|PySide2|PyQt6|PyQt5', or use '--enable-plugin=no-qt' for headless mode.
+Nuitka-Plugins:WARNING: anti-bloat: Undesirable import of 'dask' in 'xarray.compat.dask_array_compat' (at           
+Nuitka-Plugins:WARNING: '~/x2_research/x3_article_roi_analysis/venv/lib/python3.12/site-packages/xarray/compat/dask_array_compat.py:24')
+Nuitka-Plugins:WARNING: encountered. It may slow down compilation.
+Nuitka-Plugins:WARNING:     Complex topic! More information can be found at https://nuitka.net/info/unwanted-module.html
+Nuitka-Plugins:WARNING: Use '--enable-plugin=dill-compat' for: Missing 'cloudpickle' support.                     
+Nuitka-Plugins:anti-bloat: Not including '_json' automatically in order to avoid bloat, but this may cause: may slow down by using fallback
+Nuitka-Plugins:anti-bloat: implementation.
+Nuitka-Plugins:anti-bloat: Not including 'PIL.ImageQt' automatically in order to avoid bloat, but this may cause: PIL will not be able to create
+Nuitka-Plugins:anti-bloat: Qt image objects.
+Nuitka-Plugins:anti-bloat: Not including 'pandas.core._numba.extensions' automatically in order to avoid bloat, but this may cause: no numba
+Nuitka-Plugins:anti-bloat: acceleration.
+Nuitka-Plugins:matplotlib: Using configuration file or default backend 'qtagg'.
+Nuitka: Completed Python level compilation and optimization.
+Nuitka: Generating source code for C backend compiler.
+Nuitka: Running data composer tool for optimal constant value handling.
+Nuitka: Running C compilation via Scons.
+Nuitka-Scons: Backend C compiler: gcc (gcc 13).
+Nuitka-Scons: Backend C linking with 2741 files (no progress information available for this stage).
+Nuitka-Scons:WARNING: You are not using ccache, re-compilation of identical code will be slower than necessary. Use your OS package manager to
+Nuitka-Scons:WARNING: install it.
+Nuitka-Plugins:dll-files: Found 1 file DLLs from kiwisolver installation.
+Nuitka-Plugins:data-files: Included 1569 data files due to package data directory 'data' for 'botocore'.                                          
+Nuitka-Plugins:data-files: Included data file 'botocore/cacert.pem' due to package data for 'botocore'.
+Nuitka-Plugins:data-files: Included data file 'certifi/cacert.pem' due to package data for 'certifi'.
+Nuitka-Plugins:data-files: Included data file 'dask/dask.yaml' due to package data for 'dask'.
+Nuitka-Plugins:data-files: Included data file 'dask/widgets/templates/array.html.j2' due to package data directory 'templates' for 'dask.widgets'.
+Nuitka-Plugins:data-files: Included data file 'dask/widgets/templates/dataframe.html.j2' due to package data directory 'templates' for
+Nuitka-Plugins:data-files: 'dask.widgets'.
+Nuitka-Plugins:data-files: Included data file 'dask/widgets/templates/highlevelgraph.html.j2' due to package data directory 'templates' for
+Nuitka-Plugins:data-files: 'dask.widgets'.
+Nuitka-Plugins:data-files: Included data file 'dask/widgets/templates/highlevelgraph_layer.html.j2' due to package data directory 'templates' for
+Nuitka-Plugins:data-files: 'dask.widgets'.
+Nuitka-Plugins:data-files: Included data file 'jaraco/text/Lorem ipsum.txt' due to package data for 'jaraco.text'.
+Nuitka-Plugins:matplotlib: Included 183 data files due to package data for 'matplotlib.
+Nuitka-Plugins:matplotlib: Included data file 'matplotlib/mpl-data/matplotlibrc' due to updated matplotlib config file with backend to use.
+Nuitka-Plugins:data-files: Included data file 'pandas/io/formats/templates/html.tpl' due to package data directory 'templates' for
+Nuitka-Plugins:data-files: 'pandas.io.formats'.
+Nuitka-Plugins:data-files: Included data file 'pandas/io/formats/templates/html_style.tpl' due to package data directory 'templates' for
+Nuitka-Plugins:data-files: 'pandas.io.formats'.
+Nuitka-Plugins:data-files: Included data file 'pandas/io/formats/templates/html_table.tpl' due to package data directory 'templates' for
+Nuitka-Plugins:data-files: 'pandas.io.formats'.
+Nuitka-Plugins:data-files: Included data file 'pandas/io/formats/templates/latex.tpl' due to package data directory 'templates' for
+Nuitka-Plugins:data-files: 'pandas.io.formats'.
+Nuitka-Plugins:data-files: Included data file 'pandas/io/formats/templates/latex_longtable.tpl' due to package data directory 'templates' for
+Nuitka-Plugins:data-files: 'pandas.io.formats'.
+Nuitka-Plugins:data-files: Included data file 'pandas/io/formats/templates/latex_table.tpl' due to package data directory 'templates' for
+Nuitka-Plugins:data-files: 'pandas.io.formats'.
+Nuitka-Plugins:data-files: Included data file 'pandas/io/formats/templates/string.tpl' due to package data directory 'templates' for
+Nuitka-Plugins:data-files: 'pandas.io.formats'.
+Nuitka-Plugins:data-files: Included 604 data files due to package data directory 'zoneinfo' for 'pytz'.
+Nuitka-Plugins:data-files: Included data file 'scipy/stats/_sobol_direction_numbers.npz' due to package data for 'scipy'.
+Nuitka-Plugins:data-files: Included 33 data files due to package data directory 'data' for 'skimage'.
+Nuitka-Plugins:data-files: Included data file 'skimage/feature/orb_descriptor_positions.txt' due to package data for
+Nuitka-Plugins:data-files: 'skimage.feature._orb_descriptor_positions'.
+Nuitka-Plugins:data-files: Included data file 'skimage/io/_plugins/fits_plugin.ini' due to package data for 'skimage.io'.
+Nuitka-Plugins:data-files: Included data file 'skimage/io/_plugins/gdal_plugin.ini' due to package data for 'skimage.io'.
+Nuitka-Plugins:data-files: Included data file 'skimage/io/_plugins/imageio_plugin.ini' due to package data for 'skimage.io'.
+Nuitka-Plugins:data-files: Included data file 'skimage/io/_plugins/imread_plugin.ini' due to package data for 'skimage.io'.
+Nuitka-Plugins:data-files: Included data file 'skimage/io/_plugins/matplotlib_plugin.ini' due to package data for 'skimage.io'.
+Nuitka-Plugins:data-files: Included data file 'skimage/io/_plugins/pil_plugin.ini' due to package data for 'skimage.io'.
+Nuitka-Plugins:data-files: Included data file 'skimage/io/_plugins/simpleitk_plugin.ini' due to package data for 'skimage.io'.
+Nuitka-Plugins:data-files: Included data file 'skimage/io/_plugins/tifffile_plugin.ini' due to package data for 'skimage.io'.
+Nuitka-Plugins:data-files: Included data file 'sklearn/utils/_repr_html/estimator.css' due to package data for 'sklearn.utils'.
+Nuitka-Plugins:data-files: Included data file 'sklearn/utils/_repr_html/params.css' due to package data for 'sklearn.utils'.
+Nuitka-Plugins:data-files: Included 604 data files due to package data directory '.' for 'tzdata.zoneinfo'.
+Nuitka-Plugins:data-files: Included data file 'xarray/static/css/style.css' due to package data directory 'static' for 'xarray'.
+Nuitka-Plugins:data-files: Included data file 'xarray/static/html/icons-svg-inline.html' due to package data directory 'static' for 'xarray'.
+Nuitka-Plugins:data-files: Included 19 data files due to package data directory 'schemas' for 'xmlschema'.
+Nuitka: Keeping build directory 'auto_roi_calculator.build'.
+Nuitka: Successfully created 'auto_roi_calculator.dist/auto_roi_calculator.bin'.

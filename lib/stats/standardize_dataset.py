@@ -6,7 +6,7 @@ RESULTS_FOLDER = "./results/stats"
 # ==============================================================================
 def standardize_dataset( dataset_, dataset_name_  ):
 
-  log = lib.logger.LoggerFactory.get_logger()
+  log = lib.log.Logger.get_logger()
 
   unique_labels = dataset_[ 'Criteria' ].unique()
 
@@ -39,6 +39,6 @@ def standardize_dataset( dataset_, dataset_name_  ):
 # >> Unit test
 if __name__ == "__main__":
   import logging as logging
-  lib.logger.LoggerFactory.configure( level_= logging.DEBUG )
+  lib.log.Logger.configure.configure( level_= logging.DEBUG )
   # standardize_dataset(  )
   pass

@@ -1,7 +1,10 @@
 
-import os as os
-import lib as lib
-
+from os.path import (
+  basename,
+)
+from lib.gui import (
+  styles,
+)
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
   QVBoxLayout,
@@ -42,7 +45,7 @@ class Progress_Dialog( QDialog ):
     
     # Add abort button
     self.abort_button = QPushButton( "Cancel" )
-    self.abort_button.setStyleSheet( lib.gui.styles.Style_Sheets.ABORT_BUTTON )
+    self.abort_button.setStyleSheet( styles.Style_Sheets.ABORT_BUTTON )
     self.abort_button.setFixedWidth( 150 )
     self.abort_button.clicked.connect( self.request_abort )
     layout.addWidget( self.abort_button )
@@ -65,7 +68,7 @@ class Progress_Dialog( QDialog ):
     self.detail_label.setText( f"{current_} / {self.total_images} images processed" )
     
     if filename_:
-      filename = os.path.basename( filename_ ).split( "." )[0]
+      filename = basename( filename_ ).split( "." )[0]
       self.status_label.setText( f"Processing: {filename}" )
     
     percentage = int( ( current_ / self.total_images ) * 100 )

@@ -66,3 +66,6 @@ backup/
 *.vsi
 *.nd2
 
+# nuitka weird build dir
+*.dist/*
+*.build/*

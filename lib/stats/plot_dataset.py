@@ -1,11 +1,11 @@
-import lib as lib 
-import numpy as np
-import matplotlib as mpl
+
+from lib.log import Logger
+__import__("matplotlib").use('Agg')
 import matplotlib.pyplot as plt
 # ==============================================================================
 def plot_dataset( dataset_, dataset_name_, output_folder_ ):
 
-  log = lib.logger.LoggerFactory.get_logger()
+  log = Logger.get_logger()
 
   unique_criterias = dataset_[ 'Criteria' ].unique()
   numerical_cols = dataset_.select_dtypes( include = [ 'number' ] ).columns

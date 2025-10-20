@@ -1,10 +1,13 @@
 
-import lib as lib 
-import numpy as np
-import copy as copy
+from lib.log import Logger
+from lib.auto_roi import intercept
+from numpy.random import shuffle
+from copy import copy
+from os.path import basename
 # ==============================================================================
 def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
-  log = lib.logger.LoggerFactory.get_logger()
+  log = Logger.get_logger( )
+  log.debug(f"Entering {basename(__file__)}")
   # ! ROI with best and worst criterias
   if rank_ in [ "highest", "lowest" ]:
     organized_window = dict(
@@ -19,7 +22,7 @@ def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
 
   elif rank_ in [ "random" ]:
     aux = list( roi_dict_.items() )
-    np.random.shuffle( aux )
+    shuffle( aux )
     organized_window = dict( aux ) 
 
   else:
@@ -34,7 +37,7 @@ def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
   current_window = current_value[1]
   roi_window_size = current_window.shape[0]
   
-  copy_organized_window = copy.copy( organized_window )
+  copy_organized_window = copy( organized_window )
 
   while len( organized_window ) > 0 :
 
@@ -42,7 +45,7 @@ def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
       
       copy_organized_window.pop( next_key )
       
-      if not lib.auto_roi.intercept( current_key, next_key, roi_window_size ):
+      if not intercept( current_key, next_key, roi_window_size ):
         
         copy_organized_window[ next_key ] = next_value
 
@@ -51,7 +54,7 @@ def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
     if organized_window == copy_organized_window:
       break
     
-    organized_window = copy.copy( copy_organized_window )
+    organized_window = copy( copy_organized_window )
 
     # If I have don't enough samples and I still have ROI to evaluate wihtin 
     # organized_window I move the current to the next and repeat the process.

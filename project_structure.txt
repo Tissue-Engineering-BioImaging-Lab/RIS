@@ -15,9 +15,9 @@
 │   │   ├── save_metrics_csv.py
 │   │   └── save_segmented_masks.py
 │   ├── __init__.py
-│   ├── logger
+│   ├── Logger.configure
 │   │   ├── __init__.py
-│   │   └── start_logger.py
+│   │   └── start_Logger.configure.py
 │   └── stats
 │       ├── __init__.py
 │       ├── plot_dataset.py

@@ -1,4 +1,9 @@
 
+from lib.gui import (
+  styles,
+  constants,
+)
+from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import (
   QWidget,
   QVBoxLayout,
@@ -13,8 +18,6 @@ from PyQt6.QtWidgets import (
   QGroupBox,
   QFormLayout
 )
-from PyQt6.QtCore import pyqtSignal
-import lib as lib
 #===============================================================================
 class File_Selection_Widget( QWidget ):
   # >> File section or Folder Selection
@@ -31,8 +34,8 @@ class File_Selection_Widget( QWidget ):
     self.setLayout( layout )
 
     self.button = QPushButton( self.button_text )
-    self.label = QLabel( lib.gui.constants.File_Constants.NO_FILE_SELECTED )
-    self.label.setStyleSheet( lib.gui.styles.Style_Sheets.FILE_LABEL_UNSELECTED )
+    self.label = QLabel( constants.File_Constants.NO_FILE_SELECTED )
+    self.label.setStyleSheet( styles.Style_Sheets.FILE_LABEL_UNSELECTED )
 
     layout.addWidget( self.button )
     layout.addWidget( self.label, 1 )
@@ -40,7 +43,7 @@ class File_Selection_Widget( QWidget ):
   def set_file_path( self, path_ ):
     from pathlib import Path
     self.label.setText( Path( path_ ).name )
-    self.label.setStyleSheet( lib.gui.styles.Style_Sheets.FILE_LABEL_SELECTED )
+    self.label.setStyleSheet( styles.Style_Sheets.FILE_LABEL_SELECTED )
     self.file_selected.emit( path_ )
   # ============================================================================
   def get_button( self ):
@@ -67,29 +70,29 @@ class Parameters_Widget( QWidget ):
     params_group.setLayout( params_layout )
 
     self.criteria_combo = QComboBox()
-    self.criteria_combo.addItems( lib.gui.constants.Parameter_Constants.CRITERIA_OPTIONS )
+    self.criteria_combo.addItems( constants.Parameter_Constants.CRITERIA_OPTIONS )
     params_layout.addRow( "Criteria:", self.criteria_combo )
 
     self.window_scale_spin = QDoubleSpinBox()
     self.window_scale_spin.setRange(
-      lib.gui.constants.Parameter_Constants.WINDOW_SCALE_MIN,
-      lib.gui.constants.Parameter_Constants.WINDOW_SCALE_MAX
+      constants.Parameter_Constants.WINDOW_SCALE_MIN,
+      constants.Parameter_Constants.WINDOW_SCALE_MAX
     )
-    self.window_scale_spin.setSingleStep( lib.gui.constants.Parameter_Constants.WINDOW_SCALE_STEP )
-    self.window_scale_spin.setValue( lib.gui.constants.Parameter_Constants.WINDOW_SCALE_DEFAULT )
-    self.window_scale_spin.setDecimals( lib.gui.constants.Parameter_Constants.WINDOW_SCALE_DECIMALS )
+    self.window_scale_spin.setSingleStep( constants.Parameter_Constants.WINDOW_SCALE_STEP )
+    self.window_scale_spin.setValue( constants.Parameter_Constants.WINDOW_SCALE_DEFAULT )
+    self.window_scale_spin.setDecimals( constants.Parameter_Constants.WINDOW_SCALE_DECIMALS )
     params_layout.addRow( "Window Scale:", self.window_scale_spin )
 
     self.num_samples_spin = QSpinBox()
     self.num_samples_spin.setRange(
-      lib.gui.constants.Parameter_Constants.NUM_SAMPLES_MIN,
-      lib.gui.constants.Parameter_Constants.NUM_SAMPLES_MAX
+      constants.Parameter_Constants.NUM_SAMPLES_MIN,
+      constants.Parameter_Constants.NUM_SAMPLES_MAX
     )
-    self.num_samples_spin.setValue( lib.gui.constants.Parameter_Constants.NUM_SAMPLES_DEFAULT )
+    self.num_samples_spin.setValue( constants.Parameter_Constants.NUM_SAMPLES_DEFAULT )
     params_layout.addRow( "Number Samples:", self.num_samples_spin )
 
     self.rank_combo = QComboBox()
-    self.rank_combo.addItems( lib.gui.constants.Parameter_Constants.RANK_OPTIONS )
+    self.rank_combo.addItems( constants.Parameter_Constants.RANK_OPTIONS )
     params_layout.addRow( "Rank:", self.rank_combo )
 
     layout.addWidget( params_group )
@@ -112,8 +115,8 @@ class Icon_Button( QPushButton ):
     super().__init__( icon_text_, parent_ )
     self.setToolTip( tooltip_ )
     self.setFixedSize(
-      lib.gui.constants.UI_Constants.ICON_BUTTON_SIZE,
-      lib.gui.constants.UI_Constants.ICON_BUTTON_SIZE
+      constants.UI_Constants.ICON_BUTTON_SIZE,
+      constants.UI_Constants.ICON_BUTTON_SIZE
     )
 #===============================================================================
 class Imaging_Mode_Widget( QWidget ):

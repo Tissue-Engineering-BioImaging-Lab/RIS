@@ -19,8 +19,8 @@ parser.add_argument(
 args = parser.parse_args()
 level_ = getattr( logging, args.log.upper(), logging.WARNING )
 # ==============================================================================
-lib.logger.LoggerFactory.configure( level_ = level_ )
-log = lib.logger.LoggerFactory.get_logger( __name__ )
+lib.log.Logger.configure.configure( level_ = level_ )
+log = lib.log.Logger.get_logger( __name__ )
 # ==============================================================================
 import git as git
 version = len( list( git.Repo(".").iter_commits( 'HEAD' ) ) )

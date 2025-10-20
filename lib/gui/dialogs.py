@@ -1,7 +1,5 @@
 
-import lib as lib
 from PyQt6.QtWidgets import QFileDialog
-
 # ==============================================================================
 class File_Dialog_Handler:
   

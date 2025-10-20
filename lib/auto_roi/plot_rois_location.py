@@ -1,15 +1,25 @@
-
-import os as os
-import gc as gc
-import numpy as np
-import skimage as ski
-import matplotlib
-import matplotlib.pyplot as plt
-
+from lib.log import Logger
+from gc import collect
+from numpy import (
+  stack,
+  arange,
+  copy
+)
+from os.path import basename
+from skimage.draw import rectangle_perimeter
+__import__("matplotlib").use('Agg')
+from matplotlib.pyplot import (
+  close,
+  axis,
+  subplots,
+  show,
+  imshow,
+  subplots_adjust,
+  tight_layout,
+)
+from lib.log import Logger
 # ==============================================================================
-
 OUTPUT_FORMAT = 'png'
-matplotlib.use('Agg')
 # ==============================================================================
 def plot_rois_location(
     image_,
@@ -19,12 +29,13 @@ def plot_rois_location(
     output_filename_,
     window_scale_,
   ):
-
+  log = Logger.get_logger( )
+  log.debug(f"Entering {basename(__file__)}")
   """
   Plot the optimal windows with ROI and their criteria values.
   """
   
-  gc.collect()
+  collect()
   # ! Bug overwriting ROIS in batch mode, make it unique 
   
   font = {
@@ -37,14 +48,14 @@ def plot_rois_location(
   pad = 0.00
   line_thickness = 5
   
-  plt.close('all')
-  fig, ax = plt.subplots(num=1, figsize=(15, 15), dpi=300)
+  close('all')
+  fig, ax = subplots(num=1, figsize=(15, 15), dpi=300)
 
   if len( image_.shape ) == 2:
-    image_with_square = np.stack([image_] * 3, axis=-1)
+    image_with_square = stack([image_] * 3, axis=-1)
 
   else:
-    image_with_square = np.copy(image_)
+    image_with_square = copy(image_)
 
   for index, (key, value) in enumerate( optimal_windows_.items() ):
 
@@ -59,9 +70,9 @@ def plot_rois_location(
       col + window_size_x_ 
     )
 
-    for offset in np.arange( line_thickness ):
+    for offset in arange( line_thickness ):
 
-      rr, cc = ski.draw.rectangle_perimeter(
+      rr, cc = rectangle_perimeter(
         start = (top_left[0] - offset, top_left[1] - offset),
         end = (bottom_right[0] + offset, bottom_right[1] + offset),
         shape = image_with_square.shape[:2],
@@ -81,27 +92,27 @@ def plot_rois_location(
       color='red'
     )
 
-  plt.axis('off')
-  plt.imshow( image_with_square )
+  axis('off')
+  imshow( image_with_square )
 
-  plt.tight_layout(
+  tight_layout(
     pad = pad,
     w_pad = pad,
     h_pad = pad,
   )
 
-  plt.subplots_adjust(
+  subplots_adjust(
     wspace = pad,
     hspace = pad,
   )
-
+  format_window_scale_ = str(window_scale_).replace('.', '-')
   fig.savefig(
-    f"{output_filename_}_{criteria_metric_}_{window_scale_}.{OUTPUT_FORMAT}",
+    f"{output_filename_}_{criteria_metric_}_{format_window_scale_}.{OUTPUT_FORMAT}",
     format=OUTPUT_FORMAT,
     bbox_inches = 'tight',
     pad_inches = pad,
     transparent = True
   )
 
-  plt.close( 'all' )
-  gc.collect()
+  close( 'all' )
+  collect()

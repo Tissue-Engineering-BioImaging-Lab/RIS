@@ -7,9 +7,9 @@ import multiprocessing as mp
 # ==============================================================================
 RESULTS_FOLDER = "./results/stats"
 # ==============================================================================
-import argparse as arg
+from argparse import ArgumentParser
 import logging as logging
-parser = arg.ArgumentParser( description="Log Level" )
+parser = ArgumentParser( description="Log Level" )
 parser.add_argument(
   '--log',
   type = str,
@@ -18,10 +18,11 @@ parser.add_argument(
   help = "Set log level output to console"
 )
 args = parser.parse_args()
-level_ = getattr( logging, args.log.upper(), logging.WARNING )
+log_level_ = getattr( logging, args.log.upper(), logging.WARNING )
 # ==============================================================================
-lib.logger.LoggerFactory.configure( level_ = level_ )
-log = lib.logger.LoggerFactory.get_logger( __name__ )
+from lib.log import Logger
+logfile_name = os.path.basename(__file__).split('.')[0]
+Logger.configure( name_ = logfile_name, level_ = log_level_)
 # ==============================================================================
 import git as git
 version = len( list( git.Repo(".").iter_commits( 'HEAD' ) ) )
@@ -38,7 +39,7 @@ __status__    = f"under development"
 __date__      = f"{dt.datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 # ==============================================================================
 def debug( ) :
-  
+  log = Logger.get_logger( )
   file = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/(R9 A2) Norm-24h  -spot_6-Airyscan Processing-07 - C=0.tif"
   image = lib.image_process.load_any_image( file )
   file_name = file.split("/")[-1].split(".")[0]
@@ -64,6 +65,7 @@ def debug( ) :
   lib.auto_roi.calculate_auto_roi( image, args_dict, output_filename_ )
 # ==============================================================================
 def single_run( dataset_folders, criterias, jump_step ):
+  log = Logger.get_logger( )
   for dataset in dataset_folders:
 
     for file in os.listdir( dataset ):
@@ -90,7 +92,7 @@ def single_run( dataset_folders, criterias, jump_step ):
           lib.auto_roi.calculate_auto_roi(image, args_dict, output_filename)
 # ==============================================================================
 def parallel_process( args_ ):
-
+  log = Logger.get_logger( )
   folder, criteria, jump_step = args_
   rank = "highest"
   imaging_mode = 'fluorescent'
@@ -118,6 +120,7 @@ def parallel_process( args_ ):
   return results
 # ==============================================================================
 def parallel_run( dataset_folders, criterias, jump_step ):
+  log = Logger.get_logger( )
   tasks = [
     (folder, criteria, jump_step) for folder in dataset_folders for criteria in criterias
   ]
@@ -138,7 +141,7 @@ def parallel_run( dataset_folders, criterias, jump_step ):
     )
 # ==============================================================================
 def main():
-
+  log = Logger.get_logger( )
   malak_dapi_folder = "../00_image_datasets/malak_dataset/DAPI/"
   malak_mtdr_folder = "../00_image_datasets/tunde_dataset/MTDR/"
   tunde_phalloidin_folder = "../00_image_datasets/tunde_dataset/Phalloidin/"
@@ -159,26 +162,27 @@ def main():
   dataset_folders = [
     # malak_dapi_folder,
     # malak_mtdr_folder,
-    tunde_phalloidin_folder,
+    # tunde_phalloidin_folder,
     # synthetic_folder,
-    # synthetic_2_folder,
+    synthetic_2_folder,
     # nadia_20x_folder,
   ]
 
   criterias = [
-    "signal-energy",
+    # "signal-energy",
     "signal-entropy",
-    "classic-contrast",
+    # "classic-contrast",
     # "signal-snr",
   ]
   
-  jump_step = 0.025
+  jump_step = 1
   # ============================================================================
   # debug()
   # ============================================================================ Single-process
-  # single_run( dataset_folders, criterias, jump_step )
+  log.debug("Calling single run debug!")
+  single_run( dataset_folders, criterias, jump_step )
   # ============================================================================ Multi-process
-  parallel_run( dataset_folders, criterias, jump_step )
+  # parallel_run( dataset_folders, criterias, jump_step )
 # ==============================================================================
 # == Unit test
 if __name__ == "__main__":

@@ -1,4 +1,10 @@
 
+from enum import Enum
+# ==============================================================================
+class Image_Modes( Enum ):
+  FLUORESCENT = "Fluorescent"
+  BRIGHTFIELD = "Brightfield"
+  DARKFIELD = "Darkfield"
 # ==============================================================================
 class UI_Constants:
   
@@ -23,17 +29,24 @@ class Parameter_Constants:
   NUM_SAMPLES_MAX = 100
   NUM_SAMPLES_DEFAULT = 5
   
+  SIGNAL_ENERGY = "signal-energy"
+  SIGNAL_ENTROPY = "signal-entropy"
+  CLASSIC_CONTRAST = "classic-contrast"
+  
   CRITERIA_OPTIONS = [
-    "signal-energy",
-    "signal-entropy",
-    "signal-snr",
-    "classic-contrast",
+    SIGNAL_ENERGY,
+    SIGNAL_ENTROPY,
+    CLASSIC_CONTRAST,
   ]
   
+  RANK_HIHEST = "highest"
+  RANK_LOWEST = "lowest"
+  RANK_RANDOM = "random"
+  
   RANK_OPTIONS = [
-    "highest",
-    "lowest",
-    "random"
+    RANK_HIHEST,
+    RANK_LOWEST,
+    RANK_RANDOM
   ]
 # ==============================================================================
 class File_Constants:

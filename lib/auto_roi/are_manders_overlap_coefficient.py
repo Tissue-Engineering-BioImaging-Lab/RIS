@@ -1,10 +1,12 @@
 
-import numpy as np
-import skimage as ski
+from numpy import abs
+from skimage.measure import manders_coloc_coeff
+from lib.log import Logger
 # ==============================================================================
 COR_THRESHOLD = 0.3
 # ==============================================================================
 def are_manders_overlap_coefficient( old_roi_, new_roi_ ):
-  
-  moc = ski.measure.manders_coloc_coeff( old_roi_, new_roi_ )
-  return False if np.abs( moc ) < COR_THRESHOLD else True
+  log = Logger.get_logger( )
+  log.debug(f"Entering {basename(__file__)}")
+  moc = manders_coloc_coeff( old_roi_, new_roi_ )
+  return False if abs( moc ) < COR_THRESHOLD else True

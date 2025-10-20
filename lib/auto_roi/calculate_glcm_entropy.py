@@ -1,17 +1,20 @@
 
-import numpy as np
-import skimage as ski
+from numpy import pi, mean
+from skimage.feature import graycoprops, graycomatrix
+from lib.log import Logger
+
 # ==============================================================================
 def calculate_glcm_entropy( window_ ):
   # ! Substitute with our homemade method
-
-  glcm = ski.feature.graycomatrix(
+  log = Logger.get_logger( )
+  log.debug(f"Entering {basename(__file__)}")
+  glcm = graycomatrix(
     window_,
     [1],
-    [0, np.pi/4, np.pi/2, 3*np.pi/4],
+    [0, pi/4, pi/2, 3*pi/4],
     levels=256,
     symmetric=True
   )
-  glcm_entropy = np.mean( ski.feature.graycoprops( glcm, 'entropy' ) )
+  glcm_entropy = mean( graycoprops( glcm, 'entropy' ) )
 
   return glcm_entropy
