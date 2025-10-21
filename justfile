@@ -17,7 +17,7 @@ backup_project_dir := "var/backup/project"
 
 main_file_1 := "auto_roi_criteria_v_dataset.py"
 main_file_2 := "auto_roi_criteria_v_window_size.py"
-main_build := "auto_roi_calculator.py"
+main_gui_app := "auto_roi_calculator.py"
 icon := "art/icon/teb_icon.ico"
 
 # TO DO
@@ -60,6 +60,12 @@ add module:
 	@echo "Adding module...💿"
 	@{{venv_dir}}/bin/pip install {{module}}
 	@echo "{{module}} added to the project ✅"
+	just update-requirements
+
+remove module:
+	@echo "Removing module...💿"
+	@{{venv_dir}}/bin/pip uninstall {{module}}
+	@echo "{{module}} removed to the project ✅"
 	just update-requirements
 
 # Update Python dependencies
@@ -121,32 +127,21 @@ backup-results:
 	@echo "Backed up complete ✅"
 
 # Build standalone software
-# build:
-# 	@echo "Building...💿"
-# 	@sudo apt update
-# 	@sudo apt install patchelf
-
-# 	@{{venv}}/bin/python3 -m nuitka --standalone --enable-plugin=pyqt6 --nofollow-import-to=dask --include-package=lib --include-package-data=lib auto_roi_calculator.py
-# 	@echo "Built complete ✅"
-
-
-# nuitka --standalone\
-#   --enable-plugin=dill-compat\
-# 	--enable-plugin=pyqt6\
-# 	--nofollow-import-to=dask \
-#   --include-package=xsdata_pydantic_basemodel\
-# 	--follow-imports\
-# 	auto_roi_calculator.py
-
-# There is a bug on log level here
-# Run main scripts
-# run module log_level="":
-# 	@echo "Running  {{module}}...💿";
-# 	@LOG_FLAG=""; \
-# 	if [ -n "{{log_level}}" ]; then \
-# 		LOG_FLAG="--log {{log_level}}"; fi; \
-# 		(time {{venv_dir}}/bin/python {{module}} ${LOG_FLAG});
-# 	@echo "Finished ...✅";
+build:
+	@echo "Building...💿"
+	@time pyinstaller --onefile \
+		--windowed \
+		--hidden-import=numpy.core._multiarray_umath \
+		--hidden-import=dask \
+		--hidden-import=xsdata_pydantic_basemodel \
+		--hidden-import=sklearn.utils._cython_blas \
+		--collect-all aicsimageio \
+		--icon={{icon}} \
+		--collect-all PyQt5 \
+		{{main_gui_app}}
+	@echo "Built complete ✅"
+#@sudo apt update
+#@sudo apt install patchelf
 
 # Run with PyPy
 # pypy:
@@ -155,15 +150,3 @@ backup-results:
 # 	@echo "\n"
 # 	@time {{venv_dir}}/bin/python -m pypy3 {{main_file_2}}
 # 	@echo "Python script run with PyPy ✅"
-
-# python3 -m nuitka \
-# 	--standalone \
-# 	--include-package=lib \
-# 	--include-package-data=lib \
-# 	--enable-plugin=pyqt6 \
-# 	--enable-plugin=dill-compat \
-# 	--include-module=dask \
-# 	auto_roi_calculator.py
-
-
-# run pypy3

@@ -107,7 +107,7 @@ def plot_rois_location(
   )
   format_window_scale_ = str(window_scale_).replace('.', '-')
   fig.savefig(
-    f"{output_filename_}_{criteria_metric_}_{format_window_scale_}.{OUTPUT_FORMAT}",
+    f"{output_filename_}_criteria-{criteria_metric_}_window-scale-{format_window_scale_}.{OUTPUT_FORMAT}",
     format=OUTPUT_FORMAT,
     bbox_inches = 'tight',
     pad_inches = pad,

@@ -40,6 +40,6 @@ def analyze_auto_roi(
   label_window_scale = f"{window_scale_:.2f}".replace( ".", "-" )
   
   results_df.to_csv(
-    f"{output_filename_}_{criteria_metric_}_{label_window_scale}.csv",
+    f"{output_filename_}_criteria-{criteria_metric_}_window-scale-{label_window_scale}.csv",
     index=False
   )

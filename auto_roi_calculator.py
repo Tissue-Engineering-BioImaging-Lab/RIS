@@ -22,10 +22,11 @@ from lib.log import Logger
 logfile_name = basename(__file__).split('.')[0]
 Logger.configure( name_ = logfile_name, level_ = log_level_)
 # ==============================================================================
-from git import Repo
-version = len( list( Repo(".").iter_commits( 'HEAD' ) ) )
-released = 0
+# from git import Repo
+# version = len( list( Repo(".").iter_commits( 'HEAD' ) ) )
+version = 10
 patched = 0
+released = 1
 # ==============================================================================
 from datetime import datetime
 __author__    = f"Guilherme Contesini dos Santos"

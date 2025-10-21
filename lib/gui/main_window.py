@@ -28,10 +28,11 @@ from PyQt6.QtWidgets import (
   QLabel,
 )
 # ==============================================================================
-from git import Repo
-version = len( list( Repo(".").iter_commits( 'HEAD' ) ) )
-released = 0
+# from git import Repo
+# version = len( list( Repo(".").iter_commits( 'HEAD' ) ) )
+version = 10
 patched = 0
+released = 1
 # ==============================================================================
 from datetime import datetime
 __author__    = f"Guilherme Contesini dos Santos"
