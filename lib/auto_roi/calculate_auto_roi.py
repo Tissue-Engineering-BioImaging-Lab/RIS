@@ -1,12 +1,12 @@
 
 import lib as lib
+from lib.log import Logger
 from pathlib import Path
 from json import dump
 from numpy import (
   integer,
   std,
   issubdtype,
-  dtype,
   uint8,
   float32,
   arange
@@ -22,7 +22,7 @@ from skimage.util import view_as_windows
 DEFEAULT_NOISE_SD = 0.2
 # ==============================================================================
 def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
-  log = lib.log.Logger.get_logger( )
+  log = Logger.get_logger( )
   log.debug("Entering calculate_auto_roi")
   
   # - Assert Image_ type and bit size
@@ -46,13 +46,13 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   Path( rois_directory ).mkdir( parents=True, exist_ok=True )
   Path( csv_directory ).mkdir( parents=True, exist_ok=True )
   
-  assert isdir( output_folder_ ), "Results folder could not be created."
+  assert isdir( output_folder_ ), "unable to create results folder."
 
   # ============================================================================
   # == Parse arg_ to get each parameter
   criteria_metric = str( arg_.get( "criteria", "classic-contrast" ) )
   window_scale = float( arg_.get( "window_scale", 0.3 ) )
-  jump_step = float( arg_.get( "jump_step", 1.0 ) )
+  jump_step = float( arg_.get( "jump_step", 0.025 ) )
   num_samples = int( arg_.get( "number_samples", 5 ) )
   imaging_mode = str( arg_.get( "mode", "fluorescent" ) )
   rank = str( arg_.get("rank", "lowest" ) ).lower()
@@ -148,15 +148,9 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
         }
       }
     }
-
-  # with open( f"{output_filename_}.yaml", "w") as file:
-  #   yaml.dump(metadata, file, indent=2 )
-
   with open( f"{final_output_filename_}.json", "w") as file:
     dump( metadata, file, indent=2 )
-
   lib.misc.generate_pdf( metadata, f"{final_output_filename_}.pdf" )
-  
-  return auto_rois
 
+  return auto_rois
 # ==============================================================================
