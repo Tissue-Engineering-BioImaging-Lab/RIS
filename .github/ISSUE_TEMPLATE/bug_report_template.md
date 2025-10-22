@@ -1,50 +1,65 @@
-## "Bug Name"
-- ### Description
+---
+name: Bug #42
+about: Write a standard bug
+date: 1984 APRIL 01
+labels: etiquette
+stack holder: Alice
+product owner: Bob
+developers: Charlie
+---
 
-  ### Current Behaviour
+## :beetle: Bug Name
 
-  [Describe what is currently happening when the bug occurs]
+### ✏️ Description
 
-  ### Expected Behaviour
+**Lorem Ipsum** is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.
 
-  [Describe what should happen instead]
+### 📉Current Behaviour
 
-  ### Impact
+[Describe what is currently happening when the bug occurs]
 
-  [Describe how this affects users, business operations, or the system]
+### 📈Expected Behaviour
 
-  ### **Error Messages:**
+[Describe what should happen instead]
 
-  ```
-  [Paste any error messages, stack traces, or console logs here]
-  ```
+### 💔Impact
 
-  ## Steps to Reproduce
+[Describe how this affects users, business operations, or the system]
 
-  1. [First step]
-  2. [Second step]
-  3. [Third step]
-  4. [Continue as needed...]
+### 🗯**Error Messages:**
 
-  **Reproducibility frequency:** [Always/Sometimes/Rarely/Unable to Reproduce]
+```
+[Paste any error messages, stack traces, or console logs here]
+```
 
-  ## Attachments
+### 👟Steps to Reproduce
 
-  - [ ] Screenshots 
-  - [ ] Screen recording 
-  - [ ] Log files 
-  - [ ] Error messages
-  - [ ] Test data 
+1. [First step]
+2. [Second step]
+3. [Third step]
+4. [Continue as needed...]
 
-  [Attach or link to relevant files]
+**Reproducibility frequency:** [Always/Sometimes/Rarely/Unable to Reproduce]
 
-  ## Environment Details
+### 📎Attachments
 
-  - **Operating System:** [e.g., Windows 95, macOS x.x.x, Ubuntu x.x.x]
-  - **Device:** [e.g., Desktop, Notebook, Phone, Server, Cloud]
-  - **Input Data**: [.txt, .csv files, .tif, .czi images, ... ]
+- [ ] Screenshots 
+- [ ] Screen recording 
+- [ ] Log files 
+- [ ] Error messages
+- [ ] Test data 
 
-> ## Technical Report (staff only - leave it blank)
+[Attach or link to relevant files]
+
+## 🌇Environment Details
+
+- **Operating System:** [e.g., Windows 95, macOS x.x.x, Ubuntu x.x.x]
+- **Device:** [e.g., Desktop, Notebook, Phone, Server, Cloud]
+- **Input Data**: [.txt, .csv files, .tif, .czi images, ... ]
+
+
+
+> ## 🛠Technical Report (staff only - leave it blank)
 >
 > ## Summary
 >
