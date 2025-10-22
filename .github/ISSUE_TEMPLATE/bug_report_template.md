@@ -1,11 +1,7 @@
 ---
-name: Bug #42
-about: Write a standard bug
-date: 1984 APRIL 01
-labels: etiquette
-stack holder: Alice
-product owner: Bob
-developers: Charlie
+name: Bug Report                    
+about: Create a standard report to help us improve and maintain the software
+labels: bug
 ---
 
 ## :beetle: Bug Name

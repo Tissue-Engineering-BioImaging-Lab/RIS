@@ -1,11 +1,7 @@
 ---
-name: Issue #29
-about: Write a standard ticket
-date: 1984 APRIL 01
-labels: etiquette
-stack holder: Alice
-product owner: Bob
-developers: Charlie
+name: Ticket                 
+about: Create a standard template for ticket issues
+labels: feature
 ---
 
 ### :ticket: Issue Summary
