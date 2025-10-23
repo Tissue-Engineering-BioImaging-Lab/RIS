@@ -78,10 +78,11 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   )
   # ============================================================================
   # == Invert the image in case for brightfield
-  if imaging_mode == 'brightfield':
-    image = 255 - image_
-  else:
-    image = image_
+  # ! There is no need to invert the image. Just Search for the lowest rank
+  # if imaging_mode == 'brightfield':
+  #   image = 255 - image_
+  # else:
+  #   image = image_
   # ============================================================================
   # == Calculate optimal Window Size
   # ! In case we find out a way to calculate the best optimal window size.

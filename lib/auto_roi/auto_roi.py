@@ -1,15 +1,11 @@
 
+import lib as lib
 from lib.log import (
   Logger
 )
 from lib.image_process import (
   load_any_image
 )
-# ! What The Feak
-# from lib.auto_roi import (
-#   calculate_auto_roi
-# )
-import lib as lib
 from os.path import join, basename
 # ==============================================================================
 def auto_roi( image_path_, arg_, ouptut_folder_ ):
