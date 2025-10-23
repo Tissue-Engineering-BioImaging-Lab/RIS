@@ -52,7 +52,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   # == Parse arg_ to get each parameter
   criteria_metric = str( arg_.get( "criteria", "classic-contrast" ) )
   window_scale = float( arg_.get( "window_scale", 0.3 ) )
-  jump_step = float( arg_.get( "jump_step", 0.025 ) )
+  jump_step = float( arg_.get( "jump_step", 0.005 ) )
   num_samples = int( arg_.get( "number_samples", 5 ) )
   imaging_mode = str( arg_.get( "mode", "fluorescent" ) )
   rank = str( arg_.get("rank", "lowest" ) ).lower()
