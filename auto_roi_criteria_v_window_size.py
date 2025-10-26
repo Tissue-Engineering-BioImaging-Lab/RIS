@@ -1,4 +1,3 @@
-
 import os as os
 import lib as lib
 import numpy as np
@@ -24,8 +23,9 @@ from lib.log import Logger
 logfile_name = os.path.basename(__file__).split('.')[0]
 Logger.configure( name_ = logfile_name, level_ = log_level_)
 # ==============================================================================
-import git as git
-version = len( list( git.Repo(".").iter_commits( 'HEAD' ) ) )
+# import git as git
+# version = len( list( git.Repo(".").iter_commits( 'HEAD' ) ) )
+version = 1
 released = 0
 patched = 0
 # ==============================================================================
@@ -97,41 +97,42 @@ def single_run(dataset_folders, criterias, jump_step):
 # ==============================================================================
 def parallel_process( args_ ):
   log = Logger.get_logger( )
-  folder, criteria, jump_step = args_
+  folder, file, criteria, jump_step = args_
   rank = "highest"
   imaging_mode = 'fluorescent'
-  results = []
   
-  for file in os.listdir( folder ):
+  path_to_file = os.path.join( folder, file )
+  image = lib.image_process.load_any_image( path_to_file )
 
-    path_to_file = os.path.join( folder, file )
-    image = lib.image_process.load_any_image( path_to_file )
+  log.info( f"Processing {file}." )
+  output_filename = os.path.join("results/simulation/", file.split(".")[0] )
+  
+  for window_scale in np.arange(0.05, 0.55, 0.05):
+    args_dict = {
+      "criteria": criteria,
+      "window_scale": window_scale,
+      "jump_step": jump_step,
+      "number_samples": 5,
+      "rank": rank,
+      "mode": imaging_mode
+    }
+    lib.auto_roi.calculate_auto_roi(image, args_dict, output_filename)
 
-    log.info( f"Processing {file}." )
-    output_filename = os.path.join("results/simulation/", file.split(".")[0] ) #"results/simulation/"
-    
-    for window_scale in np.arange(0.05, 0.55, 0.05):
-      args_dict = {
-        "criteria": criteria,
-        "window_scale": window_scale,
-        "jump_step": jump_step,
-        "number_samples": 5,
-        "rank": rank,
-        "mode": imaging_mode
-      }
-      lib.auto_roi.calculate_auto_roi(image, args_dict, output_filename)
-
-  return results
+  return None
 # ==============================================================================
 def parallel_run( dataset_folders, criterias, jump_step ):
   log = Logger.get_logger( )
-  tasks = [
-    (folder, criteria, jump_step) for folder in dataset_folders for criteria in criterias
-  ]
-  percetage_treads = 0.5
+  
+  tasks = []
+  for folder in dataset_folders:
+    for file in os.listdir( folder ):
+      for criteria in criterias:
+        tasks.append( (folder, file, criteria, jump_step) )
+  
+  percetage_treads = 0.75
   num_treads = os.cpu_count()
-  # treads_to_use = int( num_treads * percetage_treads ) if num_treads != None else 1
-  treads_to_use = 2
+  treads_to_use = int( num_treads * percetage_treads ) if num_treads != None else 1
+  # treads_to_use = 2
 
   with mp.Pool( processes= treads_to_use ) as pool:
     list(

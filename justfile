@@ -28,7 +28,7 @@ icon := "art/icon/teb_icon.ico"
 # Reinstall project from scratch
 restart-project:
 	@echo "Reinstalling Project...💿"
-	@just clean
+	@just clean-data
 	@rm -rf "{{venv_dir}}"
 	@just install
 	@echo "Reinstalled Project ✅"
