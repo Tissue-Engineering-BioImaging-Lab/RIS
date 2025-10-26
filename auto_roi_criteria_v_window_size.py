@@ -140,7 +140,8 @@ def parallel_run( dataset_folders, criterias, jump_step ):
           parallel_process,
           tasks
         ),
-        total = len( tasks )
+        total = len( tasks ),
+        leave=False
       )
     )
 # ==============================================================================
@@ -169,15 +170,16 @@ def main():
     # "signal-snr",
   ]
   
-  jump_step = 0.01
+  jump_step = 0.02
   # ============================================================================
-  log.debug("Calling debug run!")
+  # log.debug("Calling debug run!")
   # debug()
   # ============================================================================ Single-process
-  log.debug("Calling single run!")
-  single_run( dataset_folders, criterias, jump_step )
+  # log.debug("Calling single run!")
+  # single_run( dataset_folders, criterias, jump_step )
   # ============================================================================ Multi-process
-  # parallel_run( dataset_folders, criterias, jump_step )
+  log.debug("Calling parallel run!")
+  parallel_run( dataset_folders, criterias, jump_step )
 # ==============================================================================
 # == Unit test
 if __name__ == "__main__":

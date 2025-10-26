@@ -16,6 +16,7 @@ from lib.gui import (
 from lib.log import (
   Logger,
 )
+from PyQt6.QtGui import QPixmap
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
   QMainWindow,
@@ -33,6 +34,8 @@ from PyQt6.QtWidgets import (
 version = 10
 patched = 0
 released = 1
+# ==============================================================================
+TEB_LOGO_LABEL = 'doc/art/label/teb_log_auto-roi.png'
 # ==============================================================================
 from datetime import datetime
 __author__    = f"Guilherme Contesini dos Santos"
@@ -85,9 +88,18 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     logo_label = QLabel()
     logo_label.setAlignment( Qt.AlignmentFlag.AlignCenter )
     logo_label.setFixedHeight( constants.UI_Constants.LOGO_HEIGHT )
-    logo_label.setText( "AUTO-ROI" )
-    logo_label.setStyleSheet( styles.Style_Sheets.LOGO )
 
+    pixmap = QPixmap( TEB_LOGO_LABEL )
+    logo_label.setPixmap(
+      pixmap.scaled( 
+        logo_label.width(), 
+        constants.UI_Constants.LOGO_HEIGHT,
+        Qt.AspectRatioMode.KeepAspectRatio,
+        Qt.TransformationMode.SmoothTransformation
+      )
+    )
+
+    logo_label.setStyleSheet( styles.Style_Sheets.LOGO )
     parent_layout_.addWidget( logo_label )
     self.log.debug( "GUI: Logo section created" )
 # ==============================================================================

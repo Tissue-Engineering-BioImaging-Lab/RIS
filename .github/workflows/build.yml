@@ -3,6 +3,12 @@ name: Build Cross-Platform Executables
 on:
   push:
     branches: [ main ]
+    # Only run when specific files change, not on every push
+    paths:
+      - 'lib/**'
+      - 'auto_roi_calculator.py'
+      - 'requirements.txt'
+      - '.github/workflows/**'
   pull_request:
     branches: [ main ]
   workflow_dispatch:  # Allows manual trigger
@@ -47,6 +53,7 @@ jobs:
         pyinstaller --onefile \
           --windowed \
           --name=auto_roi_calculator_${{ runner.os }} \
+          --add-data="doc/art/icon:doc/art/icon" \
           --hidden-import=numpy.core._multiarray_umath \
           --hidden-import=numpy._core._multiarray_umath \
           --hidden-import=dask \
@@ -59,7 +66,7 @@ jobs:
     - name: Build executable (Windows)
       if: runner.os == 'Windows'
       run: |
-        pyinstaller --onefile --windowed --name=auto_roi_calculator_Windows --hidden-import=numpy.core._multiarray_umath --hidden-import=numpy._core._multiarray_umath --hidden-import=dask --hidden-import=dask.array --hidden-import=xsdata_pydantic_basemodel --collect-all aicsimageio --collect-all PyQt5 auto_roi_calculator.py
+        pyinstaller --onefile --windowed --name=auto_roi_calculator_Windows --add-data="doc/art/icon;doc/art/icon" --hidden-import=numpy.core._multiarray_umath --hidden-import=numpy._core._multiarray_umath --hidden-import=dask --hidden-import=dask.array --hidden-import=xsdata_pydantic_basemodel --collect-all aicsimageio --collect-all PyQt5 auto_roi_calculator.py
     
     - name: Upload artifact
       uses: actions/upload-artifact@v4
