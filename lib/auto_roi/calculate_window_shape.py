@@ -2,7 +2,7 @@
 from lib.log import Logger
 from os.path import basename
 # ==============================================================================
-def calculate_window_shape( image_ , scale_=0.25, jump_=0.02 ):
+def calculate_window_shape( image_ , scale_=0.25, jump_=0.01 ):
   '''
     Returns the optimal window size and jump step
   '''
@@ -14,7 +14,7 @@ def calculate_window_shape( image_ , scale_=0.25, jump_=0.02 ):
   window_size = ( scale_x * image_.shape[0] , scale_y * image_.shape[1] )
   # jump_step = tuple( max(2, int(x/2)) for x in window_size )
 
-  jump_step = ( int(window_size[0]*jump_), int(window_size[1]*jump_) )
+  jump_step = ( int(round(window_size[0]*jump_)), int(round(window_size[1]*jump_)) )
 
   return window_size, jump_step
 # ==============================================================================

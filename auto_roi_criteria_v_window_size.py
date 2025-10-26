@@ -64,22 +64,26 @@ def debug( ) :
   
   lib.auto_roi.calculate_auto_roi( image, args_dict, output_filename_ )
 # ==============================================================================
-def single_run( dataset_folders, criterias, jump_step ):
-  log = Logger.get_logger( )
-  for dataset in dataset_folders:
-
-    for file in os.listdir( dataset ):
+def single_run(dataset_folders, criterias, jump_step):
+  log = Logger.get_logger()
+  
+  total_files = sum(len(os.listdir(dataset)) for dataset in dataset_folders)
+  
+  for dataset in tqdm.tqdm(dataset_folders, desc="Datasets", position=0):
+    files = os.listdir(dataset)
+    
+    for file in tqdm.tqdm(files, desc="Files", position=1, leave=False):
       path_to_file = f"{dataset}{file}"
-
-      for criteria in criterias:
+      
+      for criteria in tqdm.tqdm(criterias, desc="Criterias", position=2, leave=False):
         rank = "highest"
         imaging_mode = 'fluorescent'
-        path_to_file = os.path.join( dataset, file )
-        image = lib.image_process.load_any_image( path_to_file )
-        output_filename = os.path.join("results/simulation/", file.split(".")[0] )
-
-        for window_scale in np.arange(0.05, 0.55, 0.05):
-
+        path_to_file = os.path.join(dataset, file)
+        image = lib.image_process.load_any_image(path_to_file)
+        output_filename = os.path.join("results/simulation/", file.split(".")[0])
+        
+        window_scales = np.arange(0.05, 0.55, 0.05)
+        for window_scale in tqdm.tqdm(window_scales, desc="Window scales", position=3, leave=False):
           args_dict = {
             "criteria": criteria,
             "window_scale": window_scale,
@@ -88,7 +92,7 @@ def single_run( dataset_folders, criterias, jump_step ):
             "rank": rank,
             "mode": imaging_mode
           }
-
+          
           lib.auto_roi.calculate_auto_roi(image, args_dict, output_filename)
 # ==============================================================================
 def parallel_process( args_ ):
@@ -145,41 +149,32 @@ def main():
   malak_dapi_folder = "../00_image_datasets/malak_dataset/DAPI/"
   malak_mtdr_folder = "../00_image_datasets/tunde_dataset/MTDR/"
   tunde_phalloidin_folder = "../00_image_datasets/tunde_dataset/Phalloidin/"
-  synthetic_folder = "../00_image_datasets/synthetic_images/auto_roi/"
-  synthetic_2_folder = "../00_image_datasets/synthetic_images/large_patches/"
-  nadia_20x_folder = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/"
-
-  # folder = tunde_dapi_folder
-  # folder = tunde_mtdr_folder
-  # folder = tunde_phalloidin_folder
-  # folder = josh_folder
-  # folder = synthetic_folder
-  # folder = synthetic_2_folder
-  # folder = nadia_20x_folder
-
-  # criteria = "classic-contrast"
+  synthetic_folder = "../00_image_datasets/synthetic_images/to_paper/"
+  # synthetic_2_folder = "../00_image_datasets/synthetic_images/large_patches/"
+  # nadia_20x_folder = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/"
 
   dataset_folders = [
     # malak_dapi_folder,
     # malak_mtdr_folder,
     # tunde_phalloidin_folder,
-    # synthetic_folder,
-    synthetic_2_folder,
+    synthetic_folder,
+    # synthetic_2_folder,
     # nadia_20x_folder,
   ]
 
   criterias = [
-    # "signal-energy",
+    "signal-energy",
     "signal-entropy",
-    # "classic-contrast",
+    "classic-contrast",
     # "signal-snr",
   ]
   
-  jump_step = 1
+  jump_step = 0.01
   # ============================================================================
+  log.debug("Calling debug run!")
   # debug()
   # ============================================================================ Single-process
-  log.debug("Calling single run debug!")
+  log.debug("Calling single run!")
   single_run( dataset_folders, criterias, jump_step )
   # ============================================================================ Multi-process
   # parallel_run( dataset_folders, criterias, jump_step )
