@@ -154,12 +154,14 @@ def main():
   synthetic_folder = "../00_image_datasets/synthetic_images/to_paper/"
   # synthetic_2_folder = "../00_image_datasets/synthetic_images/large_patches/"
   # nadia_20x_folder = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/"
-
+  henrique_bf = "../00_image_datasets/henrique_brightfield/"
+  
   dataset_folders = [
     # malak_dapi_folder,
     # malak_mtdr_folder,
     # tunde_phalloidin_folder,
-    synthetic_folder,
+    henrique_bf,
+    # synthetic_folder,
     # synthetic_2_folder,
     # nadia_20x_folder,
   ]
@@ -176,11 +178,11 @@ def main():
   # log.debug("Calling debug run!")
   # debug()
   # ============================================================================ Single-process
-  # log.debug("Calling single run!")
-  # single_run( dataset_folders, criterias, jump_step )
+  log.debug("Calling single run!")
+  single_run( dataset_folders, criterias, jump_step )
   # ============================================================================ Multi-process
-  log.debug("Calling parallel run!")
-  parallel_run( dataset_folders, criterias, jump_step )
+  # log.debug("Calling parallel run!")
+  # parallel_run( dataset_folders, criterias, jump_step )
 # ==============================================================================
 # == Unit test
 if __name__ == "__main__":

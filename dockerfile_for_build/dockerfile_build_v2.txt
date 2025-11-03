@@ -1,0 +1,49 @@
+# Use Python 3.12 as base image
+FROM python:3.12-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies (equivalent to Ubuntu steps in workflow)
+RUN apt-get update && \
+    apt-get install -y \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements file
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN python -m pip install --upgrade pip && \
+    pip install -r requirements.txt && \
+    pip install pyinstaller
+
+# Copy application files
+COPY lib/ ./lib/
+COPY auto_roi_calculator.py .
+COPY doc/art/icon ./doc/art/icon
+
+# Create version file with build arguments
+ARG GIT_COMMIT=local
+ARG GIT_BRANCH=local
+ARG BUILD_DATE=unknown
+
+RUN python -c "import json; json.dump({'commit': '${GIT_COMMIT}'[:7], 'branch': '${GIT_BRANCH}', 'date': '${BUILD_DATE}'}, open('lib/version.json', 'w'))"
+
+# Build the executable
+RUN pyinstaller --onefile \
+    --windowed \
+    --name=auto_roi_calculator_Linux \
+    --add-data="doc/art/icon:doc/art/icon" \
+    --hidden-import=numpy.core._multiarray_umath \
+    --hidden-import=numpy._core._multiarray_umath \
+    --hidden-import=dask \
+    --hidden-import=dask.array \
+    --hidden-import=xsdata_pydantic_basemodel \
+    --collect-all aicsimageio \
+    --collect-all PyQt5 \
+    auto_roi_calculator.py
+
+# Default command - copy built executable to output
+CMD ["cp", "-r", "/app/dist/", "/output/"]

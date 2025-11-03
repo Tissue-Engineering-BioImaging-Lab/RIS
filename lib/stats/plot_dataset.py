@@ -1,4 +1,4 @@
-
+import os as os 
 from lib.log import Logger
 __import__("matplotlib").use('Agg')
 import matplotlib.pyplot as plt
@@ -75,8 +75,17 @@ def plot_dataset( dataset_, dataset_name_, output_folder_ ):
           legend=False
         )
         
-      ax.plot([], [], linestyle='--', marker='o', color='gray', alpha=0.3, label='Image Series')
-
+      ax.plot(
+        [],
+        [],
+        linestyle='--',
+        marker='o',
+        color='gray',
+        alpha=0.3,
+        label='Image Series'
+      )
+      os.makedirs(f"{output_folder_}/{dataset_name_}", exist_ok=True )
+      
       ax.grid( True, alpha=0.3,linestyle='--', zorder=-1 )
       ax.set_axisbelow(True)
       plt.title( f"{dataset_name_} - {criteria}" )
@@ -85,7 +94,7 @@ def plot_dataset( dataset_, dataset_name_, output_folder_ ):
       plt.legend( )
       plt.tight_layout( )
       # plt.show( )
-      plt.savefig( f"{output_folder_}/{dataset_name_}_{criteria}_{col}.png" )
+      plt.savefig( f"{output_folder_}/{dataset_name_}/{dataset_name_}_{criteria}_{col}.png" )
       plt.close( )
 
 # ==============================================================================
