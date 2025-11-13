@@ -155,12 +155,14 @@ def main():
   # synthetic_2_folder = "../00_image_datasets/synthetic_images/large_patches/"
   # nadia_20x_folder = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/"
   henrique_bf = "../00_image_datasets/henrique_brightfield/"
+  amulya_shg = "../00_image_datasets/amulya_shg/TIF/"
   
   dataset_folders = [
     # malak_dapi_folder,
     # malak_mtdr_folder,
     # tunde_phalloidin_folder,
-    henrique_bf,
+    # henrique_bf,
+    amulya_shg,
     # synthetic_folder,
     # synthetic_2_folder,
     # nadia_20x_folder,

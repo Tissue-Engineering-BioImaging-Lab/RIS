@@ -1,5 +1,0 @@
-# Build the Docker image
-docker build -t auto-roi-builder .
-
-# Run the container and extract the executable
-docker run --rm -v $(pwd)/output:/output auto-roi-builder

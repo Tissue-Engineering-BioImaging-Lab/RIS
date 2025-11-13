@@ -12,22 +12,22 @@ class File_Dialog_Handler:
   #     lib.gui.constants.FileConstants.IMAGE_FILTER
   #   )
   #   return file_path if file_path else None
-
+# ==============================================================================
   @staticmethod
-  def select_input_folder( parent_ ):
+  def select_input_folder( self ):
     folder_path = QFileDialog.getExistingDirectory(
-      parent_,
+      self,
       "Select Input Folder",
       ""
     )
     return folder_path if folder_path else None
-
+# ==============================================================================
   @staticmethod
-  def select_ouput_folder( parent_ ):
+  def select_ouput_folder( self ):
     folder_path = QFileDialog.getExistingDirectory(
-      parent_,
+      self,
       "Select Output Folder",
       ""
     )
     return folder_path if folder_path else None
-
+# ==============================================================================
