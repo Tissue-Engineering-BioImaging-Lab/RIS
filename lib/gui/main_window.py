@@ -1,12 +1,12 @@
 
 from os import (
   listdir,
+  path,
 )
 from os.path import (
   join,
 )
 from lib.gui import (
-  progress_dialog,
   processing_signal,
   constants,
   styles,
@@ -16,7 +16,7 @@ from lib.gui import (
 from lib.log import (
   Logger,
 )
-from PyQt6.QtGui import QPixmap
+from PyQt6.QtGui import QPixmap, QImageReader
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
   QMainWindow,
@@ -29,13 +29,12 @@ from PyQt6.QtWidgets import (
   QLabel,
 )
 # ==============================================================================
-# from git import Repo
-# version = len( list( Repo(".").iter_commits( 'HEAD' ) ) )
 version = 10
 patched = 0
 released = 1
 # ==============================================================================
-TEB_LOGO_LABEL = 'doc/art/label/teb_log_auto-roi.png'
+SCRIPT_DIR = path.dirname( path.abspath(__file__) )
+TEB_LOGO_LABEL = path.join(SCRIPT_DIR, '../../doc/art/label/teb_label_auto-roi.png')
 # ==============================================================================
 from datetime import datetime
 __author__    = f"Guilherme Contesini dos Santos"
@@ -83,25 +82,52 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     self.create_bottom_buttons_section( main_layout )
     self.log.debug( "GUI: Main window set up" )
 # ==============================================================================
-  def create_logo_section( self, parent_layout_ ):
-    self.log.debug( "GUI: Creating logo section " )
-    logo_label = QLabel()
-    logo_label.setAlignment( Qt.AlignmentFlag.AlignCenter )
-    logo_label.setFixedHeight( constants.UI_Constants.LOGO_HEIGHT )
 
-    pixmap = QPixmap( TEB_LOGO_LABEL )
-    logo_label.setPixmap(
-      pixmap.scaled( 
-        logo_label.width(), 
+  def create_logo_section(self, parent_layout_):
+
+    self.log.debug("GUI: Creating logo section")
+    logo_label = QLabel()
+    logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    logo_label.setFixedHeight(constants.UI_Constants.LOGO_HEIGHT)
+
+    logo_path = TEB_LOGO_LABEL
+    abs_path = path.abspath(logo_path)
+    self.log.debug(f"GUI: Attempting to load logo from: {abs_path}")
+    self.log.debug(f"GUI: File exists: {path.exists(abs_path)}")
+
+    supported_formats = [fmt.data().decode() for fmt in QImageReader.supportedImageFormats()]
+    self.log.debug(f"GUI: Supported image formats: {supported_formats}")
+    
+    if not path.exists(abs_path):
+      self.log.error(f"GUI: Logo file not found at {abs_path}")
+      logo_label.setText("TEB Auto-ROI")
+      logo_label.setStyleSheet(styles.Style_Sheets.LOGO)
+      parent_layout_.addWidget(logo_label)
+      return
+
+    pixmap = QPixmap(abs_path)
+
+    if pixmap.isNull():
+      self.log.error(f"GUI: Failed to load logo image from {abs_path}")
+      self.log.error(f"GUI: File size: {path.getsize(abs_path)} bytes")
+
+      reader = QImageReader(abs_path)
+      if not reader.canRead():
+        self.log.error(f"GUI: QImageReader error: {reader.errorString()}")
+
+      logo_label.setText("TEB Auto-ROI")
+
+    else:
+      self.log.debug(f"GUI: Logo loaded successfully. Size: {pixmap.width()}x{pixmap.height()}")
+      scaled_pixmap = pixmap.scaledToHeight(
         constants.UI_Constants.LOGO_HEIGHT,
-        Qt.AspectRatioMode.KeepAspectRatio,
         Qt.TransformationMode.SmoothTransformation
       )
-    )
+      logo_label.setPixmap(scaled_pixmap)
 
-    logo_label.setStyleSheet( styles.Style_Sheets.LOGO )
-    parent_layout_.addWidget( logo_label )
-    self.log.debug( "GUI: Logo section created" )
+    logo_label.setStyleSheet(styles.Style_Sheets.LOGO)
+    parent_layout_.addWidget(logo_label)
+    self.log.debug("GUI: Logo section created")
 # ==============================================================================
   def create_file_selection_section( self, parent_layout_ ):
     self.log.debug( "GUI: Creating file selection section " )
@@ -238,7 +264,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
 
     params = self.params_widget.get_parameters( )
 
-    self.progress_dialog = progress_dialog.Progress_Dialog( len(image_list_), self )
+    self.progress_dialog = dialogs.Progress_Dialog( len(image_list_), self )
     self.progress_dialog.show()
 
     self.processing_thread = processing_signal.Processing_Signal(

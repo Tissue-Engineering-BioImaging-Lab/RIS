@@ -1,7 +1,6 @@
 
 from os.path import basename
-from sys import exit
-from sys import argv
+from sys import argv, exit
 from lib.gui import Auto_ROI_GUI_Window
 from PyQt6.QtWidgets import QApplication
 # ==============================================================================
