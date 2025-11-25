@@ -23,8 +23,6 @@ from lib.log import Logger
 logfile_name = os.path.basename(__file__).split('.')[0]
 Logger.configure( name_ = logfile_name, level_ = log_level_)
 # ==============================================================================
-# import git as git
-# version = len( list( git.Repo(".").iter_commits( 'HEAD' ) ) )
 version = 1
 released = 0
 patched = 0

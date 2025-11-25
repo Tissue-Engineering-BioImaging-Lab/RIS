@@ -11,13 +11,15 @@ from lib.log import Logger
 from os.path import basename
 # ==============================================================================
 def analyze_auto_roi(
-  optimal_windows_,
-  criteria_metric_,
-  window_scale_,
-  output_filename_
+    optimal_windows_,
+    criteria_metric_,
+    window_scale_,
+    output_filename_
   ):
+  
   log = Logger.get_logger( )
   log.debug(f"Entering {basename(__file__)}")
+  
   criteria_list = []
 
   for position, criteria_value in optimal_windows_.items():

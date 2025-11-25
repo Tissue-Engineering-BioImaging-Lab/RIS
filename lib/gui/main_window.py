@@ -33,6 +33,9 @@ version = 10
 patched = 0
 released = 1
 # ==============================================================================
+TEB_URL = "https://www.teb-lab.com/"
+TEB_GITHUB_URL = 'https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/discussions'
+# ==============================================================================
 SCRIPT_DIR = path.dirname( path.abspath(__file__) )
 TEB_LOGO_LABEL = path.join(SCRIPT_DIR, '../../doc/art/label/teb_label_auto-roi.png')
 # ==============================================================================
@@ -248,7 +251,9 @@ class Auto_ROI_GUI_Window( QMainWindow ):
       )
       Logger.flush_all()
       list_files = listdir( self.input_folder_path )
-      image_list_ = [ join(self.input_folder_path, file) for file in list_files if file.split('.')[-1].lower() in format_list]
+      image_list_ = [
+        join(self.input_folder_path, file) for file in list_files if file.split('.')[-1].lower() in format_list
+      ]
 
     except Exception as e:
       self.log.error( f"Error: {e}.No valid images found in {self.input_folder_path}!" )
@@ -317,7 +322,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     msg_box.setText(
       f'''
       You are always welcome, and encourage to reach out to us via our website\n
-      https://www.teb-lab.com/
+      {TEB_URL}
       '''
     )
     msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
@@ -332,7 +337,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
       f'''
       TEB Auto-RoI software: { __version__ }
       To report bug please visit our github discussion page\n
-      https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/discussions.
+      {TEB_GITHUB_URL}
       '''
     )
     msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
