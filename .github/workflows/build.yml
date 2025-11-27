@@ -14,7 +14,22 @@ on:
   workflow_dispatch:  # Allows manual trigger
 
 jobs:
+  # Optional: Add a cleanup job to run first
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Delete old artifacts
+      uses: geekyeggo/delete-artifact@v5
+      with:
+        name: |
+          auto_roi_calculator-Linux-*
+          auto_roi_calculator-Windows-*
+          auto_roi_calculator-macOS-*
+        useGlob: true
+        failOnError: false
+
   build:
+    needs: cleanup  # Wait for cleanup to finish
     strategy:
       matrix:
         os: [ubuntu-22.04, windows-latest, macos-latest]
@@ -84,4 +99,4 @@ jobs:
       with:
         name: auto_roi_calculator-${{ runner.os }}-${{ matrix.python-version }}
         path: dist/*
-        retention-days: 30
+        retention-days: 30  # Already set to 30 days, which is good
