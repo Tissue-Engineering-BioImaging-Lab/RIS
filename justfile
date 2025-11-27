@@ -5,7 +5,6 @@ today := `date +'%e-%b-%y_%H-%M-%S'`
 version := "0.0.1"
 
 venv_dir := "venv"
-# venv_pip := "venv/bin/pip"
 
 pypy_venv_dir := "pypy-venv"
 
@@ -17,13 +16,18 @@ backup_project_dir := "var/backup/project"
 
 main_file_1 := "auto_roi_criteria_v_dataset.py"
 main_file_2 := "auto_roi_criteria_v_window_size.py"
-main_gui_app := "auto_roi_calculator.py"
+main_gui_app := "gui.py"
+main_bin := "bin"
+
 icon := "art/icon/teb_icon.ico"
 
-# TO DO
-# Show operating system
-# show-os:
-# 	@echo "Operating System: {{os}}"
+dockerfile-linux := "Dockerfile.linux"
+dockerfile-maxosx := "Dockerfile.macosx"
+dockerfile-windows := "Dockerfile.windows"
+
+platform-linux := "linux/amd64"
+platform-macosx := "darwin/amd64"
+platform-windows := "windows/amd64"
 
 # Reinstall project from scratch
 restart-project:
@@ -80,7 +84,7 @@ help:
 
 #start the software
 start:
-	{{venv_dir}}/bin/python3 gui.py
+	@{{venv_dir}}/bin/python3 {{main_gui_app}}
 
 # Simple runtime of module
 run module:
@@ -127,8 +131,8 @@ backup-results:
 	@echo "Backed up complete ✅"
 
 # Build standalone software
-build:
-	@echo "Building...💿"
+build-bin:
+	@echo "Building Binary Linux (direct method)...💿"
 	@time pyinstaller --onefile \
 		--windowed \
 		--hidden-import=numpy.core._multiarray_umath \
@@ -140,13 +144,42 @@ build:
 		--collect-all PyQt5 \
 		{{main_gui_app}}
 	@echo "Built complete ✅"
-#@sudo apt update
-#@sudo apt install patchelf
 
-# Run with PyPy
-# pypy:
-# 	@echo "Running Python script with PyPy...💿"
-# 	@time {{venv_dir}}/bin/python -m pypy3 {{main_file_1}}
-# 	@echo "\n"
-# 	@time {{venv_dir}}/bin/python -m pypy3 {{main_file_2}}
-# 	@echo "Python script run with PyPy ✅"
+# Run all images `just docker-image -j 3`
+docker-image: docker-linux docker-mac docker-windows
+
+# Build the docker image for Linux
+docker-linux:
+	@echo "Buiding docker-image Linux...💿"
+	@docker build -f Dockerfile.linux -t {{main_bin}}:linux .
+	@echo "Built complete ✅"
+
+# Build the docker image for Mac-OSX
+docker-mac:
+	@echo "Buiding docker-image Mac...💿"
+	@docker build -f Dockerfile.mac -t {{main_bin}}:mac .
+	@echo "Built complete ✅"
+
+# Build the docker image for Windows
+docker-windows:
+	@echo "Buiding docker-image Windows...💿"
+	@docker build -f Dockerfile.windows -t {{main_bin}}:windows .
+	@echo "Built complete ✅"
+
+# Run the container for linux
+docker-run-linux:
+	@echo "Running docker-image Linux...💿"
+	@docker run -v $(pwd)/output:/build {{main_bin}}:linux
+	@echo "End of Container ✅"
+
+# Run the container for Mac-OSX
+docker-run-mac:
+	@echo "Running docker-image Mac...💿"
+	@docker run -v $(pwd)/output:/build {{main_bin}}:mac
+	@echo "End of Container ✅"
+
+# Run the container for Windows
+docker-run-windows:
+	@echo "Running docker-image Windows...💿"
+	@docker run -v $(pwd)/output:/build {{main_bin}}:windows
+	@echo "End of Container ✅"
