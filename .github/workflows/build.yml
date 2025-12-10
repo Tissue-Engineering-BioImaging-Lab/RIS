@@ -99,4 +99,4 @@ jobs:
       with:
         name: auto_roi_calculator-${{ runner.os }}-${{ matrix.python-version }}
         path: dist/*
-        retention-days: 30  # Already set to 30 days, which is good
+        retention-days: 7 

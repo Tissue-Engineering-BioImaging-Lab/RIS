@@ -11,7 +11,7 @@ parser.add_argument(
   '--log',
   type = str,
   choices = ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'],
-  default = 'WARNING',
+  default = 'INFO',
   help = "Set log level output to console"
 )
 args = parser.parse_args()

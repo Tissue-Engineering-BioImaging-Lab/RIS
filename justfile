@@ -146,24 +146,27 @@ build-bin:
 	@echo "Built complete ✅"
 
 # Run all images `just docker-image -j 3`
-docker-image: docker-linux docker-mac docker-windows
+docker-image: docker-image-linux docker-image-mac docker-image-windows
 
 # Build the docker image for Linux
-docker-linux:
+docker-image-linux:
 	@echo "Buiding docker-image Linux...💿"
 	@docker build -f Dockerfile.linux -t {{main_bin}}:linux .
+	@docker save -o {{main_bin}}-linux.zip {{main_bin}}:linux
 	@echo "Built complete ✅"
 
 # Build the docker image for Mac-OSX
-docker-mac:
+docker-image-mac:
 	@echo "Buiding docker-image Mac...💿"
 	@docker build -f Dockerfile.mac -t {{main_bin}}:mac .
+	@docker save -o {{main_bin}}-mac.zip {{main_bin}}:mac
 	@echo "Built complete ✅"
 
 # Build the docker image for Windows
-docker-windows:
+docker-image-windows:
 	@echo "Buiding docker-image Windows...💿"
 	@docker build -f Dockerfile.windows -t {{main_bin}}:windows .
+	@docker save -o {{main_bin}}-windows.zip {{main_bin}}:windows
 	@echo "Built complete ✅"
 
 # Run the container for linux

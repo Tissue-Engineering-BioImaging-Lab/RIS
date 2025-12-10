@@ -18,7 +18,7 @@ def analyze_auto_roi(
   ):
   
   log = Logger.get_logger( )
-  log.debug(f"Entering {basename(__file__)}")
+  log.info(f"Entering {basename(__file__)}")
   
   criteria_list = []
 
