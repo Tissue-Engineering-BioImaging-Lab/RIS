@@ -74,8 +74,6 @@ jobs:
           --hidden-import=dask \
           --hidden-import=dask.array \
           --hidden-import=xsdata_pydantic_basemodel \
-          --collect-all aicsimageio \
-          --collect-all PyQt5 \
           gui.py
     
     - name: Build executable (Windows)
@@ -90,8 +88,6 @@ jobs:
           --hidden-import=dask `
           --hidden-import=dask.array `
           --hidden-import=xsdata_pydantic_basemodel `
-          --collect-all aicsimageio `
-          --collect-all PyQt5 `
           gui.py
     
     - name: Upload artifact
