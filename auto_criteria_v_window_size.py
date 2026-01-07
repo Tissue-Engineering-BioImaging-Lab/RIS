@@ -62,7 +62,12 @@ def debug( ) :
   
   lib.auto_roi.calculate_auto_roi( image, args_dict, output_filename_ )
 # ==============================================================================
-def single_run(dataset_folders, criterias, jump_step):
+def single_run(
+    dataset_folders,
+    criterias,
+    jump_step
+  ):
+  
   log = Logger.get_logger()
   
   total_files = sum(len(os.listdir(dataset)) for dataset in dataset_folders)
@@ -130,7 +135,6 @@ def parallel_run( dataset_folders, criterias, jump_step ):
   percetage_treads = 0.75
   num_treads = os.cpu_count()
   treads_to_use = int( num_treads * percetage_treads ) if num_treads != None else 1
-  # treads_to_use = 2
 
   with mp.Pool( processes= treads_to_use ) as pool:
     list(
@@ -140,7 +144,7 @@ def parallel_run( dataset_folders, criterias, jump_step ):
           tasks
         ),
         total = len( tasks ),
-        leave=False
+        leave = False
       )
     )
 # ==============================================================================

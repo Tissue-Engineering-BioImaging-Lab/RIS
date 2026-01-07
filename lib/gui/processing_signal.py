@@ -1,37 +1,17 @@
 from lib.auto_roi import auto_roi
 from PyQt6.QtCore import QThread, pyqtSignal
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from typing import Tuple, Optional, Dict
 import multiprocessing as mp
-from enum import Enum
 
 PERCENT_THREADS = 0.75
 # ============================================================================
-def _process_image_worker(
+def process_image_worker(
     image_file_,
     params_,
     output_path_,
   ):
   """
   Isolated worker function for parallel image processing.
-  
-  Must be module-level for multiprocessing serialization.
-  Returns structured result tuple for main thread handling.
-  
-  Args:
-    image_file_ (str): Path to input image file
-    params_ (dict): Processing parameters (must be picklable)
-    output_path_ (str): Output directory for processed results
-  
-  Returns:
-    Tuple[ResultStatus, str, Optional[str]]:
-      (status, image_file, error_message)
-      - status: SUCCESS or ERROR
-      - image_file: Original input path (for tracking)
-      - error_message: None on success, exception string on error
-  
-  Note:
-    Never raises exceptions - all errors captured in return tuple.
   """
   
   try:
@@ -41,27 +21,16 @@ def _process_image_worker(
   except Exception as e:
     return ( "error", image_file_, str( e ) )
 
-# ============================================================================
-# Qt Thread with Parallel Processing
-# ============================================================================
+# ==============================================================================
+# == Qt Thread with Parallel Processing
+# ==============================================================================
 class Processing_Signal( QThread ):
   """
-  Qt thread orchestrating parallel image processing.
+  QThread for parallel image processing.
   
   Manages ProcessPoolExecutor worker pool while maintaining
   Qt signal emission from the main thread. Uses 75% of available
   cores to prevent system overload.
-  
-  Signals:
-    finished: Emitted when all images processed successfully
-    error (str): Catastrophic pipeline failure message
-    progress (int, str): (completed_count, current_image_file)
-    aborted (int): Emitted with completed_count when user aborts
-    image_error (str, str): (image_file, error_message) per failure
-  
-  Thread Safety:
-    All signals emitted from Qt thread context only.
-    Worker processes communicate via future results.
   """
   
   finished = pyqtSignal()
@@ -132,20 +101,21 @@ class Processing_Signal( QThread ):
     Performance:
       ~6x speedup on 8-core systems vs sequential processing.
     """
+    
     try:
       completed_count = 0
       total_images = len( self.image_list )
       
       # Context manager ensures cleanup even on exceptions
       with ProcessPoolExecutor( 
-        max_workers=self.num_workers 
+        max_workers = self.num_workers 
       ) as executor:
         
         # Submit all tasks immediately for optimal scheduling
         # Maps Future objects back to original image files
-        future_to_file: Dict = {
+        future_to_file = {
           executor.submit(
-            _process_image_worker,
+            process_image_worker,
             img_file,
             self.params,
             self.output_path
