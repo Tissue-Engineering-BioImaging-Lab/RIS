@@ -154,6 +154,7 @@ def main():
   malak_mtdr_folder = "../00_image_datasets/tunde_dataset/MTDR/"
   tunde_phalloidin_folder = "../00_image_datasets/tunde_dataset/Phalloidin/"
   synthetic_folder = "../00_image_datasets/synthetic_images/to_paper/"
+  synthetic_shell_folder = "../01_image_datasets/synthetic_images/shell/"
   # synthetic_2_folder = "../00_image_datasets/synthetic_images/large_patches/"
   # nadia_20x_folder = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/"
   henrique_bf = "../00_image_datasets/henrique_brightfield/"
@@ -164,7 +165,8 @@ def main():
     # malak_mtdr_folder,
     # tunde_phalloidin_folder,
     # henrique_bf,
-    amulya_shg,
+    # amulya_shg,
+    synthetic_shell_folder
     # synthetic_folder,
     # synthetic_2_folder,
     # nadia_20x_folder,

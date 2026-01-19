@@ -56,17 +56,19 @@ def main():
   synthetic_large = './var/backup/results/synthetic-images_2025-oct-26/csv/large'
   synthetic_small = './var/backup/results/synthetic-images_2025-oct-26/csv/small'
   synthetic_fibre = './var/backup/results/synthetic-images_2025-oct-26/csv/fibre'
+  synthetic_shell = './var/backup/results/synthetic-images_2025-oct-26/csv/fibre'
   amulya_shg = './var/backup/results/amulya_shg_2025-nov-8/csv'
   
   list_data_dir = [
-    # nadia_shg, 
-    # malak_dapi, 
+    # nadia_shg,
+    # malak_dapi,
     # malak_mtdr,
     # tunde_phalloidin,
     # synthetic_large,
     # synthetic_small,
     # synthetic_fibre,
-    amulya_shg
+    synthetic_shell
+    # amulya_shg
   ]
 
   for path_to_dir in tqdm.tqdm( list_data_dir ):
