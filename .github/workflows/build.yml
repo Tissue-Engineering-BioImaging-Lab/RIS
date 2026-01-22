@@ -68,7 +68,7 @@ jobs:
         pyinstaller --onefile \
           --windowed \
           --name=auto_roi_calculator_${{ runner.os }} \
-          --add-data="docs/art/icon:doc/art/icon" \
+          --add-data="docs/art/icon:docs/art/icon" \
           --hidden-import=numpy.core._multiarray_umath \
           --hidden-import=numpy._core._multiarray_umath \
           --hidden-import=dask \
@@ -82,7 +82,7 @@ jobs:
         pyinstaller --onefile `
           --windowed `
           --name=auto_roi_calculator_Windows `
-          --add-data="doc/art/icon;doc/art/icon" `
+          --add-data="docs/art/icon;docs/art/icon" `
           --hidden-import=numpy.core._multiarray_umath `
           --hidden-import=numpy._core._multiarray_umath `
           --hidden-import=dask `
