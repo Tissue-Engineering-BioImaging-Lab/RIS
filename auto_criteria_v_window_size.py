@@ -85,7 +85,7 @@ def single_run(
         image = lib.image_process.load_any_image(path_to_file)
         output_filename = os.path.join("results/simulation/", file.split(".")[0])
         
-        window_scales = np.arange(0.05, 0.55, 0.05)
+        window_scales = [0.02,0.04,0.08,0.16,0.32]
         for window_scale in tqdm.tqdm(window_scales, desc="Window scales", position=3, leave=False):
           args_dict = {
             "criteria": criteria,
@@ -110,7 +110,9 @@ def parallel_process( args_ ):
   log.info( f"Processing {file}." )
   output_filename = os.path.join("results/simulation/", file.split(".")[0] )
   
-  for window_scale in np.arange(0.05, 0.55, 0.05):
+  range = [0.04,0.08,0.16,0.32]
+
+  for window_scale in range:
     args_dict = {
       "criteria": criteria,
       "window_scale": window_scale,
@@ -159,23 +161,18 @@ def main():
   # nadia_20x_folder = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/"
   henrique_bf = "../00_image_datasets/henrique_brightfield/"
   amulya_shg = "../00_image_datasets/amulya_shg/TIF/"
-  
+  new_cytoskeleton = "../01_image_datasets/new_cytoskeleton/" 
+
+  final_img = "../01_image_datasets/proc_auto_roi/"
+
   dataset_folders = [
-    # malak_dapi_folder,
-    # malak_mtdr_folder,
-    # tunde_phalloidin_folder,
-    # henrique_bf,
-    # amulya_shg,
-    synthetic_shell_folder
-    # synthetic_folder,
-    # synthetic_2_folder,
-    # nadia_20x_folder,
+    final_img
   ]
 
   criterias = [
     "signal-energy",
-    "signal-entropy",
-    "classic-contrast",
+    # "signal-entropy",
+    # "classic-contrast",
     # "signal-snr",
   ]
   
@@ -184,11 +181,11 @@ def main():
   # log.debug("Calling debug run!")
   # debug()
   # ============================================================================ Single-process
-  log.debug("Calling single run!")
-  single_run( dataset_folders, criterias, jump_step )
+  # log.debug("Calling single run!")
+  # single_run( dataset_folders, criterias, jump_step )
   # ============================================================================ Multi-process
-  # log.debug("Calling parallel run!")
-  # parallel_run( dataset_folders, criterias, jump_step )
+  log.debug("Calling parallel run!")
+  parallel_run( dataset_folders, criterias, jump_step )
 # ==============================================================================
 # == Unit test
 if __name__ == "__main__":
