@@ -64,6 +64,7 @@ def load_any_image( path_to_file_ ):
     Logger.flush_all()
     return None
   
+
   assert image is not None, log.error( f"Unable to convert image to 8-bit." )
   
   return image

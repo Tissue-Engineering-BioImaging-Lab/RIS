@@ -110,7 +110,7 @@ def parallel_process( args_ ):
   log.info( f"Processing {file}." )
   output_filename = os.path.join("results/simulation/", file.split(".")[0] )
   
-  range = [0.04,0.08,0.16,0.32]
+  range = [0.04,0.08,0.16]
 
   for window_scale in range:
     args_dict = {
@@ -134,7 +134,7 @@ def parallel_run( dataset_folders, criterias, jump_step ):
       for criteria in criterias:
         tasks.append( (folder, file, criteria, jump_step) )
   
-  percetage_treads = 0.75
+  percetage_treads = 0.5
   num_treads = os.cpu_count()
   treads_to_use = int( num_treads * percetage_treads ) if num_treads != None else 1
 
@@ -162,17 +162,18 @@ def main():
   henrique_bf = "../00_image_datasets/henrique_brightfield/"
   amulya_shg = "../00_image_datasets/amulya_shg/TIF/"
   new_cytoskeleton = "../01_image_datasets/new_cytoskeleton/" 
-
+  new_collagen_ecm = './../01_image_datasets/synthetic_images/to_paper'
   final_img = "../01_image_datasets/proc_auto_roi/"
-
+  synthetic_actin = '../01_image_datasets/synthetic actin-fibre/'
+  
   dataset_folders = [
-    final_img
+    synthetic_actin
   ]
 
   criterias = [
     "signal-energy",
-    # "signal-entropy",
-    # "classic-contrast",
+    "signal-entropy",
+    "classic-contrast",
     # "signal-snr",
   ]
   

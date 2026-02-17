@@ -59,6 +59,7 @@ def main():
   synthetic_shell = './var/backup/results/synthetic-images_2025-oct-26/csv/fibre'
   amulya_shg = './var/backup/results/amulya_shg_2025-nov-8/csv'
   
+  
   list_data_dir = [
     # nadia_shg,
     # malak_dapi,
@@ -67,7 +68,7 @@ def main():
     # synthetic_large,
     # synthetic_small,
     # synthetic_fibre,
-    synthetic_shell
+    # synthetic_shell
     # amulya_shg
   ]
 

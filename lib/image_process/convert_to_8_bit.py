@@ -7,7 +7,6 @@ from numpy import (
   float32,
   float64,
   asarray,
-  clip,
 )
 # ==============================================================================
 def convert_to_8_bit( image_ ):
@@ -28,25 +27,24 @@ def convert_to_8_bit( image_ ):
     raise ValueError("Input image is None")
   
   image = asarray(image_)
-  
+    
   if image.dtype == uint8:
-    return image.copy()
+  
+    assert image.dtype == uint8
+    assert image.min() >= 0 and image.max() <= 255, "improper range converting"
+  
+    return image
   
   if image.dtype in [float32, float64]:
-    if image.max() <= 1.0 and image.min() >= 0.0:
-      return (image * 255).astype(uint8)
-    else:
-      # Normalize to [0, 1] then scale to [0, 255]
-      normalized = (image - image.min()) / (image.max() - image.min())
-      return (normalized * 255).astype(uint8)
+    
+    normalized = 1-(image - image.min()) / (image.max() - image.min())
+    converted_image = (normalized * 255).round().astype( uint8 )
   
-  if image.min() < 0 or image.max() > 255:
-    normalized = (image - image.min()) / (image.max() - image.min())
-    return (normalized * 255).astype(uint8)
-  else:
-    return clip(image, 0, 255).astype(uint8)
-
-  # return image.astype( uint8 )
+    assert converted_image.dtype == uint8
+    assert converted_image.min() >= 0 and converted_image.max() <= 255, "improper range converting"
+  
+    return (converted_image * 255).round().astype( uint8 )
+  
 
 # ==============================================================================
 
