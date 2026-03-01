@@ -149,7 +149,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
         }
       }
     }
-  with open( f"{final_output_filename_}.json", "w") as file:
+  with open( f"{final_output_filename_}_{arg_}.json", "w") as file:
     dump( metadata, file, indent=2 )
   lib.misc.generate_pdf( metadata, f"{final_output_filename_}.pdf" )
 
