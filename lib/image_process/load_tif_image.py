@@ -4,7 +4,9 @@ import PIL as pil
 import lib as lib
 import glob as glob
 from .convert_to_8_bit import convert_to_8_bit
+
 # ==============================================================================
+
 def load_tif_image( image_file_path_ ):
   log = lib.log.Logger.get_logger()
   """
@@ -12,7 +14,7 @@ def load_tif_image( image_file_path_ ):
   If the image is 16-bit, convert it to 8-bit.
   """
 
-  file_extension = os.path.splitext(image_file_path_.lower())[1]
+  file_extension = os.path.basename(image_file_path_).split(".")[-1]
   
   if file_extension in ['.tif', '.tiff']:
     log.debug( f"Loading image: {image_file_path_}" )

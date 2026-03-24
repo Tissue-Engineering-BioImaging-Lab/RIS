@@ -1,4 +1,5 @@
 
+import os as os
 from numpy import (
   mean,
   median,
@@ -8,7 +9,6 @@ from pandas import (
   DataFrame
 )
 from lib.log import Logger
-from os.path import basename
 # ==============================================================================
 def analyze_auto_roi(
     optimal_windows_,
@@ -18,7 +18,7 @@ def analyze_auto_roi(
   ):
   
   log = Logger.get_logger( )
-  log.info(f"Entering {basename(__file__)}")
+  log.info(f"Entering {os.path.basename(__file__)}")
   
   criteria_list = []
 
@@ -42,6 +42,8 @@ def analyze_auto_roi(
   label_window_scale = f"{window_scale_:.2f}".replace( ".", "-" )
   
   results_df.to_csv(
-    f"{output_filename_}_criteria-{criteria_metric_}_window-scale-{label_window_scale}.csv",
+    os.path.join(
+      f"{output_filename_}_criteria-{criteria_metric_}_window-scale-{label_window_scale}.csv",
+    ),
     index=False
   )

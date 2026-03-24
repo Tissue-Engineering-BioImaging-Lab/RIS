@@ -5,6 +5,8 @@ from os import (
 )
 from os.path import (
   join,
+  abspath,
+  dirname,
 )
 from lib.gui import (
   processing_signal,
@@ -36,8 +38,8 @@ released = 1
 TEB_URL = "https://www.teb-lab.com/"
 TEB_GITHUB_URL = 'https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/discussions'
 # ==============================================================================
-SCRIPT_DIR = path.dirname( path.abspath(__file__) )
-TEB_LOGO_LABEL = path.join(SCRIPT_DIR, '../../doc/art/label/teb_label_auto-roi.png')
+SCRIPT_DIR = dirname( abspath(__file__) )
+TEB_LOGO_LABEL = join(SCRIPT_DIR, '../../docs/art/label/teb_label_auto-roi.png')
 # ==============================================================================
 from datetime import datetime
 __author__    = f"Guilherme Contesini dos Santos"

@@ -21,7 +21,7 @@ def auto_roi( image_path_, arg_, ouptut_folder_ ):
     Logger.flush_all()
     return
 
-  image_filename_ = image_path_.split( "/" )[-1]
+  image_filename_ = basename( image_path_ )
   output_filename_ = join( ouptut_folder_,image_filename_ )
 
   try:

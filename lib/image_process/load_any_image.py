@@ -9,39 +9,41 @@ def load_any_image( path_to_file_ ):
   log = Logger.get_logger()
   log.debug( f"Entering { os.path.basename( __file__ ) }" )
   
-  image_format = path_to_file_.split(".")[-1]
+  path_to_file = os.path.abspath( path_to_file_ )
+  
+  image_format = os.path.basename( path_to_file ).split(".")[-1]
   image = None
 
   if image_format == "tif" or image_format == "tiff":
     try:
-      log.debug( f"Loading image: { path_to_file_ }" )
+      log.debug( f"Loading image: { path_to_file }" )
       Logger.flush_all()
-      image = lib.image_process.load_tif_image( path_to_file_ )
+      image = lib.image_process.load_tif_image( path_to_file )
 
     except Exception as e:
-      log.error( f"Error: {e}. Unable to load image from {path_to_file_}." )
+      log.error( f"Error: {e}. Unable to load image from {path_to_file}." )
       Logger.flush_all()
       return None
 
   elif image_format == "jpg":
     try:
-      log.debug( f"Loading image: {path_to_file_}" )
+      log.debug( f"Loading image: {path_to_file}" )
       Logger.flush_all()
-      image = imread( path_to_file_, as_gray = True )
+      image = imread( path_to_file, as_gray = True )
       
     except Exception as e:
-      log.error( f"Error: {e}. Unable to load image from {path_to_file_}." )
+      log.error( f"Error: {e}. Unable to load image from {path_to_file}." )
       Logger.flush_all()
       return None
 
   elif image_format == "png":
     try:
-      log.debug( f"Loading image: {path_to_file_}" )
+      log.debug( f"Loading image: {path_to_file}" )
       Logger.flush_all()
-      image = imread( path_to_file_, as_gray = True )
+      image = imread( path_to_file, as_gray = True )
       
     except Exception as e:
-      log.error( f"Error: {e}. Unable to load image from {path_to_file_}." )
+      log.error( f"Error: {e}. Unable to load image from {path_to_file}." )
       Logger.flush_all()
       return None
 
@@ -52,7 +54,7 @@ def load_any_image( path_to_file_ ):
     Logger.flush_all()
     return 
   
-  assert image is not None, log.error( f"Unable to load image from {path_to_file_}." )
+  assert image is not None, log.error( f"Unable to load image from {path_to_file}." )
   
   try:
     log.debug( f"Converting image to 8-bit" )

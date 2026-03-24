@@ -5,11 +5,16 @@ import PIL as pil
 import numpy as np
 import matplotlib 
 import matplotlib.pyplot as plt
+
 matplotlib.use('Agg')
+
 # ==============================================================================
+
 OUTPUT_FORMAT = "png"
 TIF_OUTPUT_FORMAT = "tif"
+
 # ==============================================================================
+
 def save_segmented_masks(
     image_,
     ouptut_filename_,

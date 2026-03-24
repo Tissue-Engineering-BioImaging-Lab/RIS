@@ -74,20 +74,39 @@ def main():
 
   for path_to_dir in tqdm.tqdm( list_data_dir ):
     
-    assert os.path.isdir(path_to_dir), f"{path_to_dir} is not a valid directory."
+    assert os.path.isdir( path_to_dir ), f"{path_to_dir} is not a valid directory."
     log.debug( f"{path_to_dir} is a valid directory." )
 
     dataset_name = os.path.basename(path_to_dir)
     
     log.debug( f"Dataset name: {dataset_name}" )
 
-    if os.path.isfile( '{RESULTS_FOLDER}/{dataset_name}_raw_df.csv' ):
+    if os.path.isfile(
+      os.path.join(
+        RESULTS_FOLDER,
+        dataset_name,
+        '_raw_df.csv'
+      )
+    ):
       dataset_00 = pd.read_csv( '{RESULTS_FOLDER}/{dataset_name}' )
     else:
       dataset_00 = lib.stats.read_dataset( path_to_dir, dataset_name )
 
-    if os.path.isfile( '{RESULTS_FOLDER}/{dataset_name}_clean_df.csv' ):
-      dataset_01 = pd.read_csv( '{RESULTS_FOLDER}/{dataset_name}_clean_df.csv' )
+    if os.path.isfile( 
+      os.path.join(
+        RESULTS_FOLDER,
+        dataset_name,
+        '_clean_df.csv'
+      )
+    ):
+      dataset_01 = pd.read_csv(
+        os.path.join(
+          RESULTS_FOLDER,
+          dataset_name,
+          '_clean_df.csv'
+        )
+      )
+      
     else:
       dataset_01 = lib.stats.standardize_dataset( dataset_00, dataset_name )
 

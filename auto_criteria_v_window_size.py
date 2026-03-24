@@ -41,7 +41,12 @@ def debug( ) :
   file = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/(R9 A2) Norm-24h  -spot_6-Airyscan Processing-07 - C=0.tif"
   image = lib.image_process.load_any_image( file )
   file_name = file.split("/")[-1].split(".")[0]
-  output_filename_ = os.path.join("results/simulation",file_name)
+  output_filename_ = os.path.join(
+    "results",
+    "simulation",
+    file_name
+  )
+  
   criteria = "classic-contrast"
   rank = "highest"
   imaging_mode = 'fluorescent'
