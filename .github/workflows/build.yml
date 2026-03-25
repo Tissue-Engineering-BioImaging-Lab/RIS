@@ -19,12 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Delete old artifacts
+    # Geekyeggo is raising allarm fix the line bellow
       uses: geekyeggo/delete-artifact@v5
       with:
         name: |
           auto_roi_calculator-Linux-*
           auto_roi_calculator-Windows-*
-          auto_roi_calculator-macOS-*
         useGlob: true
         failOnError: false
 
@@ -32,7 +32,7 @@ jobs:
     needs: cleanup  # Wait for cleanup to finish
     strategy:
       matrix:
-        os: [ubuntu-22.04, windows-latest, macos-latest]
+        os: [ubuntu-22.04, windows-latest]
         python-version: ['3.12']
         
     runs-on: ${{ matrix.os }}
@@ -62,7 +62,7 @@ jobs:
       run: |
         python -c "import json; json.dump({'commit': '${{ github.sha }}'[:7], 'branch': '${{ github.ref_name }}', 'date': '${{ github.event.head_commit.timestamp }}'}, open('lib/version.json', 'w'))"
     
-    - name: Build executable (Linux/Mac)
+    - name: Build executable (Linux)
       if: runner.os != 'Windows'
       run: |
         pyinstaller --onefile \
