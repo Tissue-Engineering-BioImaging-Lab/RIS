@@ -59,7 +59,10 @@ class Processing_Signal( QThread ):
     """
     super().__init__()
     
-    self.image_list = image_list_
+    self.image_list = [
+      file for file in image_list_ 
+      if file.lower().endswith(('.tif', '.tiff', '.png', '.jpg', '.jpeg'))
+    ]
     self.params = params_
     self.output_path = output_path_
     self._abort_requested = False
@@ -104,6 +107,7 @@ class Processing_Signal( QThread ):
     
     try:
       completed_count = 0
+      self.image_list
       total_images = len( self.image_list )
       
       # Context manager ensures cleanup even on exceptions

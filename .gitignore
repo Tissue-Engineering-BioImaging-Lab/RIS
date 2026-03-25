@@ -48,6 +48,7 @@ var/*
 
 # Results and Backups
 backup/
+results/
 *.zip
 
 # Files
@@ -57,12 +58,9 @@ backup/
 *.json
 
 # Images
-*.czi
 *.tif
 *.svg
-*.png
 *.tiffile
 *.tiff
+*.tif
 *.jpg
-*.vsi
-*.nd2
