@@ -20,24 +20,24 @@ def analyze_auto_roi(
   log = Logger.get_logger( )
   log.info(f"Entering {os.path.basename(__file__)}")
   
-  criteria_list = []
-
+  col_names = ['Position','Criteria','Mean','Window Scale' ]
+  
+  rois_data_list = []
+  
   for position, criteria_value in optimal_windows_.items():
-    criteria_list.append( criteria_value[ 0 ] )
 
-  criteria_mean = mean( criteria_list )
-  criteria_median = median( criteria_list )
-  criteria_std = std( criteria_list )
-
-  results = {
-    'Criteria': [ criteria_metric_ ],
-    'Mean': [ criteria_mean ],
-    'Median': [ criteria_median ],
-    'SD': [ criteria_std ],
-    'Window Scale': [ window_scale_ ]
-  }
-
-  results_df = DataFrame( results )
+    rois_data_list.append(
+      {
+        'position': position,
+        'criteria': criteria_metric_,
+        'criteria_value': criteria_value,
+        'window_scale': window_scale_,
+      }
+    )
+  
+  results_df = DataFrame(
+    rois_data_list,
+  )
   
   label_window_scale = f"{window_scale_:.2f}".replace( ".", "-" )
   

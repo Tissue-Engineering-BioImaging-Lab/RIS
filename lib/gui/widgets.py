@@ -1,4 +1,5 @@
 
+from pathlib import Path
 from lib.gui import (
   styles,
   constants,
@@ -41,7 +42,7 @@ class File_Selection_Widget( QWidget ):
     layout.addWidget( self.label, 1 )
   # ============================================================================
   def set_file_path( self, path_ ):
-    from pathlib import Path
+    
     self.label.setText( Path( path_ ).name )
     self.label.setStyleSheet( styles.Style_Sheets.FILE_LABEL_SELECTED )
     self.file_selected.emit( path_ )

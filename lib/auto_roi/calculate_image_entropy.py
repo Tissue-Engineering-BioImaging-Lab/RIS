@@ -5,11 +5,13 @@ from lib.log import Logger
 from os.path import basename
 # ==============================================================================
 def calculate_image_entropy( window_ ):
+  
   log = Logger.get_logger( )
   log.debug(f"Entering {basename(__file__)}")
+  
   bins = 256
   hist, _ = histogram(
-    window_.ravel(),
+    window_.flatten(),
     bins=bins,
     range=(0, bins)
   )

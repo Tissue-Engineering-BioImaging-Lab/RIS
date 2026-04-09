@@ -6,11 +6,11 @@ from lib.log import Logger
 from skimage.io import imread
 
 # ==============================================================================
+
 def load_any_image( path_to_file_ ):
   
   log = Logger.get_logger()
   log.debug( f"Entering { os.path.basename( __file__ ) }" )
-  
   
   path_to_file = os.path.abspath( path_to_file_ )
   

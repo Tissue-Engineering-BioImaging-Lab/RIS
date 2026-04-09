@@ -39,7 +39,7 @@ TEB_URL = "https://www.teb-lab.com/"
 TEB_GITHUB_URL = 'https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/discussions'
 # ==============================================================================
 SCRIPT_DIR = dirname( abspath(__file__) )
-TEB_LOGO_LABEL = join(SCRIPT_DIR, '../../docs/art/label/teb_label_auto-roi.png')
+TEB_LOGO_LABEL = join(SCRIPT_DIR, '../../docs/art/label/teb_label_auto-roi-saris.png')
 # ==============================================================================
 from datetime import datetime
 __author__    = f"Guilherme Contesini dos Santos"
