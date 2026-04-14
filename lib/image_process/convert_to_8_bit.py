@@ -25,6 +25,7 @@ def convert_to_8_bit( image_ ):
 
   if image_ is None:
     raise ValueError("Input image is None")
+    
   
   image = asarray(image_)
     

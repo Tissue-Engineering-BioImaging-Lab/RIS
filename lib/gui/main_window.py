@@ -30,16 +30,20 @@ from PyQt6.QtWidgets import (
   QGroupBox,
   QLabel,
 )
+
 # ==============================================================================
 version = 10
 patched = 0
 released = 1
+
 # ==============================================================================
 TEB_URL = "https://www.teb-lab.com/"
 TEB_GITHUB_URL = 'https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/discussions'
+
 # ==============================================================================
 SCRIPT_DIR = dirname( abspath(__file__) )
 TEB_LOGO_LABEL = join(SCRIPT_DIR, '../../docs/art/label/teb_label_auto-roi-saris.png')
+
 # ==============================================================================
 from datetime import datetime
 __author__    = f"Guilherme Contesini dos Santos"
@@ -49,6 +53,7 @@ __version__   = f"{released}.{patched}.{version}"
 __email__     = f"gcontesini@gmail.com"
 __status__    = f"under development"
 __date__      = f"{datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
+
 # ==============================================================================
 class Auto_ROI_GUI_Window( QMainWindow ):
 
@@ -62,6 +67,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     self.imaging_mode = constants.Image_Modes.FLUORESCENT.value
     self.init_ui()
     self.log.debug( "GUI: gui constructor finished" )
+
 # ==============================================================================
   def init_ui( self ):
     self.log.debug( "GUI: Initializing main window " )
@@ -87,7 +93,6 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     self.create_bottom_buttons_section( main_layout )
     self.log.debug( "GUI: Main window set up" )
 # ==============================================================================
-
   def create_logo_section(self, parent_layout_):
 
     self.log.debug("GUI: Creating logo section")
@@ -133,6 +138,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     logo_label.setStyleSheet(styles.Style_Sheets.LOGO)
     parent_layout_.addWidget(logo_label)
     self.log.debug("GUI: Logo section created")
+
 # ==============================================================================
   def create_file_selection_section( self, parent_layout_ ):
     self.log.debug( "GUI: Creating file selection section " )
@@ -150,6 +156,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
 
     parent_layout_.addWidget( file_group )
     self.log.debug( "GUI: File selection section created" )
+
 # ==============================================================================
   def create_parameters_section( self, parent_layout_ ):
     self.log.debug( "GUI: Creating parameters section " )
@@ -157,6 +164,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     self.params_widget.imaging_mode_widget.mode_changed.connect( self.set_imaging_mode )
     parent_layout_.addWidget( self.params_widget )
     self.log.debug( "GUI: Parameters section created" )
+
 # ==============================================================================
   def create_bottom_buttons_section( self, parent_layout_ ):
     self.log.debug( "GUI: Creating bottom buttons " )
@@ -204,6 +212,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
 
     parent_layout_.addLayout( bottom_layout )
     self.log.debug( "GUI: Bottom buttons created" )
+
 # ==============================================================================
   def select_input_folder( self ):
     input_folder_path = dialogs.File_Dialog_Handler.select_input_folder( self )
@@ -213,6 +222,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
       self.log.info( f"USER: Input folder selected {input_folder_path}" )
     else: 
       self.log.info( "USER: No input folder selected" )
+
 # ==============================================================================
   def select_output_folder( self ):
     output_folder_path = dialogs.File_Dialog_Handler.select_ouput_folder( self )
@@ -222,10 +232,12 @@ class Auto_ROI_GUI_Window( QMainWindow ):
       self.log.info( f"USER: Output folder selected {output_folder_path}" )
     else: 
       self.log.info( "USER: No output folder selected" )
+
 # ==============================================================================
   def set_imaging_mode( self, mode_ ):
     self.log.info( f"USER: Imaging mode changed to {mode_}" )
     self.imaging_mode = mode_
+
 # ==============================================================================
   def start_processing( self ):
 
@@ -289,12 +301,14 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     self.progress_dialog.abort_button.clicked.connect( self.processing_thread.abort )
 
     self.processing_thread.start( )
+
 # ==============================================================================
   def on_processing_progress( self, current_, filename_ ):
     '''Handle progress updates from processing thread'''
     if hasattr(self, 'progress_dialog') and self.progress_dialog:
       self.progress_dialog.update_progress( current_, filename_ )
-  # ==============================================================================
+
+# ==============================================================================
   def on_generic_error( self, message_ ):
     msg_box = QMessageBox( self )
     msg_box.setIcon( QMessageBox.Icon.Warning )
@@ -302,6 +316,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     msg_box.setWindowTitle( "Alert" )
     msg_box.setStandardButtons( QMessageBox.StandardButton.Ok )
     msg_box.exec()
+
 # ==============================================================================
   def on_image_error(self, filename, error_msg):
     '''Handle image errors in the main thread'''
@@ -315,6 +330,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     msg_box.setWindowTitle("Image Error")
     msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
     msg_box.exec()
+
 # ==============================================================================
   def on_contact_us( self ):
     self.log.info( "USER: Contact us" )
@@ -329,6 +345,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     )
     msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
     msg_box.exec()
+
 # ==============================================================================
   def on_report_bug( self ):
     self.log.info( "USER: Report bug" )
@@ -344,6 +361,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     )
     msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
     msg_box.exec()
+
 # ==============================================================================
   def on_show_info( self ):
     self.log.info( "USER: Show info" )
@@ -358,6 +376,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     )
     msg_box.setStandardButtons( QMessageBox.StandardButton.Ok )
     msg_box.exec()
+
 # ==============================================================================
   def on_processing_finished( self ):
 
@@ -370,6 +389,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     msg_box.setWindowTitle( "Processing Complete" )
     msg_box.setStandardButtons( QMessageBox.StandardButton.Ok )
     msg_box.exec( )
+
 # ==============================================================================
   def on_processing_error( self, error_msg_ ):
 
@@ -387,6 +407,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     msg_box.setWindowTitle( "Processing Error" )
     msg_box.setStandardButtons( QMessageBox.StandardButton.Ok )
     msg_box.exec( )
+
 # ==============================================================================
   def on_processing_aborted( self, images_processed_ ):
 
@@ -405,6 +426,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     msg_box.setWindowTitle( "Processing Aborted" )
     msg_box.setStandardButtons( QMessageBox.StandardButton.Ok )
     msg_box.exec( )
+
 # ==============================================================================
   def close_software( self ):
     self.log.info( "USER: Closing software" )

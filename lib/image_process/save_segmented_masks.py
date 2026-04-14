@@ -1,11 +1,11 @@
 
-import os
+import os as os
 import lib as lib
-import PIL as pil
+import PIL.Image as pil
 import numpy as np
 import matplotlib 
 import matplotlib.pyplot as plt
-
+from lib.log import Logger
 matplotlib.use('Agg')
 
 # ==============================================================================
@@ -16,19 +16,24 @@ TIF_OUTPUT_FORMAT = "tif"
 # ==============================================================================
 
 def save_segmented_masks(
-    image_,
+    hash_rois_,
+    criteria_,
     ouptut_filename_,
   ):
   '''
   Function that saves image as TIF and PNG files.
   '''
+  log = Logger.get_logger( )
+  log.debug("Entering Save Segmented_Masks")
+  results_dir_path = os.path.dirname(ouptut_filename_)
+  output_filename_ = os.path.splitext( os.path.basename( ouptut_filename_ ) )[0]
+  print(results_dir_path)
+  # Value is a list containing the [criteria_value, RoI slice]
   
-  output_filename_ = ouptut_filename_.split( "." )[0]
-  
-  for index, (key, value) in enumerate( image_.items() ):
+  for index, (key, value) in enumerate( hash_rois_.items() ):
 
     image = value[1].astype( np.float32 )
-    converted_image = lib.image_process.convert_to_8_bit( image )
+    # converted_image = lib.image_process.convert_to_8_bit( image )
 
     # ! Saving .tif with following modules did not worked !
     #   ~ scikit-image
@@ -36,27 +41,17 @@ def save_segmented_masks(
     #   ~ aicsimageio
     #   ~ opencv2
 
-    safe_key = str(f"{int(key[0])}_{int(key[1])}")
+    position_key = str(f"{int(key[0])}_{int(key[1])}")
 
-    tif_image_path = f"{output_filename_}_{safe_key}-{index}.{TIF_OUTPUT_FORMAT}"
-    jpg_image_path = f"{output_filename_}_{safe_key}-{index}.{OUTPUT_FORMAT}"
-
-    pil_image = pil.Image.fromarray( converted_image )
-    pil_image.save(tif_image_path, format="TIFF")
-    plt.imsave( jpg_image_path, image, cmap='gray', format=f'{OUTPUT_FORMAT}')
+    image_name = f"criteria-{criteria_}_position-{position_key}_rank-{index+1}"
+    image_path = os.path.join( results_dir_path, image_name )
+    pil_image = pil.fromarray( image )
+    pil_image.save(f"{image_path}.{TIF_OUTPUT_FORMAT}", format="TIFF")
+    plt.imsave( f"{image_path}.{OUTPUT_FORMAT}", image, cmap='gray', format=f'{OUTPUT_FORMAT}')
+    log.debug(f"Image Path: {image_path}")
+    log.debug(f"Saved RoI: {index}, ({key}, {value})")
 
 # ==============================================================================
 # == Unittest
 if __name__ == "__main__":
-
-  import icecream as ic
-  from load_tif_image import load_tif_image
-
-  image = load_tif_image( "../../../test_images/7188_15F_A_4.tif" )
-  plt.imshow(image)
-  plt.axis('off')
-  plt.tight_layout()
-  plt.show()
-
-  # ! Use "results"
-# ==============================================================================
+  pass

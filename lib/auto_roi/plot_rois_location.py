@@ -29,11 +29,16 @@ def plot_rois_location(
     output_filename_,
     window_scale_,
   ):
-  log = Logger.get_logger( )
-  log.debug(f"Entering {basename(__file__)}")
   """
   Plot the optimal windows with ROI and their criteria values.
   """
+  
+  log = Logger.get_logger( )
+  log.debug(f"Entering {basename(__file__)}")
+  log.debug(f"Image Shape: {image_.shape}")
+  log.debug(f"Criteria Metric: {criteria_metric_}")
+  log.debug(f"Output Filename: {output_filename_}")
+  log.debug(f"Window Scale: {window_scale_}")
   
   collect()
   # ! Bug overwriting ROIS in batch mode, make it unique 

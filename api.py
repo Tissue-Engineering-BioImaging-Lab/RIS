@@ -88,9 +88,10 @@ def single_run(
         imaging_mode = 'fluorescent'
         path_to_file = os.path.join(dataset, file)
         image = lib.image_process.load_any_image(path_to_file)
-        output_filename = os.path.join("results/simulation/", file.split(".")[0])
+        output_filename = os.path.join("results/", file.split(".")[0])
         
-        window_scales = [0.02,0.04,0.08,0.16,0.32]
+        # window_scales = [0.02,0.04,0.08,0.16,0.32]
+        window_scales = [0.32]
         for window_scale in tqdm.tqdm(window_scales, desc="Window scales", position=3, leave=False):
           args_dict = {
             "criteria": criteria,
@@ -113,11 +114,13 @@ def parallel_process( args_ ):
   image = lib.image_process.load_any_image( path_to_file )
 
   log.info( f"Processing {file}." )
-  output_filename = os.path.join("results/simulation/", file.split(".")[0] )
+  output_filename = os.path.join("results/", os.path.splitext(file)[0] )
   
-  range = [0.04,0.08,0.16]
-
-  for window_scale in range:
+  # range_ = [0.04,0.08,0.16]
+  
+  range_ = [0.3]
+  
+  for window_scale in range_:
     args_dict = {
       "criteria": criteria,
       "window_scale": window_scale,
@@ -157,41 +160,43 @@ def parallel_run( dataset_folders, criterias, jump_step ):
 # ==============================================================================
 def main():
   log = Logger.get_logger( )
-  malak_dapi_folder = "../00_image_datasets/malak_dataset/DAPI/"
-  malak_mtdr_folder = "../00_image_datasets/tunde_dataset/MTDR/"
-  tunde_phalloidin_folder = "../00_image_datasets/tunde_dataset/Phalloidin/"
-  synthetic_folder = "../00_image_datasets/synthetic_images/to_paper/"
-  synthetic_shell_folder = "../01_image_datasets/synthetic_images/shell/"
+  # malak_dapi_folder = "../00_image_datasets/malak_dataset/DAPI/"
+  # malak_mtdr_folder = "../00_image_datasets/tunde_dataset/MTDR/"
+  # tunde_phalloidin_folder = "../00_image_datasets/tunde_dataset/Phalloidin/"
+  # synthetic_folder = "../00_image_datasets/synthetic_images/to_paper/"
+  # synthetic_shell_folder = "../01_image_datasets/synthetic_images/shell/"
   # synthetic_2_folder = "../00_image_datasets/synthetic_images/large_patches/"
   # nadia_20x_folder = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/"
-  henrique_bf = "../00_image_datasets/henrique_brightfield/"
-  amulya_shg = "../00_image_datasets/amulya_shg/TIF/"
-  new_cytoskeleton = "../01_image_datasets/new_cytoskeleton/" 
-  new_collagen_ecm = './../01_image_datasets/synthetic_images/to_paper'
-  final_img = "../01_image_datasets/proc_auto_roi/"
-  synthetic_actin = '../01_image_datasets/synthetic actin-fibre/'
+  # henrique_bf = "../00_image_datasets/henrique_brightfield/"
+  # amulya_shg = "../00_image_datasets/amulya_shg/TIF/"
+  # new_cytoskeleton = "../01_image_datasets/new_cytoskeleton/" 
+  # new_collagen_ecm = './../01_image_datasets/synthetic_images/to_paper'
+  # final_img = "../01_image_datasets/proc_auto_roi/"
+  # synthetic_actin = '../01_image_datasets/synthetic actin-fibre/'
+  
+  standard_test_dataset = '../01_image_datasets/x0_INTEGRATION_TEST/'
   
   dataset_folders = [
-    synthetic_actin
+    standard_test_dataset
   ]
 
   criterias = [
     "signal-energy",
-    "signal-entropy",
-    "classic-contrast",
+    # "signal-entropy",
+    # "classic-contrast",
     # "signal-snr",
   ]
   
-  jump_step = 0.02
+  jump_step = 0.1
   # ============================================================================
   # log.debug("Calling debug run!")
   # debug()
   # ============================================================================ Single-process
-  # log.debug("Calling single run!")
-  # single_run( dataset_folders, criterias, jump_step )
+  log.debug("Calling single run!")
+  single_run( dataset_folders, criterias, jump_step )
   # ============================================================================ Multi-process
-  log.debug("Calling parallel run!")
-  parallel_run( dataset_folders, criterias, jump_step )
+  # log.debug("Calling parallel run!")
+  # parallel_run( dataset_folders, criterias, jump_step )
 # ==============================================================================
 # == Unit test
 if __name__ == "__main__":

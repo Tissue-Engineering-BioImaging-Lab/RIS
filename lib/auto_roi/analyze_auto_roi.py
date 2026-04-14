@@ -1,10 +1,6 @@
 
 import os as os
-from numpy import (
-  mean,
-  median,
-  std
-)
+
 from pandas import (
   DataFrame
 )

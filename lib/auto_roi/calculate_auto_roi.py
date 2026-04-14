@@ -1,4 +1,5 @@
 
+import os as os
 import lib as lib
 from lib.log import Logger
 from pathlib import Path
@@ -18,8 +19,10 @@ from os.path import (
   isdir,
 )
 from skimage.util import view_as_windows 
+
 # ==============================================================================
 DEFEAULT_NOISE_SD = 0.2
+
 # ==============================================================================
 def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   log = Logger.get_logger( )
@@ -35,12 +38,12 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   # - Assert Create results folder
 
   output_folder_ = dirname( output_filename_ )
-  filename = basename( output_filename_ ).split( "." )[0]
-  final_output_filename_ = join( output_folder_, filename )
-  csv_directory = join(output_folder_, 'csv')
-  csv_output_filename_ = join(csv_directory, filename).split(".")[0]
-  rois_directory = join(output_folder_, 'rois')
-  roi_output_filename_ = join(rois_directory, filename).split(".")[0]
+  filename = os.path.splitext( basename( output_filename_ ) )[0]
+  final_output_filename_ = os.path.splitext(join( output_folder_, filename ))[0]
+  csv_directory = join( output_folder_, 'csv' )
+  csv_output_filename_ = os.path.splitext( join( csv_directory, filename ) )[0]
+  rois_directory = join( output_folder_, 'rois' )
+  roi_output_filename_ = os.path.splitext( join( rois_directory, filename ) )[0]
   
   Path( output_folder_ ).mkdir( parents=True, exist_ok=True )
   Path( rois_directory ).mkdir( parents=True, exist_ok=True )
@@ -52,7 +55,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   # == Parse arg_ to get each parameter
   criteria_metric = str( arg_.get( "criteria", "classic-contrast" ) )
   window_scale = float( arg_.get( "window_scale", 0.3 ) )
-  jump_step = float( arg_.get( "jump_step", 0.01 ) )
+  jump_step = float( arg_.get( "jump_step", 0.02 ) )
   num_samples = int( arg_.get( "number_samples", 5 ) )
   imaging_mode = str( arg_.get( "mode", "fluorescent" ) )
   rank = str( arg_.get("rank", "lowest" ) ).lower()
@@ -77,15 +80,9 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
     lib.auto_roi.calculate_contrast_classic
   )
   # ============================================================================
-  # == Invert the image in case for brightfield
-  # ! There is no need to invert the image. Just Search for the lowest rank
-  # if imaging_mode == 'brightfield':
-  #   image = 255 - image_
-  # else:
-  #   image = image_
-  # ============================================================================
   # == Calculate optimal Window Size
   # ! In case we find out a way to calculate the best optimal window size.
+  # ! Filter by SIFT or ORB points
   window_size, jump_step = lib.auto_roi.calculate_window_shape( image_, window_scale, jump_step )
   window_size_x, window_size_y = window_size[ 0 ], window_size[ 1 ]
   jump_step_x, jump_step_y = jump_step[ 0 ], jump_step[ 1 ]
@@ -120,7 +117,11 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
     output_filename_ = final_output_filename_,
     window_scale_ = window_scale
   )
-  lib.image_process.save_segmented_masks( auto_rois, roi_output_filename_ )
+  lib.image_process.save_segmented_masks(
+    auto_rois,
+    criteria_metric,
+    roi_output_filename_
+  )
   # ============================================================================
   # == Save metadata and generate human readable report
   metadata = {
