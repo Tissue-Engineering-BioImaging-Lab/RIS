@@ -38,7 +38,7 @@ __date__      = f"{dt.datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 # ==============================================================================
 def debug( ) :
   log = Logger.get_logger( )
-  file = "../00_image_datasets/nadia_shg/Images_savaged_Nadia/(R9 A2) Norm-24h  -spot_6-Airyscan Processing-07 - C=0.tif"
+  file = "../01_image_datasets/x0_INTEGRATION_TEST/R1_ATCC_72h_GLS3_63x_ROI3-Airyscan Processing-03- C=2.tif"
   image = lib.image_process.load_any_image( file )
   file_name = file.split("/")[-1].split(".")[0]
   output_filename_ = os.path.join(
@@ -116,9 +116,9 @@ def parallel_process( args_ ):
   log.info( f"Processing {file}." )
   output_filename = os.path.join("results/", os.path.splitext(file)[0] )
   
-  # range_ = [0.04,0.08,0.16]
+  range_ = [0.04,0.08,0.16]
   
-  range_ = [0.3]
+  # range_ = [0.3]
   
   for window_scale in range_:
     args_dict = {
@@ -174,10 +174,22 @@ def main():
   # final_img = "../01_image_datasets/proc_auto_roi/"
   # synthetic_actin = '../01_image_datasets/synthetic actin-fibre/'
   
-  standard_test_dataset = '../01_image_datasets/x0_INTEGRATION_TEST/'
+  # standard_test_dataset = '../01_image_datasets/x0_INTEGRATION_TEST/'
+  base_path = '../x4_SARIS_observer_assessment/contesini_saris-protocol-images/datasets'
+  dataset_1_real = f'{base_path}/dataset_1/real_images/'
+  dataset_1_synthetic =  f'{base_path}/dataset_1/synthetic_images/'
+  dataset_2_real = f'{base_path}/dataset_2/real_images/'
+  dataset_2_synthetic =  f'{base_path}/dataset_2/synthetic_images/'
+  dataset_3_real = f'{base_path}/dataset_3/real_images/'
+  dataset_3_synthetic =  f'{base_path}/dataset_3/synthetic_images/'
   
   dataset_folders = [
-    standard_test_dataset
+    # dataset_1_real,
+    # dataset_1_synthetic,
+    # dataset_2_real,
+    # dataset_2_synthetic,
+    dataset_3_real,
+    dataset_3_synthetic,
   ]
 
   criterias = [
@@ -187,16 +199,16 @@ def main():
     # "signal-snr",
   ]
   
-  jump_step = 0.1
+  jump_step = 0.02
   # ============================================================================
   # log.debug("Calling debug run!")
   # debug()
   # ============================================================================ Single-process
-  log.debug("Calling single run!")
-  single_run( dataset_folders, criterias, jump_step )
+  # log.debug("Calling single run!")
+  # single_run( dataset_folders, criterias, jump_step )
   # ============================================================================ Multi-process
-  # log.debug("Calling parallel run!")
-  # parallel_run( dataset_folders, criterias, jump_step )
+  log.debug("Calling parallel run!")
+  parallel_run( dataset_folders, criterias, jump_step )
 # ==============================================================================
 # == Unit test
 if __name__ == "__main__":

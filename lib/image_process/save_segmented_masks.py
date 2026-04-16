@@ -27,7 +27,7 @@ def save_segmented_masks(
   log.debug("Entering Save Segmented_Masks")
   results_dir_path = os.path.dirname(ouptut_filename_)
   output_filename_ = os.path.splitext( os.path.basename( ouptut_filename_ ) )[0]
-  print(results_dir_path)
+  # print(results_dir_path)
   # Value is a list containing the [criteria_value, RoI slice]
   
   for index, (key, value) in enumerate( hash_rois_.items() ):

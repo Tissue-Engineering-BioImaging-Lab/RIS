@@ -24,9 +24,10 @@ def analyze_auto_roi(
 
     rois_data_list.append(
       {
-        'position': position,
+        'position_x': int(position[1]),
+        'position_y': int(position[0]),
         'criteria': criteria_metric_,
-        'criteria_value': criteria_value,
+        'criteria_value': float(criteria_value[0]),
         'window_scale': window_scale_,
       }
     )
