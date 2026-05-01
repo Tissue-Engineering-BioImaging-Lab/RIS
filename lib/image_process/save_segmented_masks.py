@@ -2,6 +2,7 @@
 import os as os
 import lib as lib
 import PIL.Image as pil
+import tifffile as tiff
 import numpy as np
 import matplotlib 
 import matplotlib.pyplot as plt
@@ -33,8 +34,8 @@ def save_segmented_masks(
   for index, (key, value) in enumerate( hash_rois_.items() ):
 
     image = value[1].astype( np.float32 )
-    # converted_image = lib.image_process.convert_to_8_bit( image )
-
+    converted_image = lib.image_process.convert_to_8_bit( image )
+    
     # ! Saving .tif with following modules did not worked !
     #   ~ scikit-image
     #   ~ matplotlib
@@ -43,13 +44,16 @@ def save_segmented_masks(
 
     position_key = str(f"{int(key[0])}_{int(key[1])}")
 
-    image_name = f"criteria-{criteria_}_position-{position_key}_rank-{index+1}"
+    image_name = f"criteria-{criteria_}_rank-{index+2}_position-{position_key}"
     image_path = os.path.join( results_dir_path, image_name )
-    pil_image = pil.fromarray( image )
-    pil_image.save(f"{image_path}.{TIF_OUTPUT_FORMAT}", format="TIFF")
+    
+    tiff.imwrite(f"{image_path}.{TIF_OUTPUT_FORMAT}", image)
+    # pil_image = pil.fromarray( image )
+    # converted_image.save(f"{image_path}.{TIF_OUTPUT_FORMAT}", format="TIFF")
+    
     plt.imsave( f"{image_path}.{OUTPUT_FORMAT}", image, cmap='gray', format=f'{OUTPUT_FORMAT}')
     log.debug(f"Image Path: {image_path}")
-    log.debug(f"Saved RoI: {index}, ({key}, {value})")
+    log.debug(f"Saved RoI: {index+2}, ({key}, {value})")
 
 # ==============================================================================
 # == Unittest

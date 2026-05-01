@@ -145,8 +145,8 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
         "roi-coordinates": f"{(int(key[0]), int(key[1]))}",
         "roi-criteria": f"{value[0]:.2f}",
         'roi-resolution': {
-          'width': f"{image_.shape[0]:d} px",
-          'height': f"{image_.shape[1]:d} px"
+          'width': f"{window_size_x:d} px",
+          'height': f"{window_size_x:d} px"
         }
       }
     }

@@ -11,4 +11,4 @@ def calculate_image_energy( window_ ):
   image_normalized = window_.astype( float32 ) / 255.0
   image_energy = mean( image_normalized**2 )
   
-  return image_energy
+  return image_energy/255

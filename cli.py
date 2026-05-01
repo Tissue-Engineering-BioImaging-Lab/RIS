@@ -78,7 +78,10 @@ def single_run(
   total_files = sum(len(os.listdir(dataset)) for dataset in dataset_folders)
   
   for dataset in tqdm.tqdm(dataset_folders, desc="Datasets", position=0):
-    files = os.listdir(dataset)
+    files = [
+      file for file in os.listdir(dataset)
+      if file.lower().endswith(('.tif', '.tiff', '.png', '.jpg', '.jpeg'))
+    ]
     
     for file in tqdm.tqdm(files, desc="Files", position=1, leave=False):
       path_to_file = f"{dataset}{file}"
@@ -91,7 +94,8 @@ def single_run(
         output_filename = os.path.join("results/", file.split(".")[0])
         
         # window_scales = [0.02,0.04,0.08,0.16,0.32]
-        window_scales = [0.32]
+        # window_scales = [0.32]
+        window_scales = [0.08]
         for window_scale in tqdm.tqdm(window_scales, desc="Window scales", position=3, leave=False):
           args_dict = {
             "criteria": criteria,
@@ -116,7 +120,7 @@ def parallel_process( args_ ):
   log.info( f"Processing {file}." )
   output_filename = os.path.join("results/", os.path.splitext(file)[0] )
   
-  range_ = [0.04,0.08,0.16]
+  range_ = [0.08]
   
   # range_ = [0.3]
   
@@ -182,24 +186,37 @@ def main():
   dataset_2_synthetic =  f'{base_path}/dataset_2/synthetic_images/'
   dataset_3_real = f'{base_path}/dataset_3/real_images/'
   dataset_3_synthetic =  f'{base_path}/dataset_3/synthetic_images/'
+  dataset_renata = "/home/contesini/x2_research/x4_SARIS_observer_assessment/contesini_saris-protocol-images/datasets/dataset_renata"
   
   dataset_folders = [
-    # dataset_1_real,
-    # dataset_1_synthetic,
-    # dataset_2_real,
-    # dataset_2_synthetic,
-    dataset_3_real,
-    dataset_3_synthetic,
+    # os.path.join( dataset_renata,'dataset_1/' ),
+    os.path.join( dataset_renata,'dataset_2/' ),
+    # os.path.join( dataset_renata,'dataset_3/' ),
+    # os.path.join( dataset_renata,'dataset_4/' ),
+    os.path.join( dataset_renata,'dataset_5/' ),
+    # os.path.join( dataset_renata,'dataset_6/' ),
+    # os.path.join( dataset_renata,'dataset_7/' ),
+    os.path.join( dataset_renata,'dataset_8/' ),
+    # os.path.join( dataset_renata,'dataset_9/' ),
+    # os.path.join( dataset_renata,'dataset_10/' ),
+    os.path.join( dataset_renata,'dataset_11/' ),
+    # os.path.join( dataset_renata,'dataset_12/' ),
+    # os.path.join( dataset_renata,'dataset_13/' ),
+    os.path.join( dataset_renata,'dataset_14/' ),
+    # os.path.join( dataset_renata,'dataset_15/' ),
+    # os.path.join( dataset_renata,'dataset_16/' ),
+    os.path.join( dataset_renata,'dataset_17/' ),
+    # os.path.join( dataset_renata,'dataset_18/' ),
   ]
-
+  # print(dataset_folders)
+  # exit(0)
   criterias = [
-    "signal-energy",
-    # "signal-entropy",
     # "classic-contrast",
-    # "signal-snr",
+    "signal-entropy",
+    # "signal-energy",
   ]
   
-  jump_step = 0.02
+  jump_step = 0.06
   # ============================================================================
   # log.debug("Calling debug run!")
   # debug()

@@ -2,24 +2,14 @@ name: Build Cross-Platform Executables
 
 on:
   push:
-    branches: [ main ]
-    # Only run when specific files change, not on every push
-    paths:
-      - 'lib/**'
-      - 'gui.py'
-      - 'requirements.txt'
-      - '.github/workflows/**'
-  pull_request:
-    branches: [ main ]
-  workflow_dispatch:  # Allows manual trigger
+  workflow_dispatch:
 
 jobs:
-  # Optional: Add a cleanup job to run first
+  
   cleanup:
     runs-on: ubuntu-latest
     steps:
     - name: Delete old artifacts
-    # Geekyeggo is raising allarm fix the line bellow
       uses: geekyeggo/delete-artifact@v5
       with:
         name: |
@@ -29,7 +19,7 @@ jobs:
         failOnError: false
 
   build:
-    needs: cleanup  # Wait for cleanup to finish
+    needs: cleanup
     strategy:
       matrix:
         os: [ubuntu-22.04, windows-latest]
