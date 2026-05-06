@@ -37,6 +37,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   assert image_.dtype == uint8, "Image must be an 8-bit image."
   # - Assert Create results folder
 
+
   output_folder_ = dirname( output_filename_ )
   filename = os.path.splitext( basename( output_filename_ ) )[0]
   final_output_filename_ = os.path.splitext(join( output_folder_, filename ))[0]
@@ -107,6 +108,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
     window_scale,
     csv_output_filename_
   )
+
   # ============================================================================
   # == Plot and Save the ROIs
   lib.auto_roi.plot_rois_location(

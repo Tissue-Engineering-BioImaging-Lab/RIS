@@ -27,6 +27,7 @@ def auto_roi( image_path_, arg_, ouptut_folder_ ):
   try:
     log.debug( f"Processing image: {image_filename_}" )
     Logger.flush_all()
+    
     results_list = lib.auto_roi.calculate_auto_roi( image, arg_, output_filename_ )
 
   except Exception as e:

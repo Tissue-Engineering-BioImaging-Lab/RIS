@@ -1,23 +1,11 @@
 from lib.log import Logger
 from gc import collect
-from numpy import (
-  stack,
-  arange,
-  copy
-)
+import numpy as np
 from os.path import basename
 from skimage.draw import rectangle_perimeter
-__import__("matplotlib").use('Agg')
-from matplotlib.pyplot import (
-  close,
-  axis,
-  subplots,
-  show,
-  imshow,
-  subplots_adjust,
-  tight_layout,
-)
-from lib.log import Logger
+import matplotlib 
+import matplotlib.pyplot as plt
+matplotlib.use('Agg')
 # ==============================================================================
 OUTPUT_FORMAT = 'png'
 # ==============================================================================
@@ -45,7 +33,7 @@ def plot_rois_location(
   
   font = {
     'family': 'serif',
-    'color': 'red',
+    'color': 'yellow',
     'weight': 'normal',
     'size': 16,
   }
@@ -53,14 +41,14 @@ def plot_rois_location(
   pad = 0.00
   line_thickness = 5
   
-  close('all')
-  fig, ax = subplots(num=1, figsize=(15, 15), dpi=300)
+  plt.close('all')
+  fig, ax = plt.subplots(num=1, figsize=(15, 15), dpi=300)
 
   if len( image_.shape ) == 2:
-    image_with_square = stack([image_] * 3, axis=-1)
+    image_with_square = np.stack([image_] * 3, axis=-1)
 
   else:
-    image_with_square = copy(image_)
+    image_with_square = np.copy(image_)
 
   for index, (key, value) in enumerate( optimal_windows_.items() ):
 
@@ -75,7 +63,7 @@ def plot_rois_location(
       col + window_size_x_ 
     )
 
-    for offset in arange( line_thickness ):
+    for offset in np.arange( line_thickness ):
 
       rr, cc = rectangle_perimeter(
         start = (top_left[0] - offset, top_left[1] - offset),
@@ -85,7 +73,7 @@ def plot_rois_location(
       )
 
       image_with_square[rr, cc, 0] = 255 # - Red channel
-      image_with_square[rr, cc, 1] = 0   # - Green channel
+      image_with_square[rr, cc, 1] = 215 # - Green channel
       image_with_square[rr, cc, 2] = 0   # - Blue channel
 
     ax.text(
@@ -94,19 +82,19 @@ def plot_rois_location(
       fontdict=font,
       ha='right',
       va='bottom',
-      color='red'
+      color='yellow'
     )
 
-  axis('off')
-  imshow( image_with_square )
+  plt.axis('off')
+  plt.imshow( image_with_square )
 
-  tight_layout(
+  plt.tight_layout(
     pad = pad,
     w_pad = pad,
     h_pad = pad,
   )
 
-  subplots_adjust(
+  plt.subplots_adjust(
     wspace = pad,
     hspace = pad,
   )
@@ -116,8 +104,8 @@ def plot_rois_location(
     format=OUTPUT_FORMAT,
     bbox_inches = 'tight',
     pad_inches = pad,
-    transparent = True
+    transparent = False
   )
 
-  close( 'all' )
+  plt.close( 'all' )
   collect()
