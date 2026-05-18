@@ -1,25 +1,11 @@
 name: Build Cross-Platform Executables
 
 on:
-  push:
   workflow_dispatch:
 
 jobs:
-  
-  cleanup:
-    runs-on: ubuntu-latest
-    steps:
-    - name: Delete old artifacts
-      uses: geekyeggo/delete-artifact@v5
-      with:
-        name: |
-          auto_roi_calculator-Linux-*
-          auto_roi_calculator-Windows-*
-        useGlob: true
-        failOnError: false
 
   build:
-    needs: cleanup
     strategy:
       matrix:
         os: [ubuntu-22.04, windows-latest]
@@ -57,7 +43,7 @@ jobs:
       run: |
         pyinstaller --onefile \
           --windowed \
-          --name=auto_roi_calculator_${{ runner.os }} \
+          --name=saris_${{ runner.os }} \
           --add-data="docs/art/icon:docs/art/icon" \
           --hidden-import=numpy.core._multiarray_umath \
           --hidden-import=numpy._core._multiarray_umath \
@@ -71,7 +57,7 @@ jobs:
       run: |
         pyinstaller --onefile `
           --windowed `
-          --name=auto_roi_calculator_Windows `
+          --name=saris_Windows `
           --add-data="docs/art/icon;docs/art/icon" `
           --hidden-import=numpy.core._multiarray_umath `
           --hidden-import=numpy._core._multiarray_umath `
@@ -83,6 +69,6 @@ jobs:
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
-        name: auto_roi_calculator-${{ runner.os }}-${{ matrix.python-version }}
+        name: saris-${{ runner.os }}-${{ matrix.python-version }}
         path: dist/*
-        retention-days: 7 
+        retention-days: 14

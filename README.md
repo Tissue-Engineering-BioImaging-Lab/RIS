@@ -1,37 +1,39 @@
 # Scale-Aware Region Identification System (SARIS): Automatic Region of Interest Selection
 
----
+------
 
-##  Table of Contents
+## Table of Contents
 
-1. [Features](#-features)
-2. [Requirements](#-requirements)
-3. [Installation](#-installation)
-4. [Quick Start](#-quick-start)
-5. [GUI Application](#-gui-application)
-6. [Python API](#-python-api)
-7. [Command-Line Scripts](#-command-line-scripts)
-8. [Project Structure](#-project-structure)
-9. [Building from Source](#-building-from-source)
-10. [Docker](#-docker)
-11. [Contributing](#-contributing)
-12. [License](#-license)
+1. [Features](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-features)
+2. [Requirements](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-requirements)
+3. [Installation](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-installation)
+4. [Quick Start](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-quick-start)
+5. [GUI Application](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-gui-application)
+6. [Standalone Executable](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-standalone-executable)
+7. [Python API](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-python-api)
+8. [Command-Line Scripts](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-command-line-scripts)
+9. [Project Structure](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-project-structure)
+10. [Building from Source](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-building-from-source)
+11. [Docker](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-docker)
+12. [Contributing](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-contributing)
+13. [License](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-license)
 
----
+------
 
 ## Features
 
 | Capability              | Details                                               |
 | ----------------------- | ----------------------------------------------------- |
-| **Graphical Interface** | Intuitive PyQt6 GUI,  no coding required              |
+| **Graphical Interface** | Intuitive PyQt6 GUI, no coding required               |
+| **Standalone Binary**   | Pre-built executable — no Python installation needed  |
 | **Python API**          | Fully scriptable for batch pipelines and HPC clusters |
 | **Selection Criteria**  | Signal Energy, Signal Entropy, Classic Contrast       |
 | **Image Formats**       | TIFF, JPEG, PNG                                       |
 | **Batch Processing**    | Process entire dataset folders in a single command    |
 | **Export**              | CSV tables, individual ROI crops, summary PDF report  |
-| **Cross-Platform**      | Windows, Linux,  standalone executables available     |
+| **Cross-Platform**      | Windows, Linux, standalone executables available      |
 
----
+------
 
 ## Requirements
 
@@ -41,15 +43,15 @@
 | pip                           | 23+                             |
 | [just](https://just.systems/) | 1.14+ *(optional, recommended)* |
 
-> **Note:** `just` is a command-runner (like `make` but simpler). It is
-> **optional**,  every `just <recipe>` has a plain shell equivalent shown
-> below. Install it with `cargo install just` or your system package manager.
+> **Note:** `just` is a command-runner (like `make` but simpler). It is **optional** — every `just <recipe>` has a plain shell equivalent shown below. Install it with `cargo install just` or your system package manager.
+>
+> If you are using the **standalone executable** (see [Standalone Executable](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-standalone-executable)), no Python, pip, or `just` installation is required.
 
----
+------
 
 ## Installation
 
-### Option A,  Using `just` *(recommended)*
+### Option A — Using `just` *(recommended)*
 
 ```bash
 # 1. Clone the repository
@@ -65,7 +67,7 @@ just install
 source venv/bin/activate
 ```
 
-### Option B,  Manual installation
+### Option B — Manual installation
 
 ```bash
 # 1. Clone the repository
@@ -85,18 +87,22 @@ pip install -r requirements.txt
 mkdir -p results/simulation var/log
 ```
 
+### Option C — Standalone executable *(no Python required)*
+
+Download the pre-built binary for your platform from the [Releases](https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/releases) page and follow the [Standalone Executable](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-standalone-executable) guide below.
+
 ### Verify installation
 
 ```bash
 python -c "import lib; print('Auto-ROI ready ✅')"
 ```
 
----
+------
 
 ## Quick Start
 
 ```bash
-# GUI,  point-and-click workflow
+# GUI — point-and-click workflow
 just start
 # or: python auto_roi_calculator.py
 
@@ -104,7 +110,7 @@ just start
 just run api.py
 ```
 
----
+------
 
 ## GUI Application
 
@@ -152,23 +158,61 @@ output/
 └── report.pdf           # Summary PDF with top-ranked ROIs
 ```
 
----
+------
+
+## Standalone Executable
+
+The standalone binary (`auto_roi_calculator` on Linux/macOS, `auto_roi_calculator.exe` on Windows) provides the full GUI experience without requiring a Python installation. Download it from the [Releases](https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/releases) page and run it directly.
+
+### First Launch
+
+On first launch the executable automatically creates a `var/log/` directory next to the binary (or inside the project tree if unpacked from a release archive). Rotating log files are written there for every run, which is useful for diagnosing issues or reviewing past sessions.
+
+### Guided Folder Selection
+
+The software walks you through folder selection before any analysis begins:
+
+1. **Input folder** — point to the directory containing your images. All supported formats (TIFF, JPEG, PNG) are discovered automatically and scheduled for processing.
+2. **Results folder** — choose where outputs for the session will be saved. The software creates the following structure inside it:
+
+```
+results/
+├── roi_crops/           # Cropped ROI images for every processed file
+└── results.csv          # (or a folder of CSVs) — ROI metadata including
+                         #   coordinates, criterion score, and rank per image
+```
+
+### Analysis Parameters
+
+Once folders are chosen, the GUI prompts for the following parameters:
+
+| Parameter          | Description                                                  | Example         |
+| ------------------ | ------------------------------------------------------------ | --------------- |
+| **Window Scale**   | ROI size as a fraction of image dimensions — `0.25` produces ROIs covering 25 % of the width and height | `0.25`          |
+| **Criterion**      | Metric used to score and rank candidate ROIs                 | `signal_energy` |
+| **Rank**           | Which ranked ROI(s) to keep per image (e.g. top-1, top-3); controls how scores are filtered when writing crops/CSVs | `1`             |
+| **Number of RoIs** | Total ROIs exported per image, combining the chosen rank and sampling strategy | `50`            |
+| **Mode**           | `standard` for normal single-pass ROI selection; alternative modes affect logging verbosity and intermediate output | `standard`      |
+
+### Notes
+
+- The binary manages its own working directories and logs — no manual directory setup is needed.
+- All behavior is otherwise identical to running `python auto_roi_calculator.py` from a source installation.
+- To build the binary yourself, see [Building from Source](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-building-from-source).
+
+------
 
 ## Python API
 
-Auto-ROI exposes a composable Python API for integration into notebooks,
-scripts, and HPC pipelines. All public functions follow the project's
-pure-function / immutability contract,  inputs are never mutated.
+Auto-ROI exposes a composable Python API for integration into notebooks, scripts, and HPC pipelines. All public functions follow the project's pure-function / immutability contract — inputs are never mutated.
 
----
+------
 
 ## Command-Line Scripts
 
 ### `api.py`
 
-Sweeps window-size values across a dataset and records the chosen criteria
-score for each combination. Useful for calibrating the `window_scale`
-parameter.
+Sweeps window-size values across a dataset and records the chosen criteria score for each combination. Useful for calibrating the `window_scale` parameter.
 
 ```bash
 # Via just (times the run automatically)
@@ -182,8 +226,7 @@ Results are written to `results/simulation/`.
 
 ### `analyze_criteria_v_window_size.py`
 
-Reads the simulation output and produces publication-ready plots showing how
-each criterion behaves across window sizes.
+Reads the simulation output and produces publication-ready plots showing how each criterion behaves across window sizes.
 
 ```bash
 just run analyze_criteria_v_window_size.py
@@ -203,7 +246,7 @@ just debug api
 just profiler api.py
 ```
 
----
+------
 
 ## Project Structure
 
@@ -211,8 +254,8 @@ just profiler api.py
 auto_roi_analysis/
 │
 ├── lib/                              # Core library
-├── gui.py           									# GUI entry point
-├── api.py														# CLI entry point
+├── gui.py                            # GUI entry point
+├── api.py                            # CLI entry point
 ├── results/simulation/               # Simulation outputs (git-ignored)
 ├── var/log/                          # Rotating log files (git-ignored)
 ├── requirements.txt                  # Pinned Python dependencies
@@ -220,7 +263,7 @@ auto_roi_analysis/
 └── README.md
 ```
 
----
+------
 
 ## Building from Source
 
@@ -232,15 +275,13 @@ just build-bin
 
 # Output
 dist/
-└── auto_roi_calculator   # Linux / macOS
+└── auto_roi_calculator      # Linux / macOS
     auto_roi_calculator.exe  # Windows
 ```
 
-> PyInstaller packages the venv and all hidden imports automatically.
-> The `justfile` includes all required `--hidden-import` and
-> `--collect-all` flags for `aicsimageio` and `PyQt6`.
+> PyInstaller packages the venv and all hidden imports automatically. The `justfile` includes all required `--hidden-import` and `--collect-all` flags for `aicsimageio` and `PyQt6`.
 
----
+------
 
 ## Docker
 
@@ -270,7 +311,7 @@ just docker-run-linux      # mounts $(pwd)/output → /build inside container
 | macOS    | `Dockerfile.mac`     |
 | Windows  | `Dockerfile.windows` |
 
----
+------
 
 ## Developer Workflow (`justfile` reference)
 
@@ -291,7 +332,7 @@ just docker-run-linux      # mounts $(pwd)/output → /build inside container
 | `just build-bin`            | PyInstaller standalone binary                 |
 | `just restart-project`      | Full clean + reinstall from scratch           |
 
----
+------
 
 ## Contributing
 
@@ -313,9 +354,9 @@ feat(criteria): add Haralick texture energy scorer
 - Docstrings with numerical examples
 ```
 
----
+------
 
 ## License
 
-This project is licensed under the **GNU General Public License v3.0**.  
-See the [LICENSE](LICENSE) file for full terms.
+This project is licensed under the **GNU General Public License v3.0**.
+ See the [LICENSE](https://claude.ai/chat/LICENSE) file for full terms.
