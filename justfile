@@ -61,7 +61,7 @@ ensure-uv:
   @if ! command -v uv >/dev/null 2>&1; then \
     echo "uv not found. Installing uv... ⚙️"; \
     curl -LsSf https://astral.sh/uv/install.sh | sh; \
-    echo "uv installed successfully! 🎉"; \
+    echo "uv installed successfully!"; \
     echo "⚠️ Note: You may need to restart your terminal or source your profile if 'uv' isn't recognized immediately."; \
   else \
     echo "uv is already installed. ✅"; \

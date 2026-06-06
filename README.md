@@ -7,8 +7,8 @@
 | Capability              | Details                                               |
 | ----------------------- | ----------------------------------------------------- |
 | **Graphical Interface** | Intuitive PyQt6 GUI, no coding required               |
-| **Standalone Binary**   | Pre-built executable ,  no Python installation needed |
-| **Python API**          | Fully scriptable for batch pipelines and HPC clusters |
+| **Standalone Binary**   | Pre-built executable, no Python installation needed   |
+| **Python CLI**          | Fully scriptable for batch pipelines and HPC clusters |
 | **Selection Criteria**  | Signal Energy, Signal Entropy, Classic Contrast       |
 | **Image Formats**       | TIFF, JPEG, PNG                                       |
 | **Batch Processing**    | Process entire dataset folders in a single command    |
@@ -19,21 +19,25 @@
 
 ## Requirements
 
-| Dependency                    | Minimum Version                 |
-| ----------------------------- | ------------------------------- |
-| Python                        | 3.12+                           |
-| pip                           | 23+                             |
-| [just](https://just.systems/) | 1.14+ *(optional, recommended)* |
+| Dependency                    | Minimum Version                   |
+| ----------------------------- | --------------------------------- |
+| Python                        | 3.12+                             |
+| [uv](https://astral.sh/uv)    | latest *(auto-installed by just)* |
+| [just](https://just.systems/) | 1.14+                             |
 
-> **Note:** `just` is a command-runner (like `make` but simpler). It is **optional** ,  every `just <recipe>` has a plain shell equivalent shown below. Install it with `cargo install just` or your system package manager.
+> **Note:** `just` is a command-runner (like `make` but simpler). Install it with `cargo install just` or your system package manager. `uv` is the project's package manager and is installed automatically on first `just install` if not already present.
 >
-> If you are using the **standalone executable** (see [Standalone Executable](https://github.com/Tissue-Engineering-BioImaging-Lab/SARIS_-_Scale_Aware_Region_Identification_System/actions/runs/26314979627) ), no Python, pip, or `just` installation is required.
+> If you are using the **standalone executable** (see [Standalone Executable](https://github.com/Tissue-Engineering-BioImaging-Lab/SARIS_-_Scale_Aware_Region_Identification_System/actions), no Python, `uv`, or `just` installation is required.
 
 ------
 
 ## Installation
 
-### Option A ,  Using `just` *(recommended)*
+### Option A : Standalone executable *(no Python required)*
+
+Download the pre-built binary for your platform from the [Releases](https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/releases) page and follow the [Standalone Executable](https://github.com/Tissue-Engineering-BioImaging-Lab/SARIS_-_Scale_Aware_Region_Identification_System/actions) guide below.
+
+### Option B : Using `just` *(recommended)*
 
 ```bash
 # 1. Clone the repository
@@ -41,37 +45,29 @@ git clone https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis
 cd auto_roi_analysis
 
 # 2. Install everything in one command
-#    Creates venv/, installs all pip dependencies,
-#    and creates results/ and var/log/ directories automatically.
+#    Ensures uv is present, syncs all dependencies via pyproject.toml or requirements.txt
 just install
 
-# 3. Activate the virtual environment
-source venv/bin/activate
+# 3. Run the GUI or any script via just (uv manages the environment automatically)
+just start
 ```
 
-### Option B ,  Manual installation
+### Option C : Manual installation
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis.git
 cd auto_roi_analysis
 
-# 2. Create and activate a virtual environment
-python3 -m venv venv
-source venv/bin/activate          # macOS / Linux
-# venv\Scripts\activate.bat       # Windows
+# 2. Install uv
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# 3. Upgrade pip and install dependencies
-pip install --upgrade pip
-pip install -r requirements.txt
+# 3. Sync dependencies
+uv sync
 
-# 4. Create required directories
+# 4. Create required output directories
 mkdir -p results/simulation var/log
 ```
-
-### Option C ,  Standalone executable *(no Python required)*
-
-Download the pre-built binary for your platform from the [Releases](https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/releases) page and follow the [Standalone Executable](https://github.com/Tissue-Engineering-BioImaging-Lab/SARIS_-_Scale_Aware_Region_Identification_System/actions/runs/26314979627) guide below.
 
 ### Verify installation
 
@@ -84,9 +80,8 @@ python -c "import lib; print('Auto-ROI ready ✅')"
 ## Quick Start
 
 ```bash
-# GUI ,  point-and-click workflow
+# GUI : point-and-click workflow
 just start
-# or: python auto_roi_calculator.py
 
 # Batch simulation (window-size sweep)
 just run cli.py
@@ -102,8 +97,8 @@ Launch the interactive desktop application:
 # Via just
 just start
 
-# Via Python directly (venv must be active)
-python auto_roi_calculator.py
+# Via uv directly
+uv run gui.py
 ```
 
 ### Workflow
@@ -154,14 +149,13 @@ On first launch the executable automatically creates a `var/log/` directory next
 
 The software walks you through folder selection before any analysis begins:
 
-1. **Input folder** ,  point to the directory containing your images. All supported formats (TIFF, JPEG, PNG) are discovered automatically and scheduled for processing.
-2. **Results folder** ,  choose where outputs for the session will be saved. The software creates the following structure inside it:
+1. **Input folder** : point to the directory containing your images. All supported formats (TIFF, JPEG, PNG) are discovered automatically and scheduled for processing.
+2. **Results folder** : choose where outputs for the session will be saved. The software creates the following structure inside it:
 
 ```
 results/
 ├── roi_crops/           # Cropped ROI images for every processed file
-└── results.csv          # (or a folder of CSVs) ,  ROI metadata including
-                         #   coordinates, criterion score, and rank per image
+└── results.csv          # ROI metadata including coordinates, criterion score, and rank per image
 ```
 
 ### Analysis Parameters
@@ -170,7 +164,7 @@ Once folders are chosen, the GUI prompts for the following parameters:
 
 | Parameter          | Description                                                  | Example         |
 | ------------------ | ------------------------------------------------------------ | --------------- |
-| **Window Scale**   | ROI size as a fraction of image dimensions ,  `0.25` produces ROIs covering 25 % of the width and height | `0.25`          |
+| **Window Scale**   | ROI size as a fraction of image dimensions : `0.25` produces ROIs covering 25% of the width and height | `0.25`          |
 | **Criterion**      | Metric used to score and rank candidate ROIs                 | `signal_energy` |
 | **Rank**           | Which ranked ROI(s) to keep per image (e.g. top-1, top-3); controls how scores are filtered when writing crops/CSVs | `1`             |
 | **Number of RoIs** | Total ROIs exported per image, combining the chosen rank and sampling strategy | `50`            |
@@ -178,15 +172,15 @@ Once folders are chosen, the GUI prompts for the following parameters:
 
 ### Notes
 
-- The binary manages its own working directories and logs ,  no manual directory setup is needed.
-- All behavior is otherwise identical to running `python auto_roi_calculator.py` from a source installation.
-- To build the binary yourself, see [Building from Source](_Scale_Aware_Region_Identification_System).
+- The binary manages its own working directories and logs : no manual directory setup is needed.
+- All behavior is otherwise identical to running `uv run gui.py` from a source installation.
+- To build the binary yourself, see [Building from Source]).
 
 ------
 
 ## Python API
 
-Auto-ROI exposes a composable Python API for integration into notebooks, scripts, and HPC pipelines. All public functions follow the project's pure-function / immutability contract ,  inputs are never mutated.
+Auto-ROI exposes a composable Python API for integration into notebooks, scripts, and HPC pipelines. All public functions follow the project's pure-function / immutability contract : inputs are never mutated.
 
 ------
 
@@ -200,8 +194,8 @@ Sweeps window-size values across a dataset and records the chosen criteria score
 # Via just (times the run automatically)
 just run cli.py
 
-# Via Python directly
-python3 cli.py
+# Via uv directly
+uv run python cli.py
 ```
 
 Results are written to `results/simulation/`.
@@ -213,7 +207,7 @@ Reads the simulation output and produces publication-ready plots showing how eac
 ```bash
 just run analyze_criteria_v_window_size.py
 # or
-python analyze_criteria_v_window_size.py
+uv run python analyze_criteria_v_window_size.py
 ```
 
 ### Running in debug mode
@@ -240,7 +234,7 @@ auto_roi_analysis/
 ├── cli.py                            # CLI entry point
 ├── results/simulation/               # Simulation outputs (git-ignored)
 ├── var/log/                          # Rotating log files (git-ignored)
-├── requirements.txt                  # Pinned Python dependencies
+├── pyproject.toml                    # Project metadata and dependencies
 ├── justfile                          # Developer command shortcuts
 └── README.md
 ```
@@ -261,7 +255,7 @@ dist/
     auto_roi_calculator.exe  # Windows
 ```
 
-> PyInstaller packages the venv and all hidden imports automatically. The `justfile` includes all required `--hidden-import` and `--collect-all` flags for `aicsimageio` and `PyQt6`.
+> PyInstaller packages all dependencies and hidden imports automatically. The `justfile` includes all required `--hidden-import` and `--collect-all` flags for `aicsimageio` and `PyQt5`.
 
 ------
 
@@ -275,7 +269,7 @@ Docker images are provided for reproducible cross-platform builds.
 just docker-image          # builds linux + mac + windows in parallel
 # or individually:
 just docker-image-linux
-# just docker-image-mac   # not for mac-os
+just docker-image-mac
 just docker-image-windows
 ```
 
@@ -297,22 +291,22 @@ just docker-run-linux      # mounts $(pwd)/output → /build inside container
 
 ## Developer Workflow (`justfile` reference)
 
-| Command                     | What it does                                  |
-| --------------------------- | --------------------------------------------- |
-| `just install`              | Create venv, install deps, create output dirs |
-| `just start`                | Launch the GUI application                    |
-| `just run <script.py>`      | Run any script with timing                    |
-| `just debug <module>`       | Run with `--log DEBUG`                        |
-| `just profiler <script.py>` | Profile with Scalene                          |
-| `just add <package>`        | `pip install` + freeze `requirements.txt`     |
-| `just remove <package>`     | `pip uninstall` + freeze `requirements.txt`   |
-| `just update-requirements`  | Regenerate `requirements.txt` from venv       |
-| `just clean-data`           | Wipe `results/simulation/`                    |
-| `just clean-log`            | Wipe `var/log/`                               |
-| `just backup-project`       | Zip entire project (excl. venv/.git)          |
-| `just backup-results`       | Zip `results/simulation/`                     |
-| `just build-bin`            | PyInstaller standalone binary                 |
-| `just restart-project`      | Full clean + reinstall from scratch           |
+| Command                     | What it does                                       |
+| --------------------------- | -------------------------------------------------- |
+| `just install`              | Ensure uv is present, sync deps via pyproject.toml |
+| `just start`                | Launch the GUI application                         |
+| `just run <script.py>`      | Run any script with timing via uv                  |
+| `just debug <module>`       | Run with `--log DEBUG`                             |
+| `just profiler <script.py>` | Profile with Scalene                               |
+| `just add <package>`        | `uv add <package>` and update lockfile             |
+| `just remove <package>`     | `uv remove <package>` and update lockfile          |
+| `just clean-data`           | Wipe `results/simulation/`                         |
+| `just clean-log`            | Wipe `var/log/`                                    |
+| `just backup-project`       | Zip entire project (excl. venv / .git)             |
+| `just backup-results`       | Zip `results/simulation/`                          |
+| `just build-bin`            | PyInstaller standalone binary                      |
+| `just restart-project`      | Full clean + reinstall from scratch                |
+| `just delete-project`       | Backup everything, then remove the venv            |
 
 ------
 
@@ -340,5 +334,4 @@ feat(criteria): add Haralick texture energy scorer
 
 ## License
 
-This project is licensed under the **GNU General Public License v3.0**.
- See the [LICENSE](https://github.com/Tissue-Engineering-BioImaging-Lab/SARIS_-_Scale_Aware_Region_Identification_System/blob/main/LICENSE) file for full terms.
+This project is licensed under the **GNU General Public License v3.0**. See the [LICENSE](https://github.com/Tissue-Engineering-BioImaging-Lab/SARIS_-_Scale_Aware_Region_Identification_System/blob/main/LICENSE) file for full terms.
