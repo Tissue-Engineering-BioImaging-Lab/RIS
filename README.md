@@ -2,30 +2,12 @@
 
 ------
 
-## Table of Contents
-
-1. [Features](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-features)
-2. [Requirements](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-requirements)
-3. [Installation](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-installation)
-4. [Quick Start](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-quick-start)
-5. [GUI Application](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-gui-application)
-6. [Standalone Executable](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-standalone-executable)
-7. [Python API](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-python-api)
-8. [Command-Line Scripts](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-command-line-scripts)
-9. [Project Structure](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-project-structure)
-10. [Building from Source](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-building-from-source)
-11. [Docker](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-docker)
-12. [Contributing](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-contributing)
-13. [License](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-license)
-
-------
-
 ## Features
 
 | Capability              | Details                                               |
 | ----------------------- | ----------------------------------------------------- |
 | **Graphical Interface** | Intuitive PyQt6 GUI, no coding required               |
-| **Standalone Binary**   | Pre-built executable — no Python installation needed  |
+| **Standalone Binary**   | Pre-built executable ,  no Python installation needed |
 | **Python API**          | Fully scriptable for batch pipelines and HPC clusters |
 | **Selection Criteria**  | Signal Energy, Signal Entropy, Classic Contrast       |
 | **Image Formats**       | TIFF, JPEG, PNG                                       |
@@ -43,15 +25,15 @@
 | pip                           | 23+                             |
 | [just](https://just.systems/) | 1.14+ *(optional, recommended)* |
 
-> **Note:** `just` is a command-runner (like `make` but simpler). It is **optional** — every `just <recipe>` has a plain shell equivalent shown below. Install it with `cargo install just` or your system package manager.
+> **Note:** `just` is a command-runner (like `make` but simpler). It is **optional** ,  every `just <recipe>` has a plain shell equivalent shown below. Install it with `cargo install just` or your system package manager.
 >
-> If you are using the **standalone executable** (see [Standalone Executable](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-standalone-executable)), no Python, pip, or `just` installation is required.
+> If you are using the **standalone executable** (see [Standalone Executable](https://github.com/Tissue-Engineering-BioImaging-Lab/SARIS_-_Scale_Aware_Region_Identification_System/actions/runs/26314979627) ), no Python, pip, or `just` installation is required.
 
 ------
 
 ## Installation
 
-### Option A — Using `just` *(recommended)*
+### Option A ,  Using `just` *(recommended)*
 
 ```bash
 # 1. Clone the repository
@@ -67,7 +49,7 @@ just install
 source venv/bin/activate
 ```
 
-### Option B — Manual installation
+### Option B ,  Manual installation
 
 ```bash
 # 1. Clone the repository
@@ -87,9 +69,9 @@ pip install -r requirements.txt
 mkdir -p results/simulation var/log
 ```
 
-### Option C — Standalone executable *(no Python required)*
+### Option C ,  Standalone executable *(no Python required)*
 
-Download the pre-built binary for your platform from the [Releases](https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/releases) page and follow the [Standalone Executable](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-standalone-executable) guide below.
+Download the pre-built binary for your platform from the [Releases](https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/releases) page and follow the [Standalone Executable](https://github.com/Tissue-Engineering-BioImaging-Lab/SARIS_-_Scale_Aware_Region_Identification_System/actions/runs/26314979627) guide below.
 
 ### Verify installation
 
@@ -102,12 +84,12 @@ python -c "import lib; print('Auto-ROI ready ✅')"
 ## Quick Start
 
 ```bash
-# GUI — point-and-click workflow
+# GUI ,  point-and-click workflow
 just start
 # or: python auto_roi_calculator.py
 
 # Batch simulation (window-size sweep)
-just run api.py
+just run cli.py
 ```
 
 ------
@@ -172,13 +154,13 @@ On first launch the executable automatically creates a `var/log/` directory next
 
 The software walks you through folder selection before any analysis begins:
 
-1. **Input folder** — point to the directory containing your images. All supported formats (TIFF, JPEG, PNG) are discovered automatically and scheduled for processing.
-2. **Results folder** — choose where outputs for the session will be saved. The software creates the following structure inside it:
+1. **Input folder** ,  point to the directory containing your images. All supported formats (TIFF, JPEG, PNG) are discovered automatically and scheduled for processing.
+2. **Results folder** ,  choose where outputs for the session will be saved. The software creates the following structure inside it:
 
 ```
 results/
 ├── roi_crops/           # Cropped ROI images for every processed file
-└── results.csv          # (or a folder of CSVs) — ROI metadata including
+└── results.csv          # (or a folder of CSVs) ,  ROI metadata including
                          #   coordinates, criterion score, and rank per image
 ```
 
@@ -188,7 +170,7 @@ Once folders are chosen, the GUI prompts for the following parameters:
 
 | Parameter          | Description                                                  | Example         |
 | ------------------ | ------------------------------------------------------------ | --------------- |
-| **Window Scale**   | ROI size as a fraction of image dimensions — `0.25` produces ROIs covering 25 % of the width and height | `0.25`          |
+| **Window Scale**   | ROI size as a fraction of image dimensions ,  `0.25` produces ROIs covering 25 % of the width and height | `0.25`          |
 | **Criterion**      | Metric used to score and rank candidate ROIs                 | `signal_energy` |
 | **Rank**           | Which ranked ROI(s) to keep per image (e.g. top-1, top-3); controls how scores are filtered when writing crops/CSVs | `1`             |
 | **Number of RoIs** | Total ROIs exported per image, combining the chosen rank and sampling strategy | `50`            |
@@ -196,30 +178,30 @@ Once folders are chosen, the GUI prompts for the following parameters:
 
 ### Notes
 
-- The binary manages its own working directories and logs — no manual directory setup is needed.
+- The binary manages its own working directories and logs ,  no manual directory setup is needed.
 - All behavior is otherwise identical to running `python auto_roi_calculator.py` from a source installation.
-- To build the binary yourself, see [Building from Source](https://claude.ai/chat/0ccdb863-39de-4db4-958f-e67a1bef73c3#-building-from-source).
+- To build the binary yourself, see [Building from Source](_Scale_Aware_Region_Identification_System).
 
 ------
 
 ## Python API
 
-Auto-ROI exposes a composable Python API for integration into notebooks, scripts, and HPC pipelines. All public functions follow the project's pure-function / immutability contract — inputs are never mutated.
+Auto-ROI exposes a composable Python API for integration into notebooks, scripts, and HPC pipelines. All public functions follow the project's pure-function / immutability contract ,  inputs are never mutated.
 
 ------
 
 ## Command-Line Scripts
 
-### `api.py`
+### `cli.py`
 
 Sweeps window-size values across a dataset and records the chosen criteria score for each combination. Useful for calibrating the `window_scale` parameter.
 
 ```bash
 # Via just (times the run automatically)
-just run api.py
+just run cli.py
 
 # Via Python directly
-python api.py
+python3 cli.py
 ```
 
 Results are written to `results/simulation/`.
@@ -237,13 +219,13 @@ python analyze_criteria_v_window_size.py
 ### Running in debug mode
 
 ```bash
-just debug api
+just debug cli
 ```
 
 ### Profiling with Scalene
 
 ```bash
-just profiler api.py
+just profiler cli.py
 ```
 
 ------
@@ -255,7 +237,7 @@ auto_roi_analysis/
 │
 ├── lib/                              # Core library
 ├── gui.py                            # GUI entry point
-├── api.py                            # CLI entry point
+├── cli.py                            # CLI entry point
 ├── results/simulation/               # Simulation outputs (git-ignored)
 ├── var/log/                          # Rotating log files (git-ignored)
 ├── requirements.txt                  # Pinned Python dependencies
@@ -359,4 +341,4 @@ feat(criteria): add Haralick texture energy scorer
 ## License
 
 This project is licensed under the **GNU General Public License v3.0**.
- See the [LICENSE](https://claude.ai/chat/LICENSE) file for full terms.
+ See the [LICENSE](https://github.com/Tissue-Engineering-BioImaging-Lab/SARIS_-_Scale_Aware_Region_Identification_System/blob/main/LICENSE) file for full terms.

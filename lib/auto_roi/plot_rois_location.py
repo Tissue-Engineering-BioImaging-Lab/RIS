@@ -33,7 +33,7 @@ def plot_rois_location(
   
   font = {
     'family': 'serif',
-    'color': 'yellow',
+    'color': 'red',
     'weight': 'normal',
     'size': 16,
   }
@@ -73,7 +73,8 @@ def plot_rois_location(
       )
 
       image_with_square[rr, cc, 0] = 255 # - Red channel
-      image_with_square[rr, cc, 1] = 215 # - Green channel
+      image_with_square[rr, cc, 1] = 0 # - Green channel
+      # image_with_square[rr, cc, 1] = 215 # - Green channel
       image_with_square[rr, cc, 2] = 0   # - Blue channel
 
     ax.text(
@@ -82,7 +83,7 @@ def plot_rois_location(
       fontdict=font,
       ha='right',
       va='bottom',
-      color='yellow'
+      color='red'
     )
 
   plt.axis('off')

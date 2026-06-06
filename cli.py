@@ -104,7 +104,7 @@ def parallel_run( dataset_folders, args_dicts, output_folder ):
 def main():
   log = Logger.get_logger()
 
-  image_folder = "/home/contesini/z9_LOCAL_TRASH/quick_energy_auto-ROI"
+  image_folder = "/home/contesini/z0_LOCAL_TRASH/quick_energy_auto-ROI"
   output_folder = "results/"
 
   dataset_folders = [

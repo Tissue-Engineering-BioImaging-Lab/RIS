@@ -9,7 +9,6 @@ from .plot_rois_location import plot_rois_location
 from .calculate_window_shape import calculate_window_shape
 from .are_correlated_pearson import are_correlated_pearson
 from .are_correlated_fft import are_correlated_fft
-from .are_manders_overlap_coefficient import are_manders_overlap_coefficient
 from .calculate_contrast_classic import calculate_contrast_classic
 from .calculate_image_energy import calculate_image_energy
 from .calculate_image_entropy import calculate_image_entropy
@@ -24,7 +23,6 @@ __all__ = [
   "calculate_auto_roi",
   "are_correlated_pearson",
   "are_correlated_fft",
-  "are_manders_overlap_coefficient",
   "calculate_window_shape",
   "calculate_contrast_classic",
   "calculate_image_energy",

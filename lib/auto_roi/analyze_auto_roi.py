@@ -5,6 +5,7 @@ from pandas import (
   DataFrame
 )
 from lib.log import Logger
+
 # ==============================================================================
 def analyze_auto_roi(
     optimal_windows_,

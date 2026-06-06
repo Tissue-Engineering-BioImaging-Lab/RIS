@@ -22,7 +22,14 @@ from skimage.util import view_as_windows
 
 # ==============================================================================
 DEFEAULT_NOISE_SD = 0.2
-
+# ==============================================================================
+# ! REFACTOR ME AS A CLASS PRETTY PLEASE                                       !
+# ! calculate_auto_roi is the constructor                                      !
+# ! results_to_csv is a separate method                                        !
+# ! assertions and directory creation should be a separate method              !
+# ! read parameters should be a in the constructor as well                     !
+# ! analyze_auto_roi should be the delagation of print                         !
+# ! hashmap_arg_to_function and main loop should be in the main method         !
 # ==============================================================================
 def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   log = Logger.get_logger( )
