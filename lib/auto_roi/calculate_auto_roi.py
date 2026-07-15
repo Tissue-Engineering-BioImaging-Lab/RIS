@@ -103,6 +103,13 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   for row in rows:
     for col in cols:
       window_roi = windows[ row, col ]
+      # ! THIS SHOULD BE THE SNR FILTER, ATM IT IS A SHORCUT                   !
+      # ! WHY AM I USING A SHORTCUT ? CONFOCAL FLUORESCENCE MICROSCOPY USUALLY !
+      # ! HAS SNR AROUND 10 TO 20 dB, WHICH IS CONSIDERED AN AVERAGE QUALITY   !
+      # ! IMAGE. THE IMAGES FROM OUR DATABASE SHOWS CONSISTENTLY SNR OF !-2 dB !
+      # ! THAT IS 1 MILLIONTH TIME LOWER COMPARED WITH THE AVERAGE QUALITY(BCS)!
+      # ! THAT IS REPORTED IN THE LITERATURE WITH THE SAME. THUS BY USING      !
+      # ! JUST THE STDEV I BYPASS THE LIMITATION OF THE DATA THAT WAS AVAILABLE!
       if ( std( window_roi, ddof=0, dtype=float32 ) < DEFEAULT_NOISE_SD ): continue
       criteria = criteria_function( window_roi )
       auto_rois[ ( row, col ) ] = [ criteria, window_roi ]
