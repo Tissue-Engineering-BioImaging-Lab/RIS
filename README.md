@@ -1,4 +1,4 @@
-# Scale-Aware Region Identification System (SARIS): Automatic Region of Interest Selection
+# Scale-Aware Region Identification System (SARIS) reveals region-of-interest selection variability in quantitative microscopy 
 
 ------
 
