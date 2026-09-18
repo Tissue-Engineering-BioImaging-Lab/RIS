@@ -261,31 +261,39 @@ dist/
 
 ## Docker
 
-Docker images are provided for reproducible cross-platform builds.
+All deployments target Linux servers. Two images are provided for the
+webfront/batch computation, plus a legacy standalone-binary image.
 
-### Build all platform images
+### Webfront + core-computation images
 
 ```bash
-just docker-image          # builds linux + mac + windows in parallel
+just docker-build-all       # builds saris-webapp and saris-core
 # or individually:
-just docker-image-linux
-just docker-image-mac
-just docker-image-windows
+just docker-build-webapp
+just docker-build-core
+
+just docker-run-webapp      # serves the Streamlit UI on :8501
+just docker-run-core        # one-shot batch job over ./input -> ./output
+
+just deploy                 # build both, bring the webfront up via compose
+just undeploy                # stop and remove the compose-managed containers
 ```
 
-### Run a container
+| Image           | Dockerfile                     | Purpose                                    |
+| --------------- | ------------------------------- | ------------------------------------------ |
+| `saris-webapp`  | `dockerfile/Dockerfile.webapp`  | Streamlit browser UI (port 8501)           |
+| `saris-core`    | `dockerfile/Dockerfile.core`    | Headless batch `auto_roi` over volumes     |
+
+### Standalone-binary image (legacy)
 
 ```bash
+just docker-image-linux
 just docker-run-linux      # mounts $(pwd)/output → /build inside container
 ```
 
-### Dockerfile locations
-
-| Platform | File                 |
-| -------- | -------------------- |
-| Linux    | `Dockerfile.linux`   |
-| macOS    | `Dockerfile.mac`     |
-| Windows  | `Dockerfile.windows` |
+| Platform | File               |
+| -------- | ------------------ |
+| Linux    | `Dockerfile.linux` |
 
 ------
 

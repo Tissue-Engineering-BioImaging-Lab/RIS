@@ -46,12 +46,12 @@ TEB_LOGO_LABEL = join(SCRIPT_DIR, '../../docs/art/label/teb_label_auto-roi-saris
 
 # ==============================================================================
 from datetime import datetime
-__author__    = f"Guilherme Contesini dos Santos"
+__author__    = "Guilherme Contesini dos Santos"
 __copyright__ = f"Copyright (c) 2025 {__author__}"
-__license__   = f"GLPv3"
+__license__   = "GLPv3"
 __version__   = f"{released}.{patched}.{version}"
-__email__     = f"gcontesini@gmail.com"
-__status__    = f"under development"
+__email__     = "gcontesini@gmail.com"
+__status__    = "under development"
 __date__      = f"{datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 
 # ==============================================================================
@@ -369,7 +369,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     msg_box.setIcon( QMessageBox.Icon.Information )
     msg_box.setWindowTitle( "Documentation" )
     msg_box.setText(
-      f'''
+      '''
       The documentation can be found\n
       <url-link-to-sphinx>
       '''

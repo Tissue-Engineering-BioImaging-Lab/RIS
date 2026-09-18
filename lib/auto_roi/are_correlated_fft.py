@@ -21,9 +21,11 @@ def are_correlated_fft( old_roi_, new_roi_ ):
   new_roi_norm = (new_roi_ - mean(new_roi_)) / std(new_roi_)
 
   correlation = ifft2(
-      fft2( old_roi_norm ) * conj(fft2( new_roi_norm ))
+    fft2( old_roi_norm ) * conj(fft2( new_roi_norm ))
   ).real
 
   correlation = correlation / (old_roi_.shape[0] * old_roi_.shape[1])
-  
-  return False if abs( correlation ) < COR_THRESHOLD else True
+
+  correlation_peak = abs( correlation ).max()
+
+  return False if correlation_peak < COR_THRESHOLD else True

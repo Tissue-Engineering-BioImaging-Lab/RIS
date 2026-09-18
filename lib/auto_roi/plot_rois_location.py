@@ -33,8 +33,6 @@ def plot_rois_location(
   
   font = {
     'family': 'serif',
-    # 'color': 'red',
-    'color': 'yellow',
     'color': 'yellow',
     'weight': 'normal',
     'size': 16,
@@ -52,11 +50,10 @@ def plot_rois_location(
   else:
     image_with_square = np.copy(image_)
 
-  for index, (key, value) in enumerate( optimal_windows_.items() ):
+  for index, (key, _value) in enumerate( optimal_windows_.items() ):
 
     row = key[0]
     col = key[1]
-    criteria = value[0]
 
     top_left = ( row, col )
 

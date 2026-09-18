@@ -31,7 +31,7 @@ class Logger:
 	_global_logger = None
 	# ============================================================================
 	@classmethod
-	def configure( cls, level_=log.INFO, name_=f"default" ):
+	def configure( cls, level_=log.INFO, name_="default" ):
 		'''
 		Explicitly configure the logger. Call this once at program startup.
 		Creates the log file immediately to ensure crash logs are captured.

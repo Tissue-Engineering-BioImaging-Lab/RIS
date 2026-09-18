@@ -47,11 +47,11 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
 
   output_folder_ = dirname( output_filename_ )
   filename = os.path.splitext( basename( output_filename_ ) )[0]
-  final_output_filename_ = os.path.splitext(join( output_folder_, filename ))[0]
+  final_output_filename = os.path.splitext(join( output_folder_, filename ))[0]
   csv_directory = join( output_folder_, 'csv' )
-  csv_output_filename_ = os.path.splitext( join( csv_directory, filename ) )[0]
+  csv_output_filename = os.path.splitext( join( csv_directory, filename ) )[0]
   rois_directory = join( output_folder_, 'rois' )
-  roi_output_filename_ = os.path.splitext( join( rois_directory, filename ) )[0]
+  roi_output_filename = os.path.splitext( join( rois_directory, filename ) )[0]
   
   Path( output_folder_ ).mkdir( parents=True, exist_ok=True )
   Path( rois_directory ).mkdir( parents=True, exist_ok=True )
@@ -120,7 +120,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
     auto_rois,
     criteria_metric,
     window_scale,
-    csv_output_filename_
+    csv_output_filename
   )
 
   # ============================================================================
@@ -130,13 +130,13 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
     optimal_windows_ = auto_rois ,
     window_size_x_ = window_size_x ,
     criteria_metric_ = criteria_metric ,
-    output_filename_ = final_output_filename_,
+    output_filename_ = final_output_filename,
     window_scale_ = window_scale
   )
   lib.image_process.save_segmented_masks(
     auto_rois,
     criteria_metric,
-    roi_output_filename_
+    roi_output_filename
   )
   # ============================================================================
   # == Save metadata and generate human readable report
@@ -166,9 +166,9 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
         }
       }
     }
-  with open( f"{final_output_filename_}_{criteria_metric}_{str(window_scale).replace(".","-")}_{jump_step}.json", "w") as file:
+  with open( f"{final_output_filename}_{criteria_metric}_{str(window_scale).replace(".","-")}_{jump_step}.json", "w") as file:
     dump( metadata, file, indent=2 )
-  lib.misc.generate_pdf( metadata, f"{final_output_filename_}.pdf" )
+  lib.misc.generate_pdf( metadata, f"{final_output_filename}.pdf" )
 
   return auto_rois
 # ==============================================================================

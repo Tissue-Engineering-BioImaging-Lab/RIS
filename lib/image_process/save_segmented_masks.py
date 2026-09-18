@@ -27,7 +27,7 @@ def save_segmented_masks(
   log = Logger.get_logger( )
   log.debug("Entering Save Segmented_Masks")
   
-  results_dir_path = os.path.dirname(ouptut_filename_)
+  results_dir_path = os.path.dirname( ouptut_filename_ )
   output_filename_ = os.path.splitext( os.path.basename( ouptut_filename_ ) )[0]
   # print(results_dir_path)
   # Value is a list containing the [criteria_value, RoI slice]
@@ -46,7 +46,7 @@ def save_segmented_masks(
 
     position_key = str(f"{int(key[0])}_{int(key[1])}")
 
-    image_name = f"criteria-{criteria_}_rank-{index+2}_position-{position_key}"
+    image_name = f"{output_filename_}_criteria-{criteria_}_rank-{index+2}_position-{position_key}"
     image_path = os.path.join( results_dir_path, image_name )
     
     tiff.imwrite(

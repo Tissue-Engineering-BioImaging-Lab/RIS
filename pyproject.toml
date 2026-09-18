@@ -104,6 +104,7 @@ dependencies = [
     "sphinxcontrib-jsmath==1.0.1",
     "sphinxcontrib-qthelp==2.0.0",
     "sphinxcontrib-serializinghtml==2.0.0",
+    "streamlit>=1.64.0",
     "threadpoolctl==3.6.0",
     "tifffile==2023.2.28",
     "toolz==1.0.0",
@@ -122,3 +123,24 @@ dependencies = [
     "zarr==2.15.0",
     "zstandard==0.25.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.16.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# F = pyflakes (unused imports/vars, undefined names), E9 = syntax errors,
+# B = bugbear (common bugs). Deliberately excludes pycodestyle whitespace
+# rules (E2xx) since the repo's existing spaced-parenthesis style is
+# intentional, not a lint violation.
+select = ["F", "E9", "B"]

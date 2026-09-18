@@ -15,7 +15,7 @@ def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
         key: value for key, value in sorted(
           roi_dict_.items(),
           key = lambda criteria: criteria[1][0],
-          reverse = rank_
+          reverse = ( rank_ == "highest" )
         )
       }
     )
