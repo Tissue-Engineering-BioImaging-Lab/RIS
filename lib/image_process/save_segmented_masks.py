@@ -35,7 +35,11 @@ def save_segmented_masks(
   for index, (key, value) in enumerate( hash_rois_.items() ):
 
     image = value[1].astype( np.float32 )
-    converted_image = lib.image_process.normalize_to_uint8(image, low_pct=0, high_pct=99)   # preserve very dim signal
+    converted_image = lib.image_process.normalize_to_uint8(
+      image,
+      low_pct=0,
+      high_pct=99
+    ) # preserve very dim signal
 
     
     # ! Saving .tif with following modules did not worked !

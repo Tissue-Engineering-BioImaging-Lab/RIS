@@ -1,5 +1,6 @@
 
 from lib.auto_roi import auto_roi
+from threadpoolctl import threadpool_limits
 # ==============================================================================
 def process_image_worker(
     image_file_,
@@ -11,10 +12,19 @@ def process_image_worker(
 
   Picklable module-level function so it can be submitted to a
   ProcessPoolExecutor from any frontend (desktop, web, batch CLI).
-  """
 
+  Each call runs inside its own process, one of possibly many siblings
+  spawned by process_images_parallel. Left unchecked, every one of those
+  processes would let its BLAS backend (OpenBLAS/MKL, used under the
+  hood by numpy/scipy/scikit-image) spin up a thread pool sized to ALL
+  visible CPU cores, oversubscribing the machine by a factor of
+  num_workers. threadpool_limits(1) pins this process's BLAS calls to a
+  single thread for the duration of the computation, so the only
+  parallelism in play is the one ProcessPoolExecutor already provides.
+  """
   try:
-    auto_roi( image_file_, params_, output_path_ )
+    with threadpool_limits( limits=1 ):
+      auto_roi( image_file_, params_, output_path_ )
     return ( "success", image_file_, None )
 
   except Exception as e:

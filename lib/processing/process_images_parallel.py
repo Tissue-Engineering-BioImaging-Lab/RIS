@@ -1,9 +1,35 @@
 
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import multiprocessing as mp
+from os import environ
 from lib.processing.process_image_worker import process_image_worker
 # ==============================================================================
 DEFAULT_PERCENT_THREADS = 0.75
+BLAS_THREAD_ENV_VARS = (
+  "OMP_NUM_THREADS",
+  "OPENBLAS_NUM_THREADS",
+  "MKL_NUM_THREADS",
+  "VECLIB_MAXIMUM_THREADS",
+  "NUMEXPR_NUM_THREADS",
+)
+# ==============================================================================
+def _pin_worker_blas_threads():
+  """
+  ProcessPoolExecutor(initializer=...) hook: runs once at the start of
+  every worker process, before any task is submitted to it.
+
+  Belt-and-suspenders alongside process_image_worker's
+  threadpool_limits(1): threadpoolctl patches BLAS thread counts at
+  runtime regardless of when the library was loaded, which covers the
+  default 'fork' start method (workers inherit an already-imported
+  numpy/scipy). These env vars additionally cover libraries that read
+  their thread count from the environment at import time (e.g. numexpr)
+  and the 'spawn'/'forkserver' start methods, where each worker
+  re-imports numpy/scipy fresh and would otherwise re-derive a
+  per-process thread pool sized to all visible cores.
+  """
+  for var in BLAS_THREAD_ENV_VARS:
+    environ[ var ] = "1"
 # ==============================================================================
 def process_images_parallel(
     image_list_,
@@ -41,7 +67,10 @@ def process_images_parallel(
   errors = []
   aborted = False
 
-  with ProcessPoolExecutor( max_workers = num_workers ) as executor:
+  with ProcessPoolExecutor(
+    max_workers = num_workers,
+    initializer = _pin_worker_blas_threads,
+  ) as executor:
 
     future_to_file = {
       executor.submit(

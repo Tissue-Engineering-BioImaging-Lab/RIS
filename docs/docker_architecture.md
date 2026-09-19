@@ -40,7 +40,7 @@ so they can `COPY lib/ ./lib/` regardless of their own location.
 ### 2.1 `dockerfile/Dockerfile.core` (headless / batch)
 
 ```dockerfile
-FROM python:3.12-slim
+FROM python:3.14-slim
 WORKDIR /app
 RUN apt-get update && apt-get install -y libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
@@ -70,7 +70,7 @@ Key points:
 ### 2.2 `dockerfile/Dockerfile.webapp` (interactive)
 
 ```dockerfile
-FROM python:3.12-slim
+FROM python:3.14-slim
 WORKDIR /app
 RUN apt-get update && apt-get install -y libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*

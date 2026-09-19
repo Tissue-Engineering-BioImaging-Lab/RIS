@@ -21,7 +21,7 @@
 
 | Dependency                    | Minimum Version                   |
 | ----------------------------- | --------------------------------- |
-| Python                        | 3.12+                             |
+| Python                        | 3.14+                             |
 | [uv](https://astral.sh/uv)    | latest *(auto-installed by just)* |
 | [just](https://just.systems/) | 1.14+                             |
 

@@ -1,11 +1,10 @@
 
 import os as os
-import skimage as ski
-import lib as lib
 import numpy as np
 from PIL.Image import open
 from lib.log import Logger
 from skimage.io import imread
+from skimage.util import img_as_ubyte
 # ==============================================================================
 
 def load_any_image( path_to_file_ ):
@@ -60,7 +59,7 @@ def load_any_image( path_to_file_ ):
     if image.dtype.byteorder not in ( '=', '|' ):
       image = image.astype( image.dtype.newbyteorder( '=' ) )
 
-    image = ski.util.img_as_ubyte(image)
+    image = img_as_ubyte(image)
     
   except Exception as e:
     log.error( f"Error  {e}. unable to convert image to 8-bit." )

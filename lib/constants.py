@@ -40,8 +40,8 @@ class Parameter_Constants:
 # ==============================================================================
 class File_Constants:
 
-  IMAGE_FILTER = "Image Files (*.png *.jpg *.jpeg *.tiff, *tiffile, *.tif, *.nd2, *.vsi, *.PNG *.JPG *.JPEG *.TIFF *.TIF *.ND2 *.VSI)"
-  VALID_IMAGE_FORMATS = ["png", "jpg", "jpeg", "tiff", "tif", "tiffile", "nd2", "vsi"]
+  IMAGE_FILTER = "Image Files (*.png *.jpg *.jpeg *.tif *.tiff *.PNG *.JPG *.JPEG *.TIF *.TIFF)"
+  VALID_IMAGE_FORMATS = ["png", "jpg", "jpeg", "tif", "tiff"]
   NO_FILE_SELECTED = "No folder selected"
   NO_FOLDER_SELECTED = "No folder selected"
 # ==============================================================================

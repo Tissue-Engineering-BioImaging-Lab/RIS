@@ -2,12 +2,13 @@ from lib.log import Logger
 from gc import collect
 import numpy as np
 from os.path import basename
-from skimage.draw import rectangle_perimeter
-import matplotlib 
-import matplotlib.pyplot as plt
-matplotlib.use('Agg')
+from PIL import Image, ImageDraw, ImageFont
 # ==============================================================================
-OUTPUT_FORMAT = 'png'
+OUTPUT_FORMAT = 'PNG'
+LINE_THICKNESS = 5
+ROI_BOX_COLOR = ( 255, 215, 0 )   # gold, matches the original (R=255,G=215,B=0)
+ROI_LABEL_COLOR = ( 255, 255, 0 ) # yellow, matches the original mpl 'yellow'
+ROI_LABEL_FONT_SIZE = 40
 # ==============================================================================
 def plot_rois_location(
     image_,
@@ -18,95 +19,66 @@ def plot_rois_location(
     window_scale_,
   ):
   """
-  Plot the optimal windows with ROI and their criteria values.
+  Draw the optimal windows as ROI boxes with their rank label and save a
+  PNG next to output_filename_.
+
+  Renders directly with Pillow instead of a matplotlib Figure/Axes/imshow
+  pipeline: a matplotlib Agg canvas rasterizes the whole image through a
+  DPI-scaled render pass (here 15x15in @ 300dpi = a fixed 4500x4500px
+  canvas regardless of the input image's actual resolution) even though
+  all that's needed is "draw a few rectangles and numbers on top of an
+  existing raster". PIL's ImageDraw operates on the image's native
+  resolution directly and skips that rasterization pass entirely, which
+  is both faster and avoids silently up/down-scaling the saved image
+  relative to its source.
   """
-  
+
   log = Logger.get_logger( )
   log.debug(f"Entering {basename(__file__)}")
   log.debug(f"Image Shape: {image_.shape}")
   log.debug(f"Criteria Metric: {criteria_metric_}")
   log.debug(f"Output Filename: {output_filename_}")
   log.debug(f"Window Scale: {window_scale_}")
-  
-  collect()
-  # ! Bug overwriting ROIS in batch mode, make it unique 
-  
-  font = {
-    'family': 'serif',
-    'color': 'yellow',
-    'weight': 'normal',
-    'size': 16,
-  }
-  
-  pad = 0.00
-  line_thickness = 5
-  
-  plt.close('all')
-  fig, ax = plt.subplots(num=1, figsize=(15, 15), dpi=300)
 
-  if len( image_.shape ) == 2:
-    image_with_square = np.stack([image_] * 3, axis=-1)
-
+  if image_.ndim == 2:
+    image_with_square = np.stack( ( image_, image_, image_ ), axis=-1 )
   else:
-    image_with_square = np.copy(image_)
+    image_with_square = np.array( image_, copy=True )
+
+  canvas = Image.fromarray( image_with_square )
+  draw = ImageDraw.Draw( canvas )
+  font = ImageFont.load_default( size=ROI_LABEL_FONT_SIZE )
 
   for index, (key, _value) in enumerate( optimal_windows_.items() ):
 
-    row = key[0]
-    col = key[1]
+    row, col = key[0], key[1]
 
-    top_left = ( row, col )
+    top_left = ( col, row )
+    bottom_right = ( col + window_size_x_, row + window_size_x_ )
 
-    bottom_right = (
-      row + window_size_x_ ,
-      col + window_size_x_ 
+    draw.rectangle(
+      ( top_left, bottom_right ),
+      outline = ROI_BOX_COLOR,
+      width = LINE_THICKNESS,
     )
 
-    for offset in np.arange( line_thickness ):
+    label = f"{index+1}"
+    label_bbox = draw.textbbox( ( 0, 0 ), label, font=font )
+    label_x = bottom_right[0] - ( label_bbox[2] - label_bbox[0] )
+    label_y = bottom_right[1] - ( label_bbox[3] - label_bbox[1] )
 
-      rr, cc = rectangle_perimeter(
-        start = (top_left[0] - offset, top_left[1] - offset),
-        end = (bottom_right[0] + offset, bottom_right[1] + offset),
-        shape = image_with_square.shape[:2],
-        clip = True,
-      )
-
-      image_with_square[rr, cc, 0] = 255 # - Red channel
-      # image_with_square[rr, cc, 1] = 0 # - Green channel
-      image_with_square[rr, cc, 1] = 215 # - Green channel
-      image_with_square[rr, cc, 2] = 0   # - Blue channel
-
-    ax.text(
-      bottom_right[1], bottom_right[0],
-      f'{index+1}',
-      fontdict=font,
-      ha='right',
-      va='bottom',
-      # color='red'
-      color='yellow'
+    draw.text(
+      ( label_x, label_y ),
+      label,
+      fill = ROI_LABEL_COLOR,
+      font = font,
     )
 
-  plt.axis('off')
-  plt.imshow( image_with_square )
-
-  plt.tight_layout(
-    pad = pad,
-    w_pad = pad,
-    h_pad = pad,
-  )
-
-  plt.subplots_adjust(
-    wspace = pad,
-    hspace = pad,
-  )
   format_window_scale_ = str(window_scale_).replace('.', '-')
-  fig.savefig(
-    f"{output_filename_}_criteria-{criteria_metric_}_window-scale-{format_window_scale_}.{OUTPUT_FORMAT}",
-    format=OUTPUT_FORMAT,
-    bbox_inches = 'tight',
-    pad_inches = pad,
-    transparent = False
+  output_path = (
+    f"{output_filename_}_criteria-{criteria_metric_}"
+    f"_window-scale-{format_window_scale_}.{OUTPUT_FORMAT.lower()}"
   )
+  canvas.save( output_path, format=OUTPUT_FORMAT )
 
-  plt.close( 'all' )
   collect()

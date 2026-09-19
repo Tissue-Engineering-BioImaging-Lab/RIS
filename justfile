@@ -174,9 +174,6 @@ build-bin:
     {{main_gui_app}}
   @echo "Built complete ✅"
 
-# Build the standalone-binary docker image (Linux server deployment only)
-docker-image: docker-image-linux
-
 # Build the docker image for Linux
 build-docker-image:
   @echo "Buiding docker-image Linux...💿"
