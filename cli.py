@@ -27,12 +27,12 @@ version = 1
 released = 0
 patched = 0
 # ==============================================================================
-__author__    = f"Guilherme Contesini dos Santos"
+__author__    = "Guilherme Contesini dos Santos"
 __copyright__ = f"Copyright (c) 2025 {__author__}"
-__license__   = f"GLPv3"
+__license__   = "GLPv3"
 __version__   = f"{released}.{patched}.{version}"
-__email__     = f"gcontesini@gmail.com"
-__status__    = f"under development"
+__email__     = "gcontesini@gmail.com"
+__status__    = "under development"
 __date__      = f"{dt.datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 
 # ==============================================================================
@@ -70,8 +70,6 @@ def thread_process( args_ ):
 
 # ==============================================================================
 def parallel_run( dataset_folders, args_dicts, output_folder ):
-
-  log = Logger.get_logger()
 
   tasks = []
   for folder in dataset_folders:

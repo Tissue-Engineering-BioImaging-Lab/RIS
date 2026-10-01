@@ -28,16 +28,15 @@ patched = 0
 released = 1
 # ==============================================================================
 from datetime import datetime
-__author__    = f"Guilherme Contesini dos Santos"
+__author__    = "Guilherme Contesini dos Santos"
 __copyright__ = f"Copyright (c) 2025 {__author__}"
-__license__   = f"GLPv3"
+__license__   = "GLPv3"
 __version__   = f"{released}.{patched}.{version}"
-__email__     = f"gcontesini@gmail.com"
-__status__    = f"under development"
+__email__     = "gcontesini@gmail.com"
+__status__    = "under development"
 __date__      = f"{datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 # ==============================================================================
 def main():
-  log = Logger.get_logger( )
   app = QApplication( argv )
   window = Auto_ROI_GUI_Window()
   window.show()

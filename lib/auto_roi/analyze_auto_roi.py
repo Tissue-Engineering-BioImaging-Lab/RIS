@@ -16,9 +16,7 @@ def analyze_auto_roi(
   
   log = Logger.get_logger( )
   log.info(f"Entering {os.path.basename(__file__)}")
-  
-  col_names = ['Position','Criteria','Mean','Window Scale' ]
-  
+
   rois_data_list = []
   
   for position, criteria_value in optimal_windows_.items():

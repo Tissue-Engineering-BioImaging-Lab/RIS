@@ -1,0 +1,22 @@
+services:
+  webapp:
+    build:
+      context: .
+      dockerfile: dockerfile/Dockerfile.webapp
+    image: saris-webapp:latest
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./input:/app/input
+      - ./output:/app/output
+
+  core:
+    build:
+      context: .
+      dockerfile: dockerfile/Dockerfile.core
+    image: saris-core:latest
+    volumes:
+      - ./input:/app/input
+      - ./output:/app/output
+    profiles:
+      - batch

@@ -1,0 +1,28 @@
+FROM python:3.14-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY dockerfile/requirements-webapp.txt ./requirements.txt
+
+RUN python -m pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+COPY lib/ ./lib/
+COPY webapp.py .
+COPY docs/art ./docs/art
+
+RUN mkdir -p /app/input /app/output /app/var/log
+
+VOLUME ["/app/input", "/app/output"]
+
+ENV AUTO_ROI_INPUT_DIR=/app/input \
+    AUTO_ROI_OUTPUT_DIR=/app/output
+
+EXPOSE 8501
+
+ENTRYPOINT ["streamlit", "run", "webapp.py", "--server.address=0.0.0.0", "--server.port=8501"]

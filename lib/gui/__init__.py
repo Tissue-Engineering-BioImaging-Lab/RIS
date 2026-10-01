@@ -15,6 +15,7 @@ __all__ = [
   "Parameter_Constants",
   "File_Constants",
   "File_Dialog_Handler",
+  "Progress_Dialog",
   "Auto_ROI_GUI_Window",
   "Style_Sheets",
   "Icon_Button",

@@ -6,11 +6,16 @@ from pathlib import Path
 from json import dump
 from numpy import (
   integer,
-  std,
   issubdtype,
   uint8,
   float32,
-  arange
+  int64,
+  arange,
+  argwhere,
+  cumsum,
+  maximum,
+  sqrt,
+  zeros,
 )
 from os.path import (
   join,
@@ -18,10 +23,70 @@ from os.path import (
   basename,
   isdir,
 )
-from skimage.util import view_as_windows 
+from skimage.util import view_as_windows
 
 # ==============================================================================
 DEFEAULT_NOISE_SD = 0.2
+# ==============================================================================
+def _windowed_noise_floor_mask(
+    image_,
+    rows_,
+    cols_,
+    window_size_x_,
+    window_size_y_,
+    noise_floor_,
+  ):
+  """
+  Vectorized population-std noise prefilter for every (row, col) window
+  start in rows_ x cols_.
+
+  Replaces calling numpy.std() once per candidate window (a python-level
+  loop over R*C windows, each an O(window_size_x_*window_size_y_)
+  reduction, with heavy re-work between overlapping windows) with a
+  summed-area table (integral image) built once in O(H*W), from which
+  every window's sum and sum-of-squares — and therefore its std — is
+  read off in O(1). Exact for uint8 input: sums stay within int64, so
+  there is no float accumulation error in the summed-area table itself.
+
+  Returns:
+    ndarray[bool] of shape (len(rows_), len(cols_)): True where the
+    window's std is >= noise_floor_ (i.e. would NOT have been skipped
+    by the original `if std(window) < noise_floor_: continue` check).
+  """
+  image_i64 = image_.astype( int64 )
+
+  sum_table = zeros(
+    ( image_.shape[0] + 1, image_.shape[1] + 1 ), dtype = int64
+  )
+  sum_table[ 1:, 1: ] = cumsum( cumsum( image_i64, axis = 0 ), axis = 1 )
+
+  sumsq_table = zeros(
+    ( image_.shape[0] + 1, image_.shape[1] + 1 ), dtype = int64
+  )
+  sumsq_table[ 1:, 1: ] = cumsum(
+    cumsum( image_i64 * image_i64, axis = 0 ), axis = 1
+  )
+
+  row_start, row_end = rows_, rows_ + window_size_x_
+  col_start, col_end = cols_, cols_ + window_size_y_
+
+  def _window_sums( table_ ):
+    return (
+      table_[ row_end[ :, None ], col_end[ None, : ] ]
+      - table_[ row_start[ :, None ], col_end[ None, : ] ]
+      - table_[ row_end[ :, None ], col_start[ None, : ] ]
+      + table_[ row_start[ :, None ], col_start[ None, : ] ]
+    )
+
+  window_area = window_size_x_ * window_size_y_
+  window_mean = _window_sums( sum_table ) / window_area
+  window_variance = maximum(
+    _window_sums( sumsq_table ) / window_area - window_mean ** 2,
+    0.0,
+  )
+  window_std = sqrt( window_variance ).astype( float32 )
+
+  return window_std >= noise_floor_
 # ==============================================================================
 # ! REFACTOR ME AS A CLASS PRETTY PLEASE                                       !
 # ! calculate_auto_roi is the constructor                                      !
@@ -47,11 +112,11 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
 
   output_folder_ = dirname( output_filename_ )
   filename = os.path.splitext( basename( output_filename_ ) )[0]
-  final_output_filename_ = os.path.splitext(join( output_folder_, filename ))[0]
+  final_output_filename = os.path.splitext(join( output_folder_, filename ))[0]
   csv_directory = join( output_folder_, 'csv' )
-  csv_output_filename_ = os.path.splitext( join( csv_directory, filename ) )[0]
+  csv_output_filename = os.path.splitext( join( csv_directory, filename ) )[0]
   rois_directory = join( output_folder_, 'rois' )
-  roi_output_filename_ = os.path.splitext( join( rois_directory, filename ) )[0]
+  roi_output_filename = os.path.splitext( join( rois_directory, filename ) )[0]
   
   Path( output_folder_ ).mkdir( parents=True, exist_ok=True )
   Path( rois_directory ).mkdir( parents=True, exist_ok=True )
@@ -97,22 +162,27 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   # ============================================================================
   # == Compute the optimal windows
   windows = view_as_windows( image_, ( window_size_x, window_size_y ) )
-  auto_rois = { }
   rows = arange(0, windows.shape[0], jump_step_x)
   cols = arange(0, windows.shape[1], jump_step_y)
-  for row in rows:
-    for col in cols:
-      window_roi = windows[ row, col ]
-      # ! THIS SHOULD BE THE SNR FILTER, ATM IT IS A SHORCUT                   !
-      # ! WHY AM I USING A SHORTCUT ? CONFOCAL FLUORESCENCE MICROSCOPY USUALLY !
-      # ! HAS SNR AROUND 10 TO 20 dB, WHICH IS CONSIDERED AN AVERAGE QUALITY   !
-      # ! IMAGE. THE IMAGES FROM OUR DATABASE SHOWS CONSISTENTLY SNR OF !-2 dB !
-      # ! THAT IS 1 MILLIONTH TIME LOWER COMPARED WITH THE AVERAGE QUALITY(BCS)!
-      # ! THAT IS REPORTED IN THE LITERATURE WITH THE SAME. THUS BY USING      !
-      # ! JUST THE STDEV I BYPASS THE LIMITATION OF THE DATA THAT WAS AVAILABLE!
-      if ( std( window_roi, ddof=0, dtype=float32 ) < DEFEAULT_NOISE_SD ): continue
-      criteria = criteria_function( window_roi )
-      auto_rois[ ( row, col ) ] = [ criteria, window_roi ]
+
+  # ! THIS SHOULD BE THE SNR FILTER, ATM IT IS A SHORCUT                     !
+  # ! WHY AM I USING A SHORTCUT ? CONFOCAL FLUORESCENCE MICROSCOPY USUALLY   !
+  # ! HAS SNR AROUND 10 TO 20 dB, WHICH IS CONSIDERED AN AVERAGE QUALITY     !
+  # ! IMAGE. THE IMAGES FROM OUR DATABASE SHOWS CONSISTENTLY SNR OF !-2 dB   !
+  # ! THAT IS 1 MILLIONTH TIME LOWER COMPARED WITH THE AVERAGE QUALITY(BCS)  !
+  # ! THAT IS REPORTED IN THE LITERATURE WITH THE SAME. THUS BY USING        !
+  # ! JUST THE STDEV I BYPASS THE LIMITATION OF THE DATA THAT WAS AVAILABLE  !
+  passes_noise_floor = _windowed_noise_floor_mask(
+    image_, rows, cols, window_size_x, window_size_y, DEFEAULT_NOISE_SD
+  )
+
+  auto_rois = { }
+  for row_index, col_index in argwhere( passes_noise_floor ):
+    row, col = rows[ row_index ], cols[ col_index ]
+    window_roi = windows[ row, col ]
+    criteria = criteria_function( window_roi )
+    auto_rois[ ( row, col ) ] = [ criteria, window_roi ]
+
   auto_rois = lib.auto_roi.remove_correlated_roi( auto_rois, rank, num_samples )
   # ============================================================================
   # == Analyze the results
@@ -120,7 +190,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
     auto_rois,
     criteria_metric,
     window_scale,
-    csv_output_filename_
+    csv_output_filename
   )
 
   # ============================================================================
@@ -130,13 +200,13 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
     optimal_windows_ = auto_rois ,
     window_size_x_ = window_size_x ,
     criteria_metric_ = criteria_metric ,
-    output_filename_ = final_output_filename_,
+    output_filename_ = final_output_filename,
     window_scale_ = window_scale
   )
   lib.image_process.save_segmented_masks(
     auto_rois,
     criteria_metric,
-    roi_output_filename_
+    roi_output_filename
   )
   # ============================================================================
   # == Save metadata and generate human readable report
@@ -166,9 +236,9 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
         }
       }
     }
-  with open( f"{final_output_filename_}_{criteria_metric}_{str(window_scale).replace(".","-")}_{jump_step}.json", "w") as file:
+  with open( f"{final_output_filename}_{criteria_metric}_{str(window_scale).replace(".","-")}_{jump_step}.json", "w") as file:
     dump( metadata, file, indent=2 )
-  lib.misc.generate_pdf( metadata, f"{final_output_filename_}.pdf" )
+  lib.misc.generate_pdf( metadata, f"{final_output_filename}.pdf" )
 
   return auto_rois
 # ==============================================================================

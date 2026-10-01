@@ -1,15 +1,17 @@
 
 from numpy import std, float32
-from lib.log import Logger
 
 UINT8_MAX = 255.0
 
 # ==============================================================================
 def calculate_contrast_classic( window_ ):
-  log = Logger.get_logger( )
-  log.debug("Entering calculate_auto_roi")
-  image_normalized = window_.astype( float32 ) / UINT8_MAX
-  contrast_classic = std( image_normalized, ddof=0, dtype=float32 )
+  """
+  std(x/255) == std(x)/255, so the std is taken directly on the raw
+  uint8 window (numpy accumulates in dtype=float32 regardless of the
+  input dtype) instead of first allocating a full float32 copy of the
+  window just to divide every pixel by 255 before reducing it.
+  """
+  contrast_classic = std( window_, ddof=0, dtype=float32 ) / UINT8_MAX
 
   return contrast_classic
 # ==============================================================================

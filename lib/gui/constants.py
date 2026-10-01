@@ -1,13 +1,23 @@
 
-from enum import Enum
+from lib.constants import (
+  Image_Modes,
+  Parameter_Constants,
+  File_Constants,
+)
 # ==============================================================================
-class Image_Modes( Enum ):
-  FLUORESCENT = "Fluorescent"
-  BRIGHTFIELD = "Brightfield"
-  DARKFIELD = "Darkfield"
+# Image_Modes, Parameter_Constants and File_Constants live in lib/constants.py
+# (no PyQt dependency) so the webfront and headless batch CLI can reuse the
+# exact same option lists/defaults without pulling in PyQt6. Re-exported
+# here so existing `from lib.gui import constants` call sites are unchanged.
+__all__ = [
+  "Image_Modes",
+  "Parameter_Constants",
+  "File_Constants",
+  "UI_Constants",
+]
 # ==============================================================================
 class UI_Constants:
-  
+
   WINDOW_TITLE = "Auto-ROI Generator"
   WINDOW_MIN_WIDTH = 800
   WINDOW_MIN_HEIGHT = 400
@@ -15,44 +25,4 @@ class UI_Constants:
   ICON_BUTTON_SIZE = 40
   LAYOUT_SPACING = 15
   BUTTON_SPACING = 10
-
-# ==============================================================================
-class Parameter_Constants:
-  
-  WINDOW_SCALE_MIN = 0.0
-  WINDOW_SCALE_MAX = 1.0
-  WINDOW_SCALE_STEP = 0.01
-  WINDOW_SCALE_DEFAULT = 0.25
-  WINDOW_SCALE_DECIMALS = 2
-  
-  NUM_SAMPLES_MIN = 1
-  NUM_SAMPLES_MAX = 100
-  NUM_SAMPLES_DEFAULT = 5
-  
-  SIGNAL_ENERGY = "signal-energy"
-  SIGNAL_ENTROPY = "signal-entropy"
-  CLASSIC_CONTRAST = "classic-contrast"
-  
-  CRITERIA_OPTIONS = [
-    SIGNAL_ENERGY,
-    SIGNAL_ENTROPY,
-    CLASSIC_CONTRAST,
-  ]
-  
-  RANK_HIHEST = "highest"
-  RANK_LOWEST = "lowest"
-  RANK_RANDOM = "random"
-  
-  RANK_OPTIONS = [
-    RANK_HIHEST,
-    RANK_LOWEST,
-    RANK_RANDOM
-  ]
-# ==============================================================================
-class File_Constants:
-  
-  IMAGE_FILTER = "Image Files (*.png *.jpg *.jpeg *.tiff, *tiffile, *.tif, *.nd2, *.vsi, *.PNG *.JPG *.JPEG *.TIFF *.TIF *.ND2 *.VSI)"
-  VALID_IMAGE_FORMATS = ["png", "jpg", "jpeg", "tiff", "tif", "tiffile", "nd2", "vsi"]
-  NO_FILE_SELECTED = "No folder selected"
-  NO_FOLDER_SELECTED = "No folder selected"
 # ==============================================================================

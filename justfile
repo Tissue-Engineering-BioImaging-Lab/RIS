@@ -16,70 +16,23 @@ backup_project_dir := "var/backup/project"
 main_file_1 := "auto_roi_criteria_v_dataset.py"
 main_file_2 := "auto_roi_criteria_v_window_size.py"
 main_gui_app := "gui.py"
+main_cli_app := "cli.py"
 main_bin := "bin"
 
 icon := "art/icon/teb_icon.ico"
 
-dockerfile-linux := "Dockerfile.linux"
-dockerfile-maxosx := "Dockerfile.macosx"
-dockerfile-windows := "Dockerfile.windows"
+dockerfile-linux := "Dockerfile"
 
 platform-linux := "linux/amd64"
-platform-macosx := "darwin/amd64"
-platform-windows := "windows/amd64"
 
-# Show all the setup scripts in justfile
-just:
-  @just --list
-
-# Show all the setup scripts in justfile
-help:
-  @just --list
-
-# Reinstall project from scratch
-restart-project:
-  @echo "Reinstalling Project...💿"
-  @just clean-data
-  @rm -rf "{{venv_dir}}"
-  @just install
-  @echo "Reinstalled Project ✅"
-
-# Clean up data simulation directory
-clean-data:
-  @echo "Cleaning {{results_dir}} directory...💿"
-  @if [ -d "{{results_dir}}" ]; then rm -rf {{results_dir}}/*; fi
-  @echo "Clean Project ✅"
-
+# ==============================================================================
+# = Development Recipies
+# ==============================================================================
 # Clean up /var/log directory
 clean-log:
   @echo "Cleaning {{results_dir}} directory...💿"
   @if [ -d "{{varlog}}" ]; then rm -rf {{varlog}}/*; fi
   @echo "Clean Project ✅"
-
-# Ensure uv is installed, or install it via the official standalone script
-ensure-uv:
-  @if ! command -v uv >/dev/null 2>&1; then \
-    echo "uv not found. Installing uv... ⚙️"; \
-    curl -LsSf https://astral.sh/uv/install.sh | sh; \
-    echo "uv installed successfully!"; \
-    echo "⚠️ Note: You may need to restart your terminal or source your profile if 'uv' isn't recognized immediately."; \
-  else \
-    echo "uv is already installed. ✅"; \
-  fi
-
-# Update your install recipe to depend on ensure-uv
-install: ensure-uv
-  @echo "Synchronizing project dependencies...💿"
-  @if [ -f "pyproject.toml" ]; then \
-    uv sync; \
-  elif [ -f "requirements.txt" ]; then \
-    echo "Found requirements.txt. Creating environment and initializing uv project...⚙️"; \
-    uv init --app && uv add -r requirements.txt && uv sync; \
-  else \
-    echo "❌ Error: Neither pyproject.toml nor requirements.txt was found."; \
-    exit 1; \
-  fi
-  @echo "Environment synced and ready ✅"
 
 # Add a Python package (Usage: just add <package_name>)
 add module:
@@ -93,15 +46,9 @@ remove module:
   @uv remove {{module}}
   @echo "{{module}} removed and environment updated ✅"
 
-# Start the main GUI software
-start:
-  @uv run {{main_gui_app}}
-
-# Simple runtime of a module (Usage: just run <script.py>)
-run module:
-  @echo "Running {{module}}...💿"
-  @time uv run python {{module}}
-  @echo "Finished ...✅"
+# Run the pytest suite with coverage over lib/
+test:
+  @uv run pytest --cov=lib --cov-report=term-missing -v
 
 # Run a module or package in debug mode
 debug module:
@@ -141,7 +88,78 @@ backup-results:
   @mv results_backup_$(whoami)_$(date +%Y-%m-%d).zip {{backup_results_dir}}
   @echo "Backed up complete ✅"
 
-# Build standalone software
+# ==============================================================================
+# = Execution Recipies
+# ==============================================================================
+# Show all the setup scripts in justfile
+just:
+  @just --list
+
+# Show all the setup scripts in justfile
+help:
+  @just --list
+
+# Reinstall project from scratch
+restart-project:
+  @echo "Reinstalling Project...💿"
+  @just clean-data
+  @rm -rf "{{venv_dir}}"
+  @just install
+  @echo "Reinstalled Project ✅"
+
+# Clean up data simulation directory
+clean-data:
+  @echo "Cleaning {{results_dir}} directory...💿"
+  @if [ -d "{{results_dir}}" ]; then rm -rf {{results_dir}}/*; fi
+  @echo "Clean Project ✅"
+
+# Ensure uv is installed, or install it via the official standalone script
+ensure-uv:
+  @if ! command -v uv >/dev/null 2>&1; then \
+    echo "uv not found. Installing uv... ⚙️"; \
+    curl -LsSf https://astral.sh/uv/install.sh | sh; \
+    echo "uv installed successfully!"; \
+    echo "⚠️ Note: You may need to restart your terminal or source your profile if 'uv' isn't recognized immediately."; \
+  else \
+    echo "uv is already installed. ✅"; \
+  fi
+
+# Update your install recipe to depend on ensure-uv
+install: ensure-uv
+  @echo "Synchronizing project dependencies...💿"
+  @if [ -f "pyproject.toml" ]; then \
+    uv sync; \
+  elif [ -f "requirements.txt" ]; then \
+    echo "Found requirements.txt. Creating environment and initializing uv project...⚙️"; \
+    uv init --app && uv add -r requirements.txt && uv sync; \
+  else \
+    echo "❌ Error: Neither pyproject.toml nor requirements.txt was found."; \
+    exit 1; \
+  fi
+  @echo "Environment synced and ready ✅"
+
+# Start the main GUI software (PyQt6 desktop app)
+start-gui:
+  @uv run {{main_gui_app}}
+
+# Start the Streamlit webfront (same computation, browser UI)
+start-web:
+  @uv run streamlit run webapp.py
+
+# Start the main CLI software
+start-clit:
+  @uv run {{main_cli_app}}
+
+# Simple runtime of a module (Usage: just run <script.py>)
+run module:
+  @echo "Running {{module}}...💿"
+  @time uv run python {{module}}
+  @echo "Finished ...✅"
+
+# =============================================================================
+# = Deployment Recipies
+# =============================================================================
+# Build binary standalone software
 build-bin:
   @echo "Building Binary Linux (direct method)...💿"
   @time uv run pyinstaller --onefile \
@@ -156,44 +174,52 @@ build-bin:
     {{main_gui_app}}
   @echo "Built complete ✅"
 
-# Run all images `just docker-image -j 3`
-docker-image: docker-image-linux docker-image-mac docker-image-windows
-
 # Build the docker image for Linux
-docker-image-linux:
+build-docker-image:
   @echo "Buiding docker-image Linux...💿"
   @docker build -f Dockerfile.linux -t {{main_bin}}:linux .
   @docker save -o {{main_bin}}-linux.zip {{main_bin}}:linux
   @echo "Built complete ✅"
 
-# Build the docker image for Mac-OSX
-docker-image-mac:
-  @echo "Buiding docker-image Mac...💿"
-  @docker build -f Dockerfile.mac -t {{main_bin}}:mac .
-  @docker save -o {{main_bin}}-mac.zip {{main_bin}}:mac
-  @echo "Built complete ✅"
-
-# Build the docker image for Windows
-docker-image-windows:
-  @echo "Buiding docker-image Windows...💿"
-  @docker build -f Dockerfile.windows -t {{main_bin}}:windows .
-  @docker save -o {{main_bin}}-windows.zip {{main_bin}}:windows
-  @echo "Built complete ✅"
-
 # Run the container for linux
-docker-run-linux:
+run-docker-image:
   @echo "Running docker-image Linux...💿"
   @docker run -v $(pwd)/output:/build {{main_bin}}:linux
   @echo "End of Container ✅"
 
-# Run the container for Mac-OSX
-docker-run-mac:
-  @echo "Running docker-image Mac...💿"
-  @docker run -v $(pwd)/output:/build {{main_bin}}:mac
+# Build both the webfront and core-computation images
+docker-build-all: docker-build-webapp docker-build-core
+
+# Build the Streamlit webfront image
+docker-build-webapp:
+  @echo "Building saris-webapp docker image...💿"
+  @docker build -f dockerfile/Dockerfile.webapp -t saris-webapp:latest .
+  @echo "Built complete ✅"
+
+# Build the headless core-computation (batch auto-roi) image
+docker-build-core:
+  @echo "Building saris-core docker image...💿"
+  @docker build -f dockerfile/Dockerfile.core -t saris-core:latest .
+  @echo "Built complete ✅"
+
+# Run the webfront container, mounting ./input and ./output, on :8501
+docker-run-webapp:
+  @mkdir -p input output
+  @echo "Running saris-webapp on http://localhost:8501 ...💿"
+  @docker run --rm -p 8501:8501 -v $(pwd)/input:/app/input -v $(pwd)/output:/app/output saris-webapp:latest
+
+# Run the core-computation container once over ./input -> ./output
+docker-run-core *args:
+  @mkdir -p input output
+  @echo "Running saris-core batch job...💿"
+  @docker run --rm -v $(pwd)/input:/app/input -v $(pwd)/output:/app/output saris-core:latest {{args}}
   @echo "End of Container ✅"
 
-# Run the container for Windows
-docker-run-windows:
-  @echo "Running docker-image Windows...💿"
-  @docker run -v $(pwd)/output:/build {{main_bin}}:windows
-  @echo "End of Container ✅"
+# Build both images then bring the webfront up in the background via compose
+deploy: docker-build-all
+  @docker compose up -d webapp
+  @echo "Webfront deployed at http://localhost:8501 ✅"
+
+# Stop and remove the compose-managed containers
+undeploy:
+  @docker compose down

@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 WORKDIR /app
 
@@ -7,7 +7,12 @@ COPY lib/ ./lib/
 COPY gui.py .
 COPY ./doc/art/icon ./doc/art/icon
 
-# Install dependencies (fewer needed on macOS base)
+RUN apt-get update && apt-get install -y \
+    libgl1 \
+    libglib2.0-0 \
+    binutils \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN python -m pip install --upgrade pip && \
     pip install -r requirements.txt && \
     pip install pyinstaller
@@ -15,7 +20,7 @@ RUN python -m pip install --upgrade pip && \
 RUN pyinstaller \
     --onefile \
     --windowed \
-    --name=auto-roi_macOS \
+    --name=auto-roi_Linux \
     --add-data="doc/art/icon:doc/art/icon" \
     --hidden-import=numpy.core._multiarray_umath \
     --hidden-import=numpy._core._multiarray_umath \

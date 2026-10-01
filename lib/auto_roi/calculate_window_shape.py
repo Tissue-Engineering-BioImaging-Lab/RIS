@@ -6,13 +6,15 @@ def calculate_window_shape( image_ , scale_=0.25, jump_=0.02 ):
   '''
     Returns the optimal window size and jump step
   '''
+  
   log = Logger.get_logger( )
   log.debug(f"Entering {basename(__file__)}")
   scale_x = scale_
   scale_y = scale_
   
-  size_x = int( round( scale_x * image_.shape[0] ) )
-  size_y = int( round( scale_y * image_.shape[1] ) )
+  square_shape = min( image_.shape )
+  size_x = int( round( scale_x * square_shape ) )
+  size_y = int( round( scale_y * square_shape ) )
 
   window_size = (
     size_x,
