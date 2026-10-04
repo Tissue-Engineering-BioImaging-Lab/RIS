@@ -17,6 +17,8 @@ from .calculate_glcm_contrast import calculate_glcm_contrast
 from .calculate_glcm_energy import calculate_glcm_energy
 from .calculate_glcm_entropy import calculate_glcm_entropy
 from .calculate_glcm_homogeneity import calculate_glcm_homogeneity
+from .get_criteria_function import get_criteria_function
+from .is_window_above_noise_floor import is_window_above_noise_floor
 
 __all__ = [
   "analyze_auto_roi",
@@ -32,6 +34,8 @@ __all__ = [
   "calculate_glcm_energy",
   "calculate_glcm_entropy",
   "calculate_glcm_homogeneity",
+  "get_criteria_function",
+  "is_window_above_noise_floor",
   "intercept",
   "remove_correlated_roi",
   "plot_rois_location",

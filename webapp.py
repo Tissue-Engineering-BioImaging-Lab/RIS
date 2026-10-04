@@ -168,6 +168,15 @@ imaging_mode = st.radio(
   horizontal = True,
 )
 
+SARIS_MODE_LABELS = { "SARIS-classic": Parameter_Constants.SARIS_MODE_CLASSIC, "SARIS-AI-mode": Parameter_Constants.SARIS_MODE_AI }
+
+saris_mode_label = st.radio(
+  "SARIS Mode",
+  tuple( SARIS_MODE_LABELS.keys() ),
+  horizontal = True,
+)
+saris_mode = SARIS_MODE_LABELS[ saris_mode_label ]
+
 col_left, col_right = st.columns( 2 )
 
 with col_left:
@@ -195,6 +204,7 @@ params = {
   "number_samples": int( number_samples ),
   "rank": rank,
   "imaging_mode": imaging_mode,
+  "saris_mode": saris_mode,
 }
 
 # ------------------------------------------------------------------- start

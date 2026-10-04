@@ -54,7 +54,6 @@ results/
 # Files
 *.pdf
 *.csv
-*.yaml
 *.json
 
 # Images
@@ -64,3 +63,6 @@ results/
 *.tiff
 *.tif
 *.jpg
+
+# Caching
+*cache*

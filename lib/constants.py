@@ -37,6 +37,22 @@ class Parameter_Constants:
     RANK_LOWEST,
     RANK_RANDOM
   ]
+
+  SARIS_MODE_CLASSIC = "classic"
+  SARIS_MODE_AI = "ai-mode"
+
+  SARIS_MODE_OPTIONS = [
+    SARIS_MODE_CLASSIC,
+    SARIS_MODE_AI,
+  ]
+
+  SARIS_MODE_DEFAULT = SARIS_MODE_CLASSIC
+# ==============================================================================
+# AI-mode's segmentation model type, segmentation mode, and minimum segment
+# area are not user-configurable - fixed in-code constants, not exposed on
+# any facade. See lib/ai_mode/load_segmentation_model.py's DEFAULT_MODEL_TYPE
+# / DEFAULT_SEGMENTATION_MODE and lib/ai_mode/calculate_segment_centroids.py's
+# DEFAULT_MIN_AREA.
 # ==============================================================================
 class File_Constants:
 

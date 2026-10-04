@@ -3,7 +3,6 @@ import os as os
 import lib as lib
 from lib.log import Logger
 from pathlib import Path
-from json import dump
 from numpy import (
   integer,
   issubdtype,
@@ -133,25 +132,9 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   imaging_mode = str( arg_.get( "mode", "fluorescent" ) )
   rank = str( arg_.get("rank", "lowest" ) ).lower()
   # ============================================================================
-  # == Select the criteria
-  hashmap_arg_to_function = {
-    # "glcm-homogenity" : calculate_glcm_homogenity,
-    # "glcm-energy" : calculate_glcm_energy,
-    # "glcm-entropy" : calculate_glcm_entropy,
-    # "glcm-contrast" :  calculate_glcm_contrast,
-    "signal-energy" : lib.auto_roi.calculate_image_energy,
-    "signal-entropy" : lib.auto_roi.calculate_image_entropy,
-    "signal-snr" : lib.auto_roi.calculate_image_snr,
-    "classic-contrast" : lib.auto_roi.calculate_contrast_classic,
-    # ** In case you forget again the classical constrast is the variance.
-    # ** You keep forgeting that the variance is not being represented here,
-    # ** but it is in the contrast.
-    # ** And the energy is the mean of the power of the total signal.
-  }
-  criteria_function = hashmap_arg_to_function.get(
-    criteria_metric,
-    lib.auto_roi.calculate_contrast_classic
-  )
+  # == Select the criteria - shared with lib.ai_mode via get_criteria_function,
+  # == so both engines score candidate windows with the exact same mapping.
+  criteria_function = lib.auto_roi.get_criteria_function( criteria_metric )
   # ============================================================================
   # == Calculate optimal Window Size
   # ! In case we find out a way to calculate the best optimal window size.
@@ -236,9 +219,12 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
         }
       }
     }
-  with open( f"{final_output_filename}_{criteria_metric}_{str(window_scale).replace(".","-")}_{jump_step}.json", "w") as file:
-    dump( metadata, file, indent=2 )
-  lib.misc.generate_pdf( metadata, f"{final_output_filename}.pdf" )
+  lib.misc.save_roi_metadata(
+    metadata,
+    f"{final_output_filename}_{criteria_metric}_{str(window_scale).replace(".","-")}_{jump_step}.json",
+    f"{final_output_filename}.csv",
+    f"{final_output_filename}.pdf",
+  )
 
   return auto_rois
 # ==============================================================================

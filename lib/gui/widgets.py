@@ -54,7 +54,8 @@ class Parameters_Widget( QWidget ):
   # >> Build the Parameter Widget as a single block Widget
   def __init__( self, parent_ = None ):
     super().__init__( parent_ )
-    self.imaging_mode = "Brightfield"  
+    self.imaging_mode = "Brightfield"
+    self.saris_mode = constants.Parameter_Constants.SARIS_MODE_DEFAULT
     self.init_ui()
   # ============================================================================
   def init_ui( self ):
@@ -65,6 +66,10 @@ class Parameters_Widget( QWidget ):
     self.imaging_mode_widget = Imaging_Mode_Widget()
     self.imaging_mode_widget.mode_changed.connect( self.set_imaging_mode )
     layout.addWidget( self.imaging_mode_widget )
+
+    self.saris_mode_widget = Saris_Mode_Widget()
+    self.saris_mode_widget.mode_changed.connect( self.set_saris_mode )
+    layout.addWidget( self.saris_mode_widget )
 
     params_group = QGroupBox( "Parameters" )
     params_layout = QFormLayout()
@@ -100,6 +105,9 @@ class Parameters_Widget( QWidget ):
   # ============================================================================
   def set_imaging_mode( self, mode_ ):
     self.imaging_mode = mode_
+  # ============================================================================
+  def set_saris_mode( self, mode_ ):
+    self.saris_mode = mode_
   # ===========================================================================
   def get_parameters( self ):
     return {
@@ -107,7 +115,8 @@ class Parameters_Widget( QWidget ):
       'window_scale': self.window_scale_spin.value(),
       'number_samples': self.num_samples_spin.value(),
       'rank': self.rank_combo.currentText(),
-      'imaging_mode': self.imaging_mode
+      'imaging_mode': self.imaging_mode,
+      'saris_mode': self.saris_mode,
     }
 #===============================================================================
 class Icon_Button( QPushButton ):
@@ -173,7 +182,7 @@ class Imaging_Mode_Widget( QWidget ):
       self.mode_changed.emit( "Fluorescent" )
   # ============================================================================
   def get_selected_mode( self ):
-    
+
     if self.brightfield_radio.isChecked():
       return "Brightfield"
 
@@ -182,6 +191,61 @@ class Imaging_Mode_Widget( QWidget ):
 
     elif self.fluorescent_radio.isChecked():
       return "Fluorescent"
+
+    return None
+# ==============================================================================
+class Saris_Mode_Widget( QWidget ):
+  # >> Select between the sliding-window (classic) and segmentation-guided
+  # >> (AI) ROI-selection engines, as a circular-options group just like
+  # >> Imaging_Mode_Widget.
+  mode_changed = pyqtSignal( str )
+
+  def __init__( self, parent_ = None ):
+    super().__init__( parent_ )
+    self.init_ui()
+  # ============================================================================
+  def init_ui( self ):
+    layout = QVBoxLayout()
+    layout.setContentsMargins( 0, 0, 0, 0 )
+    self.setLayout( layout )
+
+    mode_group = QGroupBox( "SARIS Mode" )
+    mode_layout = QVBoxLayout()
+    mode_group.setLayout( mode_layout )
+
+    self.button_group = QButtonGroup( self )
+
+    self.classic_radio = QRadioButton( "SARIS-classic" )
+    self.ai_mode_radio = QRadioButton( "SARIS-AI-mode" )
+
+    self.button_group.addButton( self.classic_radio )
+    self.button_group.addButton( self.ai_mode_radio )
+
+    self.classic_radio.setChecked( True )
+
+    mode_layout.addWidget( self.classic_radio )
+    mode_layout.addWidget( self.ai_mode_radio )
+
+    layout.addWidget( mode_group )
+
+    self.classic_radio.toggled.connect( self.on_mode_changed )
+    self.ai_mode_radio.toggled.connect( self.on_mode_changed )
+  # ============================================================================
+  def on_mode_changed( self ):
+
+    if self.classic_radio.isChecked():
+      self.mode_changed.emit( constants.Parameter_Constants.SARIS_MODE_CLASSIC )
+
+    elif self.ai_mode_radio.isChecked():
+      self.mode_changed.emit( constants.Parameter_Constants.SARIS_MODE_AI )
+  # ============================================================================
+  def get_selected_mode( self ):
+
+    if self.classic_radio.isChecked():
+      return constants.Parameter_Constants.SARIS_MODE_CLASSIC
+
+    elif self.ai_mode_radio.isChecked():
+      return constants.Parameter_Constants.SARIS_MODE_AI
 
     return None
 # ==============================================================================

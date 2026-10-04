@@ -50,6 +50,11 @@ remove module:
 test:
   @uv run pytest --cov=lib --cov-report=term-missing -v
 
+# Run the slow AI-mode suite: real micro-sam checkpoint download + inference,
+# plus the classic-vs-ai-mode performance/score benchmark (results/benchmark/)
+test-ai-mode:
+  @uv run pytest -m "slow" -v -s
+
 # Run a module or package in debug mode
 debug module:
   @echo "Running {{module}}...💿"
@@ -113,30 +118,8 @@ clean-data:
   @if [ -d "{{results_dir}}" ]; then rm -rf {{results_dir}}/*; fi
   @echo "Clean Project ✅"
 
-# Ensure uv is installed, or install it via the official standalone script
-ensure-uv:
-  @if ! command -v uv >/dev/null 2>&1; then \
-    echo "uv not found. Installing uv... ⚙️"; \
-    curl -LsSf https://astral.sh/uv/install.sh | sh; \
-    echo "uv installed successfully!"; \
-    echo "⚠️ Note: You may need to restart your terminal or source your profile if 'uv' isn't recognized immediately."; \
-  else \
-    echo "uv is already installed. ✅"; \
-  fi
-
-# Update your install recipe to depend on ensure-uv
-install: ensure-uv
-  @echo "Synchronizing project dependencies...💿"
-  @if [ -f "pyproject.toml" ]; then \
-    uv sync; \
-  elif [ -f "requirements.txt" ]; then \
-    echo "Found requirements.txt. Creating environment and initializing uv project...⚙️"; \
-    uv init --app && uv add -r requirements.txt && uv sync; \
-  else \
-    echo "❌ Error: Neither pyproject.toml nor requirements.txt was found."; \
-    exit 1; \
-  fi
-  @echo "Environment synced and ready ✅"
+# Bootstrap required tooling (just/docker/uv) then synchronize project deps
+install: install_justfile install_docker install_uv install_project
 
 # Start the main GUI software (PyQt6 desktop app)
 start-gui:
@@ -147,7 +130,7 @@ start-web:
   @uv run streamlit run webapp.py
 
 # Start the main CLI software
-start-clit:
+start-cli:
   @uv run {{main_cli_app}}
 
 # Simple runtime of a module (Usage: just run <script.py>)
@@ -223,3 +206,77 @@ deploy: docker-build-all
 # Stop and remove the compose-managed containers
 undeploy:
   @docker compose down
+
+# =============================================================================
+# = Installation
+# =============================================================================
+
+# Caveat worth knowing, not glossed over: install_justfile checks for and
+# installs `just` itself - but you need `just` already on PATH to run any
+# recipe in this file at all, including this one. It exists for chained
+# completeness (e.g. re-running `just install` on a system that has an
+# older/partial `just`) and for anyone copying this recipe's command
+# directly, not as a true zero-`just` bootstrap - a brand new system still
+# needs `just` installed by hand (or via the equivalent curl command below)
+# before `just install` can run for the first time.
+
+# Ensure `just` is installed (see the caveat above), or install it via curl
+install_justfile:
+  @if ! command -v just >/dev/null 2>&1; then \
+    echo "just not found. Installing just... ⚙️"; \
+    curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to ~/.local/bin; \
+    echo "just installed successfully!"; \
+    echo "⚠️ Note: You may need to restart your terminal or source your profile if 'just' isn't recognized immediately."; \
+  else \
+    echo "just is already installed. ✅"; \
+  fi
+
+# Ensure Docker is installed (full system install via get.docker.com; needs sudo)
+install_docker:
+  @if ! command -v docker >/dev/null 2>&1; then \
+    echo "docker not found. Installing docker... ⚙️"; \
+    curl -fsSL https://get.docker.com -o /tmp/get-docker.sh; \
+    sh /tmp/get-docker.sh; \
+    rm -f /tmp/get-docker.sh; \
+    echo "docker installed successfully!"; \
+    echo "⚠️ Note: you may need to log out/in (or run 'newgrp docker') before your user can run docker without sudo."; \
+  else \
+    echo "docker is already installed. ✅"; \
+  fi
+
+# Ensure uv is installed, or install it via the official standalone script
+install_uv:
+  @if ! command -v uv >/dev/null 2>&1; then \
+    echo "uv not found. Installing uv... ⚙️"; \
+    curl -LsSf https://astral.sh/uv/install.sh | sh; \
+    echo "uv installed successfully!"; \
+    echo "⚠️ Note: You may need to restart your terminal or source your profile if 'uv' isn't recognized immediately."; \
+  else \
+    echo "uv is already installed. ✅"; \
+  fi
+
+# Synchronize the project's own Python dependencies (the actual install step)
+install_project:
+  @if ! command -v just >/dev/null 2>&1; then \
+    echo "❌ Error: 'just' is not installed. Run 'just install_justfile' first."; \
+    exit 1; \
+  fi
+  @if ! command -v docker >/dev/null 2>&1; then \
+    echo "❌ Error: 'docker' is not installed. Run 'just install_docker' first."; \
+    exit 1; \
+  fi
+  @if ! command -v uv >/dev/null 2>&1; then \
+    echo "❌ Error: 'uv' is not installed. Run 'just install_uv' first."; \
+    exit 1; \
+  fi
+  @echo "Synchronizing project dependencies...💿"
+  @if [ -f "pyproject.toml" ]; then \
+    uv sync; \
+  elif [ -f "requirements.txt" ]; then \
+    echo "Found requirements.txt. Creating environment and initializing uv project...⚙️"; \
+    uv init --app && uv add -r requirements.txt && uv sync; \
+  else \
+    echo "❌ Error: Neither pyproject.toml nor requirements.txt was found."; \
+    exit 1; \
+  fi
+  @echo "Environment synced and ready ✅"
