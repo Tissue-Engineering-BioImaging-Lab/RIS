@@ -19,8 +19,9 @@ from .calculate_glcm_entropy import calculate_glcm_entropy
 from .calculate_glcm_homogeneity import calculate_glcm_homogeneity
 from .get_criteria_function import get_criteria_function
 from .is_window_above_noise_floor import is_window_above_noise_floor
+from .window_noise_criteria import window_noise_criteria
 
-__all__ = [
+__all__: list[str] = [
   "analyze_auto_roi",
   "calculate_auto_roi",
   "are_correlated_pearson",
@@ -40,4 +41,5 @@ __all__ = [
   "remove_correlated_roi",
   "plot_rois_location",
   "auto_roi",
+  "window_noise_criteria",
 ]

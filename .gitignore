@@ -66,3 +66,4 @@ results/
 
 # Caching
 *cache*
+*.remember*

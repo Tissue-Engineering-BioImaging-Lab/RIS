@@ -12,9 +12,8 @@ def calculate_window_shape( image_ , scale_=0.25, jump_=0.02 ):
   scale_x = scale_
   scale_y = scale_
   
-  square_shape = min( image_.shape )
-  size_x = int( round( scale_x * square_shape ) )
-  size_y = int( round( scale_y * square_shape ) )
+  size_x = int( round( scale_x * image_.shape[0] ) )
+  size_y = int( round( scale_y * image_.shape[1] ) )
 
   window_size = (
     size_x,
