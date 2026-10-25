@@ -67,3 +67,5 @@ results/
 # Caching
 *cache*
 *.remember*
+.resume
+.tasks

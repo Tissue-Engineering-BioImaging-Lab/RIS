@@ -4,25 +4,26 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
 # -- Project information -----------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
-
-project = "TEB's Auto-ROI Selection"
-copyright = '2025, Guilherme Contesini dos Santos'
-author = 'Guilherme Contesini dos Santos'
-release = '2.0.5'
+project = "SARIS - Scale-Aware Region Identification System"
+copyright = "2025, Guilherme Contesini dos Santos"
+author = "Guilherme Contesini dos Santos"
+release = "0.1.0"
 
 # -- General configuration ---------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
-
-extensions = ['sphinx.ext.githubpages']
-html_theme = "sphinx_rtd_theme"
-html_logo = '_static/contesini_logo.ico'
-templates_path = ['_templates']
+extensions = [
+  "sphinx.ext.mathjax",
+  "sphinx.ext.githubpages",
+]
+templates_path = ["_templates"]
 exclude_patterns = []
-
+numfig = True
+nitpicky = True
 
 # -- Options for HTML output -------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
-
-html_theme = 'alabaster'
-html_static_path = ['_static']
+html_theme = "sphinx_rtd_theme"
+html_static_path = ["_static"]
+html_logo = "_static/contesini_logo.ico"
+html_theme_options = {
+  "navigation_depth": 3,
+  "collapse_navigation": False,
+}

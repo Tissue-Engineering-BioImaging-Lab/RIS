@@ -17,6 +17,7 @@ from skimage.util import view_as_windows
 # ! hashmap_arg_to_function and main loop should be in the main method         !
 # ==============================================================================
 def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
+  
   log = Logger.get_logger( )
   log.debug("Entering calculate_auto_roi")
   
