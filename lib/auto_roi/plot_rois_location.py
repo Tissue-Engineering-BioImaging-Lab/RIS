@@ -18,6 +18,7 @@ def plot_rois_location(
     criteria_metric_,
     output_filename_,
     window_scale_,
+    file_tag_ = "",
   ):
   """
   Draw the optimal windows as ROI boxes with their rank label and save a
@@ -79,9 +80,10 @@ def plot_rois_location(
     )
 
   format_window_scale_ = str(window_scale_).replace('.', '-')
+  file_suffix = f"_{file_tag_}" if file_tag_ else ""
   output_path = (
     f"{output_filename_}_criteria-{criteria_metric_}"
-    f"_window-scale-{format_window_scale_}.{OUTPUT_FORMAT.lower()}"
+    f"_window-scale-{format_window_scale_}{file_suffix}.{OUTPUT_FORMAT.lower()}"
   )
   canvas.save( output_path, format=OUTPUT_FORMAT )
 

@@ -14,6 +14,12 @@ class Parameter_Constants:
   WINDOW_SCALE_DEFAULT = 0.25
   WINDOW_SCALE_DECIMALS = 2
 
+  JUMP_STEP_MIN = 0.01
+  JUMP_STEP_MAX = 1.0
+  JUMP_STEP_STEP = 0.01
+  JUMP_STEP_DEFAULT = 0.02
+  JUMP_STEP_DECIMALS = 2
+
   NUM_SAMPLES_MIN = 1
   NUM_SAMPLES_MAX = 100
   NUM_SAMPLES_DEFAULT = 5
@@ -47,6 +53,9 @@ class Parameter_Constants:
   ]
 
   RIS_MODE_DEFAULT = RIS_MODE_CLASSIC
+
+  RIS_FILE_TAG_CLASSIC = "ris-classic"
+  RIS_FILE_TAG_AI = "ris-ai"
 # ==============================================================================
 # AI-mode's segmentation model type, segmentation mode, and minimum segment
 # area are not user-configurable - fixed in-code constants, not exposed on

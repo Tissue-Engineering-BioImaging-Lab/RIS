@@ -3,6 +3,7 @@ import os as os
 import lib as lib
 import numpy as np
 from lib.log import Logger
+from lib.constants import Parameter_Constants
 from pathlib import Path
 from lib.auto_roi.window_noise_criteria import window_noise_criteria
 from skimage.util import view_as_windows
@@ -35,6 +36,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   filename = os.path.splitext(
     os.path.basename( output_filename_ ) 
   )[0]
+  file_tag = Parameter_Constants.RIS_FILE_TAG_CLASSIC
   final_output_filename = os.path.splitext(
     os.path.join( output_folder_, filename )
   )[0]
@@ -74,7 +76,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   jump_step_x, jump_step_y = jump_step[ 0 ], jump_step[ 1 ]
   # ============================================================================
   # == Compute the optimal windows
-  windows = view_as_windows( image_, ( window_size_x, window_size_y ), jump_step_x )
+  windows = view_as_windows( image_, ( window_size_x, window_size_y ) )
   rows = np.arange(0, windows.shape[0], jump_step_x)
   cols = np.arange(0, windows.shape[1], jump_step_y)
 
@@ -103,7 +105,8 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
     auto_rois,
     criteria_metric,
     window_scale,
-    csv_output_filename
+    csv_output_filename,
+    file_tag
   )
 
   # ============================================================================
@@ -114,12 +117,14 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
     window_size_x_ = window_size_x ,
     criteria_metric_ = criteria_metric ,
     output_filename_ = final_output_filename,
-    window_scale_ = window_scale
+    window_scale_ = window_scale,
+    file_tag_ = file_tag
   )
   lib.image_process.save_segmented_masks(
     auto_rois,
     criteria_metric,
-    roi_output_filename
+    roi_output_filename,
+    file_tag
   )
   # ============================================================================
   # == Save metadata and generate human readable report
@@ -151,9 +156,9 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
     }
   lib.misc.save_roi_metadata(
     metadata,
-    f"{final_output_filename}_{criteria_metric}_{str(window_scale).replace(".","-")}_{jump_step}.json",
-    f"{final_output_filename}.csv",
-    f"{final_output_filename}.pdf",
+    f"{final_output_filename}_{criteria_metric}_{str(window_scale).replace(".","-")}_{jump_step}_{file_tag}.json",
+    f"{final_output_filename}_{file_tag}.csv",
+    f"{final_output_filename}_{file_tag}.pdf",
   )
 
   return auto_rois

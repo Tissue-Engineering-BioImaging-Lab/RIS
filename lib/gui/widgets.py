@@ -109,6 +109,20 @@ class Parameters_Widget( QWidget ):
     self.window_scale_spin.setFixedWidth( FIELD_WIDTH )
     params_layout.addRow( "Window Scale:", self.window_scale_spin )
 
+    self.jump_step_spin = QDoubleSpinBox()
+    self.jump_step_spin.setRange(
+      constants.Parameter_Constants.JUMP_STEP_MIN,
+      constants.Parameter_Constants.JUMP_STEP_MAX
+    )
+    self.jump_step_spin.setSingleStep( constants.Parameter_Constants.JUMP_STEP_STEP )
+    self.jump_step_spin.setDecimals( constants.Parameter_Constants.JUMP_STEP_DECIMALS )
+    self.jump_step_spin.setValue( constants.Parameter_Constants.JUMP_STEP_DEFAULT )
+    self.jump_step_spin.setFixedWidth( FIELD_WIDTH )
+    self.jump_step_spin.setToolTip(
+      "Sliding-window stride as a fraction of the window side"
+    )
+    params_layout.addRow( "Jump Step:", self.jump_step_spin )
+
     self.num_samples_spin = QSpinBox()
     self.num_samples_spin.setRange(
       constants.Parameter_Constants.NUM_SAMPLES_MIN,
@@ -132,6 +146,7 @@ class Parameters_Widget( QWidget ):
     return {
       'criteria': self.criteria_combo.currentText(),
       'window_scale': self.window_scale_spin.value(),
+      'jump_step': self.jump_step_spin.value(),
       'number_samples': self.num_samples_spin.value(),
       'rank': self.rank_combo.currentText(),
       'imaging_mode': self.imaging_mode_combo.currentText(),

@@ -11,7 +11,8 @@ def analyze_auto_roi(
     optimal_windows_,
     criteria_metric_,
     window_scale_,
-    output_filename_
+    output_filename_,
+    file_tag_ = ""
   ):
   
   log = Logger.get_logger( )
@@ -36,10 +37,11 @@ def analyze_auto_roi(
   )
   
   label_window_scale = f"{window_scale_:.2f}".replace( ".", "-" )
+  file_suffix = f"_{file_tag_}" if file_tag_ else ""
   
   results_df.to_csv(
     os.path.join(
-      f"{output_filename_}_criteria-{criteria_metric_}_window-scale-{label_window_scale}.csv",
+      f"{output_filename_}_criteria-{criteria_metric_}_window-scale-{label_window_scale}{file_suffix}.csv",
     ),
     index=False
   )

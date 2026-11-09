@@ -20,6 +20,7 @@ def save_segmented_masks(
     hash_rois_,
     criteria_,
     ouptut_filename_,
+    file_tag_ = "",
   ):
   '''
   Function that saves image as TIF and PNG files.
@@ -50,7 +51,8 @@ def save_segmented_masks(
 
     position_key = str(f"{int(key[0])}_{int(key[1])}")
 
-    image_name = f"{output_filename_}_criteria-{criteria_}_rank-{index+2}_position-{position_key}"
+    file_suffix = f"_{file_tag_}" if file_tag_ else ""
+    image_name = f"{output_filename_}_criteria-{criteria_}_rank-{index+2}_position-{position_key}{file_suffix}"
     image_path = os.path.join( results_dir_path, image_name )
     
     tiff.imwrite(

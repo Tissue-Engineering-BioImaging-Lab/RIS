@@ -2,6 +2,7 @@
 import os as os
 import lib as lib
 from lib.log import Logger
+from lib.constants import Parameter_Constants
 from pathlib import Path
 from numpy import issubdtype, integer, uint8
 from os.path import (
@@ -68,6 +69,7 @@ def calculate_sam_auto_roi( image_, arg_, output_filename_ ):
 
   output_folder_ = dirname( output_filename_ )
   filename = os.path.splitext( basename( output_filename_ ) )[0]
+  file_tag = Parameter_Constants.RIS_FILE_TAG_AI
   final_output_filename_ = os.path.splitext(join( output_folder_, filename ))[0]
   csv_directory = join( output_folder_, 'csv' )
   csv_output_filename_ = os.path.splitext( join( csv_directory, filename ) )[0]
@@ -178,7 +180,8 @@ def calculate_sam_auto_roi( image_, arg_, output_filename_ ):
     auto_rois,
     criteria_metric,
     window_scale,
-    csv_output_filename_
+    csv_output_filename_,
+    file_tag
   )
 
   # ============================================================================
@@ -189,12 +192,14 @@ def calculate_sam_auto_roi( image_, arg_, output_filename_ ):
     window_size_x_ = window_size_x ,
     criteria_metric_ = criteria_metric ,
     output_filename_ = final_output_filename_,
-    window_scale_ = window_scale
+    window_scale_ = window_scale,
+    file_tag_ = file_tag
   )
   lib.image_process.save_segmented_masks(
     auto_rois,
     criteria_metric,
-    roi_output_filename_
+    roi_output_filename_,
+    file_tag
   )
 
   # ============================================================================
@@ -233,9 +238,9 @@ def calculate_sam_auto_roi( image_, arg_, output_filename_ ):
     }
   lib.misc.save_roi_metadata(
     metadata,
-    f"{final_output_filename_}_{criteria_metric}_{str(window_scale).replace(".","-")}.json",
-    f"{final_output_filename_}.csv",
-    f"{final_output_filename_}.pdf",
+    f"{final_output_filename_}_{criteria_metric}_{str(window_scale).replace(".","-")}_{file_tag}.json",
+    f"{final_output_filename_}_{file_tag}.csv",
+    f"{final_output_filename_}_{file_tag}.pdf",
   )
 
   return auto_rois
