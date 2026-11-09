@@ -4,12 +4,27 @@ class Style_Sheets:
   
   LOGO = """
     QLabel {
-      font-size: 32px;
+      font-size: 26px;
       font-weight: bold;
-      color: #2c3e50;
-      background-color: #ecf0f1;
+      color: #0000cc;
+      background-color: #ffffff;
       border-radius: 5px;
-      padding: 10px;
+      padding: 4px;
+    }
+  """
+
+  MODE_ICON_BUTTON = """
+    QToolButton {
+      background-color: #ffffff;
+      border: 2px solid #cccccc;
+      border-radius: 6px;
+      padding: 6px;
+    }
+    QToolButton:hover {
+      border: 2px solid #7f8fd6;
+    }
+    QToolButton:checked {
+      border: 3px solid #0000cc;
     }
   """
   

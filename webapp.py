@@ -47,7 +47,7 @@ if TEB_LOGO_LABEL.exists():
   st.image( str( TEB_LOGO_LABEL ), width = 300 )
 
 st.title( "Auto-ROI Generator" )
-st.caption( "Scale-Aware Region Identification System (SARIS) — webfront" )
+st.caption( "Region Identification System (RIS) — webfront" )
 
 # ------------------------------------------------------------------ sidebar
 with st.sidebar:
@@ -168,14 +168,14 @@ imaging_mode = st.radio(
   horizontal = True,
 )
 
-SARIS_MODE_LABELS = { "SARIS-classic": Parameter_Constants.SARIS_MODE_CLASSIC, "SARIS-AI-mode": Parameter_Constants.SARIS_MODE_AI }
+RIS_MODE_LABELS = { "RIS-classic": Parameter_Constants.RIS_MODE_CLASSIC, "RIS-AI-mode": Parameter_Constants.RIS_MODE_AI }
 
-saris_mode_label = st.radio(
-  "SARIS Mode",
-  tuple( SARIS_MODE_LABELS.keys() ),
+ris_mode_label = st.radio(
+  "RIS Mode",
+  tuple( RIS_MODE_LABELS.keys() ),
   horizontal = True,
 )
-saris_mode = SARIS_MODE_LABELS[ saris_mode_label ]
+ris_mode = RIS_MODE_LABELS[ ris_mode_label ]
 
 col_left, col_right = st.columns( 2 )
 
@@ -204,7 +204,7 @@ params = {
   "number_samples": int( number_samples ),
   "rank": rank,
   "imaging_mode": imaging_mode,
-  "saris_mode": saris_mode,
+  "ris_mode": ris_mode,
 }
 
 # ------------------------------------------------------------------- start

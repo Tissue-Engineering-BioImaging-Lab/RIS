@@ -86,7 +86,7 @@ If this method fails
 
 * Reduce the number of levels (for example to 32) before the matrix when memory or time is too high.
   The code does not offer this option.
-* Compute the features outside SARIS on the ROI crops from the original image when texture is the question.
+* Compute the features outside RIS on the ROI crops from the original image when texture is the question.
 
 References
 ----------

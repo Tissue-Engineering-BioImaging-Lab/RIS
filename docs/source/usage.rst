@@ -31,7 +31,7 @@ Key                     Engine default           Allowed values           Meanin
 ``rank``                ``lowest``               ``highest`` ``lowest``   Which scores the selection prefers
                                                  ``random``
 ``mode``                ``fluorescent``          any text                 Label written to the metadata
-``saris_mode``          ``classic``              ``classic`` ``ai-mode``  Engine that generates candidates
+``ris_mode``          ``classic``              ``classic`` ``ai-mode``  Engine that generates candidates
 ``tile_shape``          none                     tuple of two integers    Tile size for the embedding of large images (ai-mode)
 ``halo``                none                     tuple of two integers    Tile overlap (ai-mode)
 ``device``              automatic                ``cpu`` ``cuda``         Device of the segmentation model (ai-mode)

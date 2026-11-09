@@ -38,15 +38,15 @@ class Parameter_Constants:
     RANK_RANDOM
   ]
 
-  SARIS_MODE_CLASSIC = "classic"
-  SARIS_MODE_AI = "ai-mode"
+  RIS_MODE_CLASSIC = "classic"
+  RIS_MODE_AI = "ai-mode"
 
-  SARIS_MODE_OPTIONS = [
-    SARIS_MODE_CLASSIC,
-    SARIS_MODE_AI,
+  RIS_MODE_OPTIONS = [
+    RIS_MODE_CLASSIC,
+    RIS_MODE_AI,
   ]
 
-  SARIS_MODE_DEFAULT = SARIS_MODE_CLASSIC
+  RIS_MODE_DEFAULT = RIS_MODE_CLASSIC
 # ==============================================================================
 # AI-mode's segmentation model type, segmentation mode, and minimum segment
 # area are not user-configurable - fixed in-code constants, not exposed on

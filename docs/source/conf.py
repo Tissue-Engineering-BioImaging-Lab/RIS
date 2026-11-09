@@ -4,7 +4,7 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
 # -- Project information -----------------------------------------------------
-project = "SARIS - Scale-Aware Region Identification System"
+project = "RIS - Region Identification System"
 copyright = "2025, Guilherme Contesini dos Santos"
 author = "Guilherme Contesini dos Santos"
 release = "0.1.0"

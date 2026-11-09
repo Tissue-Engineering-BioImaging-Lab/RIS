@@ -25,7 +25,7 @@ How to use this method
    summary = process_images_parallel(
      image_list_ = ["input/a.tif", "input/b.tif"],
      params_ = {"criteria": "classic-contrast", "window_scale": 0.25,
-                "number_samples": 5, "rank": "highest", "saris_mode": "classic"},
+                "number_samples": 5, "rank": "highest", "ris_mode": "classic"},
      output_path_ = "results/",
    )
    print(summary["processed"], summary["errors"], summary["aborted"])

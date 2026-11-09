@@ -19,7 +19,7 @@ DEFAULT_ARGUMENTS = {
   "window_scales": [ 0.04 ],
   "rank": "highest",
   "imaging_mode": "fluorescent",
-  "saris_mode": "classic",
+  "ris_mode": "classic",
   "jump_step": 0.02,
   "number_samples": 10,
   "parallel": True,
@@ -40,7 +40,7 @@ __date__      = f"{dt.datetime.now().strftime('%Y-%m-%d_%H-%M-%S_')}"
 
 # ==============================================================================
 def calculate_roi_for_mode( image, args_dict, output_filename ):
-  if args_dict.get( "saris_mode", "classic" ) == "ai-mode":
+  if args_dict.get( "ris_mode", "classic" ) == "ai-mode":
     from lib.ai_mode import calculate_sam_auto_roi
     return calculate_sam_auto_roi( image, args_dict, output_filename )
   return lib.auto_roi.calculate_auto_roi( image, args_dict, output_filename )
@@ -111,9 +111,9 @@ def parallel_run( dataset_folders, args_dicts, output_folder ):
 # ==============================================================================
 def main( arguments_ = None ):
   '''
-  Programmatic entry point for SARIS's headless batch dev CLI.
+  Programmatic entry point for RIS's headless batch dev CLI.
 
-  Lets SARIS be embedded as a module inside another project: import this
+  Lets RIS be embedded as a module inside another project: import this
   file and call main({...}) directly with a configuration dict, instead
   of invoking it as a standalone script. Any key omitted from
   arguments_ falls back to DEFAULT_ARGUMENTS, so main() (no arguments)
@@ -128,7 +128,7 @@ def main( arguments_ = None ):
       window_scales (list[float]): window scales to sweep
       rank (str): "highest", "lowest", or "random"
       imaging_mode (str): e.g. "fluorescent", "brightfield", "darkfield"
-      saris_mode (str): "classic" (sliding-window) or "ai-mode"
+      ris_mode (str): "classic" (sliding-window) or "ai-mode"
         (segmentation-guided)
       jump_step (float): sliding-window grid step, as a fraction of
         window size
@@ -163,7 +163,7 @@ def main( arguments_ = None ):
         "number_samples": config[ "number_samples" ],
         "rank": config[ "rank" ],
         "mode": config[ "imaging_mode" ],
-        "saris_mode": config[ "saris_mode" ],
+        "ris_mode": config[ "ris_mode" ],
       }
       args_dicts.append( args_dict )
 

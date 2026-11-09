@@ -78,7 +78,7 @@ This documentation does not verify that statement.
 If this method fails
 --------------------
 
-* Estimate the camera noise from a dark frame or from a high-pass residual of the image outside SARIS.
+* Estimate the camera noise from a dark frame or from a high-pass residual of the image outside RIS.
 * Use ``classic-contrast`` when the spread is the property of interest.
 
 References

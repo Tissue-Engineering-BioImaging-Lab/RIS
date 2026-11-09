@@ -13,10 +13,10 @@ from .calculate_contrast_classic import calculate_contrast_classic
 from .calculate_image_energy import calculate_image_energy
 from .calculate_image_entropy import calculate_image_entropy
 from .calculate_image_snr import calculate_image_snr
-from .calculate_glcm_contrast import calculate_glcm_contrast
-from .calculate_glcm_energy import calculate_glcm_energy
-from .calculate_glcm_entropy import calculate_glcm_entropy
-from .calculate_glcm_homogeneity import calculate_glcm_homogeneity
+from .__legacy__calculate_glcm_contrast import calculate_glcm_contrast
+from .__legacy__calculate_glcm_energy import calculate_glcm_energy
+from .__legacy__calculate_glcm_entropy import calculate_glcm_entropy
+from .__legacy__calculate_glcm_homogeneity import calculate_glcm_homogeneity
 from .get_criteria_function import get_criteria_function
 from .is_window_above_noise_floor import is_window_above_noise_floor
 from .window_noise_criteria import window_noise_criteria
@@ -31,10 +31,10 @@ __all__: list[str] = [
   "calculate_image_energy",
   "calculate_image_entropy",
   "calculate_image_snr",
-  "calculate_glcm_contrast",
-  "calculate_glcm_energy",
-  "calculate_glcm_entropy",
-  "calculate_glcm_homogeneity",
+  "__legacy__calculate_glcm_contrast",
+  "__legacy__calculate_glcm_energy",
+  "__legacy__calculate_glcm_entropy",
+  "__legacy__calculate_glcm_homogeneity",
   "get_criteria_function",
   "is_window_above_noise_floor",
   "intercept",

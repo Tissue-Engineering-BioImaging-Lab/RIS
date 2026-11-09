@@ -1,6 +1,6 @@
-# Streamlit Frontend Design — SARIS Webfront
+# Streamlit Frontend Design — RIS Webfront
 
-This document describes how the SARIS Streamlit webfront (`webapp.py` +
+This document describes how the RIS Streamlit webfront (`webapp.py` +
 `lib/webapp/`) is structured, so the pattern can be re-implemented in
 another project. It covers the page layout, state management, the
 three input-acquisition strategies (including a custom JS component for
@@ -16,7 +16,7 @@ results are packaged for download.
 - **Run identically local or containerized.** Server-side paths default
   to environment variables (`AUTO_ROI_INPUT_DIR`, `AUTO_ROI_OUTPUT_DIR`)
   so the same script behaves correctly whether launched with `streamlit
-  run webapp.py` on a workstation or inside the `saris-webapp` Docker
+  run webapp.py` on a workstation or inside the `ris-webapp` Docker
   image where those variables point at bind-mounted volumes.
 - **Support three distinct ways of getting images in**, because a
   Streamlit app can be used both by someone with direct filesystem access
@@ -56,7 +56,7 @@ structure a non-trivial single-page Streamlit app.
 st.set_page_config( page_title="Auto-ROI Generator", page_icon="🔬", layout="centered" )
 st.image( TEB_LOGO_LABEL )      # optional branding, guarded by .exists()
 st.title( "Auto-ROI Generator" )
-st.caption( "Scale-Aware Region Identification System (SARIS) — webfront" )
+st.caption( "Region Identification System (RIS) — webfront" )
 
 with st.sidebar:
     # contact / bug-report / info expanders, pointer to the desktop app

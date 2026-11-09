@@ -1,7 +1,7 @@
-SARIS Documentation
+RIS Documentation
 ===================
 
-SARIS (Scale-Aware Region Identification System) selects regions of interest (ROIs) from microscopy images.
+RIS (Region Identification System) selects regions of interest (ROIs) from microscopy images.
 The window size follows the image size through a scale fraction.
 Each candidate window receives a score from one criterion.
 The software returns a fixed number of windows that do not overlap.

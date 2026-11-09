@@ -1,13 +1,13 @@
 Overview
 ========
 
-What SARIS does
+What RIS does
 ---------------
 
 An experiment often produces many images.
 A measurement needs one or a few regions from each image.
 Choosing those regions by hand introduces variation between operators.
-SARIS replaces the manual choice with a repeatable rule.
+RIS replaces the manual choice with a repeatable rule.
 
 The rule has four parts:
 
@@ -18,10 +18,10 @@ The rule has four parts:
 
 Two engines generate the candidates.
 
-``saris-classic``
+``ris-classic``
    Candidates come from a regular grid of window positions that covers the whole image.
 
-``saris-ai-mode``
+``ris-ai-mode``
    Candidates come from the objects that a segmentation model finds.
    A grid search completes the list when the objects do not provide enough windows.
 
@@ -37,7 +37,7 @@ Pipeline
                        window shape  (height, width, grid step)
                                   |
             +---------------------+----------------------+
-            |  saris-classic                             |  saris-ai-mode
+            |  ris-classic                             |  ris-ai-mode
             |                                            |
    sliding window grid                          segmentation model
             |                                            |

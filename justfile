@@ -175,27 +175,27 @@ docker-build-all: docker-build-webapp docker-build-core
 # ==============================================================================
 # Build the Streamlit webfront image
 docker-build-webapp:
-  @echo "Building saris-webapp docker image...💿"
-  @docker build -f dockerfile/Dockerfile.webapp -t saris-webapp:latest .
+  @echo "Building ris-webapp docker image...💿"
+  @docker build -f dockerfile/Dockerfile.webapp -t ris-webapp:latest .
   @echo "Built complete ✅"
 # ==============================================================================
 # Build the headless core-computation (batch auto-roi) image
 docker-build-core:
-  @echo "Building saris-core docker image...💿"
-  @docker build -f dockerfile/Dockerfile.core -t saris-core:latest .
+  @echo "Building ris-core docker image...💿"
+  @docker build -f dockerfile/Dockerfile.core -t ris-core:latest .
   @echo "Built complete ✅"
 # ==============================================================================
 # Run the webfront container, mounting ./input and ./output, on :8501
 docker-run-webapp:
   @mkdir -p input output
-  @echo "Running saris-webapp on http://localhost:8501 ...💿"
-  @docker run --rm -p 8501:8501 -v $(pwd)/input:/app/input -v $(pwd)/output:/app/output saris-webapp:latest
+  @echo "Running ris-webapp on http://localhost:8501 ...💿"
+  @docker run --rm -p 8501:8501 -v $(pwd)/input:/app/input -v $(pwd)/output:/app/output ris-webapp:latest
 # ==============================================================================
 # Run the core-computation container once over ./input -> ./output
 docker-run-core *args:
   @mkdir -p input output
-  @echo "Running saris-core batch job...💿"
-  @docker run --rm -v $(pwd)/input:/app/input -v $(pwd)/output:/app/output saris-core:latest {{args}}
+  @echo "Running ris-core batch job...💿"
+  @docker run --rm -v $(pwd)/input:/app/input -v $(pwd)/output:/app/output ris-core:latest {{args}}
   @echo "End of Container ✅"
 # ==============================================================================
 # Build both images then bring the webfront up in the background via compose

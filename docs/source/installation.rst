@@ -12,7 +12,7 @@ uv                         installed by ``just install``
 just                       1.14 or newer
 ========================== ===================================
 
-The ``saris-ai-mode`` engine needs PyTorch and micro-sam.
+The ``ris-ai-mode`` engine needs PyTorch and micro-sam.
 The first run downloads the model checkpoint.
 That download needs network access.
 
@@ -41,7 +41,7 @@ Verify the installation
 
 .. code-block:: bash
 
-   uv run python -c "import lib; print('SARIS ready')"
+   uv run python -c "import lib; print('RIS ready')"
    uv run pytest -q
 
 The default pytest configuration excludes the tests marked ``slow``.

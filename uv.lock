@@ -4049,7 +4049,7 @@ wheels = [
 ]
 
 [[package]]
-name = "x3-saris"
+name = "x3-ris"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

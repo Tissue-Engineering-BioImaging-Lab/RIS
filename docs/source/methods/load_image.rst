@@ -7,7 +7,7 @@ What is this method
 -------------------
 
 ``load_any_image`` reads an image file and returns a NumPy array of type ``uint8``.
-Every later function of SARIS requires this type.
+Every later function of RIS requires this type.
 
 What is this method used for
 ----------------------------

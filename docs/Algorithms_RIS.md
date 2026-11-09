@@ -1,10 +1,10 @@
-# Algorithms of SARIS (Scale-Aware Region Identification System)
+# Algorithms of RIS (Region Identification System)
 
 **Date:** 2026-10-13
 
 **Source revision:** branch `henrique_sarissam` at commit `698510d`
 
-**Scope:** every algorithm implemented in `lib/` and every third-party algorithm that SARIS calls to complete its pipeline.
+**Scope:** every algorithm implemented in `lib/` and every third-party algorithm that RIS calls to complete its pipeline.
 
 ---
 
@@ -12,7 +12,7 @@
 
 1. [Conventions](#1-conventions)
 2. [Pipeline Overview](#2-pipeline-overview)
-3. [Algorithms Implemented in SARIS](#3-algorithms-implemented-in-saris)
+3. [Algorithms Implemented in RIS](#3-algorithms-implemented-in-ris)
 4. [Algorithms Imported from Third-Party Libraries](#4-algorithms-imported-from-third-party-libraries)
 5. [Parameters and Defaults](#5-parameters-and-defaults)
 6. [Verified Discrepancies and Limitations](#6-verified-discrepancies-and-limitations)
@@ -33,7 +33,7 @@ Every statement in sections 3 and 4 was read from the source at the revision abo
 
 ## 2. Pipeline Overview
 
-SARIS has two engines. Both share the scoring and selection stages. Only the source of candidate windows differs.
+RIS has two engines. Both share the scoring and selection stages. Only the source of candidate windows differs.
 
 ```text
                       load_any_image  (any format -> uint8 grayscale)
@@ -41,7 +41,7 @@ SARIS has two engines. Both share the scoring and selection stages. Only the sou
                        calculate_window_shape  (h, b, jump step)
                                   |
             +---------------------+----------------------+
-            |  saris-classic                             |  saris-ai-mode
+            |  ris-classic                             |  ris-ai-mode
             |                                            |
    view_as_windows + strided grid              micro-sam AIS segmentation
             |                                            |
@@ -67,7 +67,7 @@ Batch execution of either engine runs through `process_images_parallel` (section
 
 ---
 
-## 3. Algorithms Implemented in SARIS
+## 3. Algorithms Implemented in RIS
 
 ### 3.1 Image Loading and 8-bit Conversion
 
@@ -88,21 +88,21 @@ Unsupported extensions raise `ValueError`.
 
 **Source:** `lib/auto_roi/calculate_window_shape.py`
 
-**Purpose:** derive the window size and the grid stride from two scale-free fractions. This is the "scale-aware" component of SARIS: the ROI size follows the image size instead of a fixed pixel count.
+**Purpose:** derive the window size and the grid stride from two scale-free fractions. This is the "scale-aware" component of RIS: the ROI size follows the image size instead of a fixed pixel count.
 
 $$
-h = \operatorname{round}( s \cdot H ) \qquad b = \operatorname{round}( s \cdot W )
+h = b = \operatorname{round}( s \cdot \min( H, W ) )
 $$
 
 $$
-\Delta r = \operatorname{round}( j \cdot h ) \qquad \Delta c = \operatorname{round}( j \cdot b )
+\Delta r = \Delta c = \operatorname{round}( j \cdot h )
 $$
 
 with window scale $s$ (default 0.25 in the GUI) and jump fraction $j$ (default 0.02). A third dimension is appended when the image has channels.
 
 **Worked example (verified):** $H = W = 1024$ with $s = 0.25$ and $j = 0.02$ gives $h = b = 256$ and $\Delta r = \Delta c = 5$.
 
-### 3.3 Sliding-Window Candidate Generation (saris-classic)
+### 3.3 Sliding-Window Candidate Generation (ris-classic)
 
 **Source:** `lib/auto_roi/calculate_auto_roi.py`
 
@@ -236,11 +236,11 @@ for i in order:
 
 **Note on the name:** the function does not compute a correlation. It removes spatially overlapping windows. The correlation-based tests of section 3.12 are not called by it.
 
-### 3.8 Segmentation-Guided Candidates (saris-ai-mode)
+### 3.8 Segmentation-Guided Candidates (ris-ai-mode)
 
 **Source:** `lib/ai_mode/calculate_sam_auto_roi.py`
 
-AI mode replaces the regular grid of section 3.3 with one candidate per segmented object. Every later stage is the same code as saris-classic.
+AI mode replaces the regular grid of section 3.3 with one candidate per segmented object. Every later stage is the same code as ris-classic.
 
 #### 3.8.1 Segmentation
 
@@ -350,7 +350,7 @@ via `numpy.fft.fft2` and `ifft2` \citep{cooley1965algorithm}. It returns `True` 
 | `ais` mode | Automatic Instance Segmentation: an additional decoder predicts three maps from the image embedding: foreground probability and normalised distance to the object centre and normalised distance to the object boundary. |
 | AIS post-processing | `torch_em.util.segmentation.watershed_from_center_and_boundary_distances` (read from source): Gaussian smoothing of the distance maps ($\sigma = 1.6$); foreground mask = foreground $> 0.5$; seeds = connected components of (centre distance $< 0.5$) $\wedge$ (boundary distance $< 0.5$) inside the foreground; seeded watershed \citep{beucher1979use} on the boundary-distance map restricted to the foreground. |
 
-SARIS passes no `generate_kwargs`. The library defaults above apply. `tile_shape` and `halo` enable tiled embedding for large images when supplied.
+RIS passes no `generate_kwargs`. The library defaults above apply. `tile_shape` and `halo` enable tiled embedding for large images when supplied.
 
 ### 4.2 scikit-image 0.26.0
 
@@ -401,7 +401,7 @@ Reference implementation: \citet{harris2020array}.
 | Jump fraction $j$ | `jump_step` | 0.02 | | |
 | Number of ROIs $K$ | `number_samples` | 5 | 5 | |
 | Ranking | `rank` | `lowest` | | |
-| Engine | `saris_mode` | `classic` | `classic` | |
+| Engine | `ris_mode` | `classic` | `classic` | |
 | Noise floor (grid) | | | | 0.015 |
 | Noise floor (scalar) | | | | 0.2 |
 | Overlap radius factor | | | | $\sqrt{2}$ |

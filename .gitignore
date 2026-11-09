@@ -6,6 +6,9 @@ __pycache__/
 # C extensions
 *.so
 
+# Test files
+test/images/
+
 # Distribution / packaging
 dist/
 build/
@@ -63,9 +66,13 @@ results/
 *.tiff
 *.tif
 *.jpg
+*.png
 
 # Caching
 *cache*
 *.remember*
 .resume
 .tasks
+.claude/
+.gstack/
+.tasks.md

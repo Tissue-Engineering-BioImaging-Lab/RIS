@@ -43,7 +43,7 @@ jobs:
       run: |
         pyinstaller --onefile \
           --windowed \
-          --name=saris_${{ runner.os }} \
+          --name=ris_${{ runner.os }} \
           --add-data="docs/art/icon:docs/art/icon" \
           --hidden-import=numpy.core._multiarray_umath \
           --hidden-import=numpy._core._multiarray_umath \
@@ -57,7 +57,7 @@ jobs:
       run: |
         pyinstaller --onefile `
           --windowed `
-          --name=saris_Windows `
+          --name=ris_Windows `
           --add-data="docs/art/icon;docs/art/icon" `
           --hidden-import=numpy.core._multiarray_umath `
           --hidden-import=numpy._core._multiarray_umath `
@@ -69,6 +69,6 @@ jobs:
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
-        name: saris-${{ runner.os }}-${{ matrix.python-version }}
+        name: ris-${{ runner.os }}-${{ matrix.python-version }}
         path: dist/*
         retention-days: 14

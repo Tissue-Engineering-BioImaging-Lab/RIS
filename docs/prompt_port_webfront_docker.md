@@ -1,4 +1,4 @@
-# Prompt: port the SARIS Streamlit webfront and Docker stack to another project
+# Prompt: port the RIS Streamlit webfront and Docker stack to another project
 
 Paste everything below the line into the Claude agent of the target project.
 
@@ -12,7 +12,7 @@ You are a senior principal research engineer working on this repository. Follow 
 
 Create a Streamlit webfront for this project and a Docker stack behind it. The webfront must let a user select input images or data, set the project parameters, start processing, watch progress, view results and download them as a ZIP archive. The Docker stack must run the webfront and a headless batch core from the same source tree with reproducible builds.
 
-This project is a sibling of SARIS (Scale-Aware Region Identification System). It shares the folder layout and the logic architecture but implements different methods. Reuse the architecture of SARIS. Do not reuse its domain logic.
+This project is a sibling of RIS (Region Identification System). It shares the folder layout and the logic architecture but implements different methods. Reuse the architecture of RIS. Do not reuse its domain logic.
 
 ## Phase 0: discovery (mandatory before writing any file)
 
@@ -29,7 +29,7 @@ Execute these steps and report the findings before you implement anything.
 
 ## Reference architecture to reproduce
 
-The reference implementation is the SARIS repository (`/home/contesini/x2_research/x3_SARIS`). Read these files before you design anything: `webapp.py` `run_batch.py` `lib/webapp/` `docker-compose.yml` `dockerfile/Dockerfile.core` `dockerfile/Dockerfile.webapp` `dockerfile/requirements-*.txt` `justfile` `tests/test_folder_uploader.py` `tests/test_zip_results.py`. Do not edit the SARIS repository.
+The reference implementation is the RIS repository (`/home/contesini/x2_research/x3_RIS`). Read these files before you design anything: `webapp.py` `run_batch.py` `lib/webapp/` `docker-compose.yml` `dockerfile/Dockerfile.core` `dockerfile/Dockerfile.webapp` `dockerfile/requirements-*.txt` `justfile` `tests/test_folder_uploader.py` `tests/test_zip_results.py`. Do not edit the RIS repository.
 
 ### Folder layout
 
@@ -61,14 +61,14 @@ tests/test_zip_results.py
 7. **Run output tracking by modification time.** Output file names are deterministic so a re-run overwrites existing files. Compare `st_mtime` before and after the run. Existence checks alone are not sufficient. Verify whether the same condition holds in this project.
 8. **Progress callback contract:** `callback(completed_count_, item_, status_, error_msg_)`. Errors are collected and shown without stopping the batch. The return value is `{"processed": int, "errors": [(path, message)], "aborted": bool}`. Adapt this only if the core function of this project differs and document the difference.
 9. **Session state** holds the last result and the ZIP bytes so that Streamlit reruns do not discard them. The ZIP is built in memory and served with `st.download_button`. The output volume is never exposed to the browser.
-10. **Two images from one tree.** `saris-core` runs `run_batch.py` as entrypoint. `saris-webapp` runs `streamlit run webapp.py --server.address=0.0.0.0 --server.port=8501`. Both use `python:<project version>-slim` with `libgl1` and `libglib2.0-0`. Both copy only what they need (`lib/` plus the entry point plus assets). Both declare `VOLUME` for input and output.
+10. **Two images from one tree.** `ris-core` runs `run_batch.py` as entrypoint. `ris-webapp` runs `streamlit run webapp.py --server.address=0.0.0.0 --server.port=8501`. Both use `python:<project version>-slim` with `libgl1` and `libglib2.0-0`. Both copy only what they need (`lib/` plus the entry point plus assets). Both declare `VOLUME` for input and output.
 11. **Compose file.** The `webapp` service publishes `8501`. The `core` service sits behind the `batch` profile. Both mount `./input` and `./output`. Use project-specific image names.
 12. **`justfile` recipes.** Add or adapt `start-web` `docker-build-webapp` `docker-build-core` `docker-build-all` `docker-run-webapp` `docker-run-core` `deploy` `undeploy`. Follow the template in `~/.claude/CLAUDE.md` for style.
 13. **Logging.** Use the `Logger` module. Log the user action `Processing start` with the number of items the output path and the parameters. Call `Logger.flush_all()` after errors.
 
-### Known defects in SARIS that you must not copy
+### Known defects in RIS that you must not copy
 
-Verify each item in SARIS and report whether you confirmed it.
+Verify each item in RIS and report whether you confirmed it.
 
 1. `dockerfile/requirements-webapp.txt` appears to be a full freeze of the development environment. It lists `napari` `torch` CUDA packages `gurobipy` `ipykernel` and other packages that the webfront may not import. Build the requirements of this project from the actual imports of the code reachable from `webapp.py` and `run_batch.py`. Pin exact versions. Document how you derived the list.
 2. The `justfile` recipes `build-docker-image` and `run-docker-image` reference `Dockerfile.linux` and `{{main_bin}}`. These can be stale. Do not copy them.
@@ -107,7 +107,7 @@ Verify each item in SARIS and report whether you confirmed it.
 
 1. All files of the layout above adapted to this project.
 2. Updated `README.md` section with usage of the webfront and the Docker commands.
-3. `ai_agent_report.md` in the repository root using the structure defined in `~/.claude/CLAUDE.md`. List under **"new innovative insights"** every improvement over SARIS with its reference. Mark each statement as verified fact or assumption or recommendation. Write "I don't know" for anything that you cannot confirm.
+3. `ai_agent_report.md` in the repository root using the structure defined in `~/.claude/CLAUDE.md`. List under **"new innovative insights"** every improvement over RIS with its reference. Mark each statement as verified fact or assumption or recommendation. Write "I don't know" for anything that you cannot confirm.
 
 ## Definition of done
 
@@ -115,4 +115,4 @@ Verify each item in SARIS and report whether you confirmed it.
 - Tests pass and the coverage of new code is reported.
 - The webapp ran locally with a real sample.
 - Both Docker images build and the commands in the README reproduce the run (only after my confirmation to build).
-- The report lists every deviation from the SARIS architecture and the reason for each.
+- The report lists every deviation from the RIS architecture and the reason for each.

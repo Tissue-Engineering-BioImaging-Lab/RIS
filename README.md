@@ -1,4 +1,4 @@
-# Scale-Aware Region Identification System (SARIS) reveals region-of-interest selection variability in quantitative microscopy 
+# Region Identification System (RIS) reveals region-of-interest selection variability in quantitative microscopy 
 
 ------
 
@@ -182,13 +182,13 @@ Once folders are chosen, the GUI prompts for the following parameters:
 
 Auto-ROI exposes a composable Python API for integration into notebooks, scripts, and HPC pipelines. All public functions follow the project's pure-function / immutability contract : inputs are never mutated.
 
-### Embedding SARIS as a module in another project
+### Embedding RIS as a module in another project
 
-`cli.py`'s `main()` accepts an optional configuration dictionary instead of reading `sys.argv`, so SARIS can be vendored as a subrepository/submodule inside another codebase and driven entirely in-process — no subprocess call, no CLI flags, and no interference with the host program's own argument parsing. Any key left out of the dictionary falls back to a sensible default (see `cli.DEFAULT_ARGUMENTS`).
+`cli.py`'s `main()` accepts an optional configuration dictionary instead of reading `sys.argv`, so RIS can be vendored as a subrepository/submodule inside another codebase and driven entirely in-process — no subprocess call, no CLI flags, and no interference with the host program's own argument parsing. Any key left out of the dictionary falls back to a sensible default (see `cli.DEFAULT_ARGUMENTS`).
 
 ```python
 import sys
-sys.path.insert(0, "path/to/SARIS")  # only needed if SARIS isn't already importable
+sys.path.insert(0, "path/to/RIS")  # only needed if RIS isn't already importable
 
 import cli
 
@@ -200,7 +200,7 @@ cli.main({
     "number_samples": 5,
     "rank": "highest",
     "imaging_mode": "fluorescent",
-    "saris_mode": "classic",       # or "ai-mode" for segmentation-guided ROI selection
+    "ris_mode": "classic",       # or "ai-mode" for segmentation-guided ROI selection
     "jump_step": 0.02,
     "parallel": True,              # False runs single-process (easier to debug)
     "log_level": "INFO",
@@ -294,7 +294,7 @@ webfront/batch computation, plus a legacy standalone-binary image.
 ### Webfront + core-computation images
 
 ```bash
-just docker-build-all       # builds saris-webapp and saris-core
+just docker-build-all       # builds ris-webapp and ris-core
 # or individually:
 just docker-build-webapp
 just docker-build-core
@@ -308,8 +308,8 @@ just undeploy                # stop and remove the compose-managed containers
 
 | Image           | Dockerfile                     | Purpose                                    |
 | --------------- | ------------------------------- | ------------------------------------------ |
-| `saris-webapp`  | `dockerfile/Dockerfile.webapp`  | Streamlit browser UI (port 8501)           |
-| `saris-core`    | `dockerfile/Dockerfile.core`    | Headless batch `auto_roi` over volumes     |
+| `ris-webapp`  | `dockerfile/Dockerfile.webapp`  | Streamlit browser UI (port 8501)           |
+| `ris-core`    | `dockerfile/Dockerfile.core`    | Headless batch `auto_roi` over volumes     |
 
 ### Standalone-binary image (legacy)
 

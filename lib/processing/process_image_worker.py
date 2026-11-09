@@ -23,9 +23,9 @@ def process_image_worker(
   single thread for the duration of the computation, so the only
   parallelism in play is the one ProcessPoolExecutor already provides.
 
-  Dispatches to lib.auto_roi.auto_roi (saris-classic, sliding-window) or
-  lib.ai_mode.ai_mode (saris-ai-mode, segmentation-guided) based on
-  params_["saris_mode"] - the single choke point shared by the desktop
+  Dispatches to lib.auto_roi.auto_roi (ris-classic, sliding-window) or
+  lib.ai_mode.ai_mode (ris-ai-mode, segmentation-guided) based on
+  params_["ris_mode"] - the single choke point shared by the desktop
   GUI, webapp and batch CLI, so the mode toggle applies to all three.
 
   lib.ai_mode is imported here, not at module level: it costs real time
@@ -34,9 +34,9 @@ def process_image_worker(
   import - should never have to pay just because this module exists.
   """
   try:
-    saris_mode = str( params_.get( "saris_mode", Parameter_Constants.SARIS_MODE_CLASSIC ) )
+    ris_mode = str( params_.get( "ris_mode", Parameter_Constants.RIS_MODE_CLASSIC ) )
 
-    if saris_mode == Parameter_Constants.SARIS_MODE_AI:
+    if ris_mode == Parameter_Constants.RIS_MODE_AI:
       from lib.ai_mode import ai_mode
       engine = ai_mode
     else:

@@ -1,7 +1,7 @@
 from setuptools import setup, find_packages
 
 setup(
-    name = 'python-saris',
+    name = 'python-ris',
     version = '1.0.0',
     packages = find_packages(),
     install_requires=[
@@ -310,7 +310,7 @@ setup(
         "xlrd",
     ],
     author = 'Guilherme Contesini',
-    description = 'Scale-Aware Region Identification System (SARIS) reveals region-of-interest selection variability in quantitative microscopy',
+    description = 'Region Identification System (RIS) reveals region-of-interest selection variability in quantitative microscopy',
     long_description = open( 'README.md' ).read(),
     long_description_content_type = 'text/markdown',
 )

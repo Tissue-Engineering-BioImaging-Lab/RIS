@@ -74,7 +74,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   jump_step_x, jump_step_y = jump_step[ 0 ], jump_step[ 1 ]
   # ============================================================================
   # == Compute the optimal windows
-  windows = view_as_windows( image_, ( window_size_x, window_size_y ) )
+  windows = view_as_windows( image_, ( window_size_x, window_size_y ), jump_step_x )
   rows = np.arange(0, windows.shape[0], jump_step_x)
   cols = np.arange(0, windows.shape[1], jump_step_y)
 

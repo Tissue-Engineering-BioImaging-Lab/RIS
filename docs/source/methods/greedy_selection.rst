@@ -91,7 +91,7 @@ If this method fails
 
 * An empty candidate set raises ``IndexError`` (see :ref:`P13 <pitfall-p13>`).
   Lower the window scale or check the image.
-* Use ``saris-ai-mode`` to place windows on objects.
+* Use ``ris-ai-mode`` to place windows on objects.
 * Set the NumPy seed before the call when ``random`` must repeat.
 
 References

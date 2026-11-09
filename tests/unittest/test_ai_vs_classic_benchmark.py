@@ -32,16 +32,16 @@ def _median( values ):
 # ==============================================================================
 def test_classic_vs_ai_mode_runtime_and_score( tmp_path ):
   '''
-  Real, measured comparison between SARIS-classic (sliding-window) and
-  SARIS-AI-mode (segmentation-guided) on the same real fixture image: wall-
+  Real, measured comparison between RIS-classic (sliding-window) and
+  RIS-AI-mode (segmentation-guided) on the same real fixture image: wall-
   clock time and the criteria score of the final selected ROIs for each
   engine. device="cpu" is forced for AI-mode - this machine's GPU only has
   2 GB VRAM, well below the ~2.9 GB micro-sam's vit_b_lm AIS mode is known
   to need, so CPU avoids a CUDA OOM.
 
-  Not a claim that one engine is "better" - SARIS-SAM's own benchmarking
+  Not a claim that one engine is "better" - RIS-SAM's own benchmarking
   found the ranking is image-content-dependent and does not generalize from
-  a single image (see SARIS-SAM/CLAUDE.md §9). This is one real, honestly-
+  a single image (see RIS-SAM/CLAUDE.md §9). This is one real, honestly-
   measured data point, persisted to results/benchmark/ for the record.
   '''
   image = load_any_image( str( BENCHMARK_IMAGE ) )

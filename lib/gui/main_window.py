@@ -18,7 +18,6 @@ from lib.gui import (
 from lib.log import (
   Logger,
 )
-from PyQt6.QtGui import QPixmap, QImageReader
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
   QMainWindow,
@@ -38,11 +37,11 @@ released = 1
 
 # ==============================================================================
 TEB_URL = "https://www.teb-lab.com/"
+TEB_ABOUT_URL = "https://www.teb-lab.com/about-us"
 TEB_GITHUB_URL = 'https://github.com/Tissue-Engineering-BioImaging-Lab/auto_roi_analysis/discussions'
 
 # ==============================================================================
 SCRIPT_DIR = dirname( abspath(__file__) )
-TEB_LOGO_LABEL = join(SCRIPT_DIR, '../../docs/art/label/teb_label_auto-roi-saris.png')
 
 # ==============================================================================
 from datetime import datetime
@@ -76,6 +75,10 @@ class Auto_ROI_GUI_Window( QMainWindow ):
       constants.UI_Constants.WINDOW_MIN_WIDTH,
       constants.UI_Constants.WINDOW_MIN_HEIGHT
     )
+    self.resize(
+      constants.UI_Constants.WINDOW_DEFAULT_WIDTH,
+      constants.UI_Constants.WINDOW_DEFAULT_HEIGHT
+    )
 
     central_widget = QWidget()
     self.setCentralWidget( central_widget )
@@ -96,45 +99,9 @@ class Auto_ROI_GUI_Window( QMainWindow ):
   def create_logo_section(self, parent_layout_):
 
     self.log.debug("GUI: Creating logo section")
-    logo_label = QLabel()
+    logo_label = QLabel( "TEB - RIS" )
     logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
     logo_label.setFixedHeight(constants.UI_Constants.LOGO_HEIGHT)
-
-    logo_path = TEB_LOGO_LABEL
-    abs_path = path.abspath(logo_path)
-    self.log.debug(f"GUI: Attempting to load logo from: {abs_path}")
-    self.log.debug(f"GUI: File exists: {path.exists(abs_path)}")
-
-    supported_formats = [fmt.data().decode() for fmt in QImageReader.supportedImageFormats()]
-    self.log.debug(f"GUI: Supported image formats: {supported_formats}")
-    
-    if not path.exists(abs_path):
-      self.log.error(f"GUI: Logo file not found at {abs_path}")
-      logo_label.setText("TEB Auto-ROI")
-      logo_label.setStyleSheet(styles.Style_Sheets.LOGO)
-      parent_layout_.addWidget(logo_label)
-      return
-
-    pixmap = QPixmap(abs_path)
-
-    if pixmap.isNull():
-      self.log.error(f"GUI: Failed to load logo image from {abs_path}")
-      self.log.error(f"GUI: File size: {path.getsize(abs_path)} bytes")
-
-      reader = QImageReader(abs_path)
-      if not reader.canRead():
-        self.log.error(f"GUI: QImageReader error: {reader.errorString()}")
-
-      logo_label.setText("TEB Auto-ROI")
-
-    else:
-      self.log.debug(f"GUI: Logo loaded successfully. Size: {pixmap.width()}x{pixmap.height()}")
-      scaled_pixmap = pixmap.scaledToHeight(
-        constants.UI_Constants.LOGO_HEIGHT,
-        Qt.TransformationMode.SmoothTransformation
-      )
-      logo_label.setPixmap(scaled_pixmap)
-
     logo_label.setStyleSheet(styles.Style_Sheets.LOGO)
     parent_layout_.addWidget(logo_label)
     self.log.debug("GUI: Logo section created")
@@ -161,7 +128,7 @@ class Auto_ROI_GUI_Window( QMainWindow ):
   def create_parameters_section( self, parent_layout_ ):
     self.log.debug( "GUI: Creating parameters section " )
     self.params_widget = widgets.Parameters_Widget()
-    self.params_widget.imaging_mode_widget.mode_changed.connect( self.set_imaging_mode )
+    self.params_widget.imaging_mode_combo.currentTextChanged.connect( self.set_imaging_mode )
     parent_layout_.addWidget( self.params_widget )
     self.log.debug( "GUI: Parameters section created" )
 
@@ -339,10 +306,12 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     msg_box.setWindowTitle("Contact Us")
     msg_box.setText(
       f'''
-      You are always welcome, and encourage to reach out to us via our website\n
-      {TEB_URL}
+      You are always welcome, and encourage to reach out to us via our website<br><br>
+      <a href="{TEB_ABOUT_URL}">{TEB_ABOUT_URL}</a>
       '''
     )
+    msg_box.setTextFormat( Qt.TextFormat.RichText )
+    msg_box.setTextInteractionFlags( Qt.TextInteractionFlag.TextBrowserInteraction )
     msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
     msg_box.exec()
 
@@ -369,11 +338,13 @@ class Auto_ROI_GUI_Window( QMainWindow ):
     msg_box.setIcon( QMessageBox.Icon.Information )
     msg_box.setWindowTitle( "Documentation" )
     msg_box.setText(
-      '''
-      The documentation can be found\n
-      <url-link-to-sphinx>
+      f'''
+      The documentation can be found<br><br>
+      <a href="{TEB_URL}">{TEB_URL}</a>
       '''
     )
+    msg_box.setTextFormat( Qt.TextFormat.RichText )
+    msg_box.setTextInteractionFlags( Qt.TextInteractionFlag.TextBrowserInteraction )
     msg_box.setStandardButtons( QMessageBox.StandardButton.Ok )
     msg_box.exec()
 

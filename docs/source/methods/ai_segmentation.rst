@@ -6,7 +6,7 @@ Source: ``lib/ai_mode/calculate_sam_auto_roi.py`` and ``load_segmentation_model.
 What is this method
 -------------------
 
-The ``saris-ai-mode`` engine replaces the regular grid with one candidate per segmented object.
+The ``ris-ai-mode`` engine replaces the regular grid with one candidate per segmented object.
 A segmentation model from micro-sam labels the objects of the image.
 The centroid of each object becomes the centre of a candidate window.
 
@@ -20,7 +20,7 @@ Scoring and selection after the candidate stage are the same as in the classic e
 How to use this method
 ----------------------
 
-The user sets ``saris_mode`` to ``ai-mode``.
+The user sets ``ris_mode`` to ``ai-mode``.
 The optional keys are ``tile_shape`` and ``halo`` for large images and ``device`` for ``cpu`` or ``cuda``.
 
 .. code-block:: python
@@ -93,11 +93,11 @@ Mode ``ais`` (automatic instance segmentation):
    The foreground is the set with probability above 0.5.
    The distance maps are smoothed with a Gaussian of :math:`\sigma = 1.6`.
    These details were read from the source of ``torch_em`` and micro-sam in the project environment.
-   SARIS passes no ``generate_kwargs`` and the library defaults apply.
+   RIS passes no ``generate_kwargs`` and the library defaults apply.
 
 Device selection:
    ``torch.cuda.is_available`` does not detect a wheel without kernels for the compute capability of the GPU.
-   SARIS therefore runs a 1 by 1 matrix product on the GPU.
+   RIS therefore runs a 1 by 1 matrix product on the GPU.
    When the product fails the model loads on the CPU.
    The result and the loaded model are cached per process.
 
@@ -113,7 +113,7 @@ The model type and the mode and the minimum area are constants in the code.
 If this method fails
 --------------------
 
-* Use ``saris-classic`` when the model is not installed or the checkpoint is not available.
+* Use ``ris-classic`` when the model is not installed or the checkpoint is not available.
 * Use the ``device`` key ``cpu`` when the GPU fails.
 * Use ``tile_shape`` and ``halo`` when the image exceeds the memory.
 * Segment with another tool (for example Cellpose or StarDist) and select ROIs from the centroids in a custom script.

@@ -7,7 +7,7 @@ What is this method
 -------------------
 
 ``calculate_window_shape`` converts two fractions into a window size in pixels and a grid step in pixels.
-This step makes SARIS scale-aware: the window size follows the image size.
+This step makes RIS scale-aware: the window size follows the image size.
 
 What is this method used for
 ----------------------------
@@ -36,6 +36,7 @@ How to interpret the results
 ----------------------------
 
 ``size`` holds the number of rows and the number of columns of the window.
+Both numbers are equal because the window is a square.
 A third entry appears when the array has channels.
 ``step`` holds the distance in pixels between two neighbouring grid positions along rows and along columns.
 
@@ -45,31 +46,31 @@ A large ``jump_step`` produces few candidates and can miss the best window.
 The logic in simple terms
 -------------------------
 
-1. Take the image height and multiply it by the scale.
-2. Round to a whole number.
-3. Do the same for the width.
-4. Multiply each window side by the jump fraction to get the step.
+1. Take the smallest of the image height and the image width.
+2. Multiply it by the scale.
+3. Round to a whole number. This is the side of the square window.
+4. Multiply the side by the jump fraction to get the step.
 
 A conceptual example
 --------------------
 
 An image is 1000 pixels high and 2000 pixels wide.
 The scale is 0.1.
-The window is 100 pixels high and 200 pixels wide.
-The step is 2 percent of each side.
-The window moves 2 pixels vertically and 4 pixels horizontally.
-The window has the same shape as the image and not a square shape.
+The smallest dimension is 1000 pixels.
+The window is 100 pixels high and 100 pixels wide.
+The step is 2 percent of the side.
+The window moves 2 pixels vertically and 2 pixels horizontally.
 
 The algorithms
 --------------
 
 .. math::
 
-   h = \operatorname{round}(s \cdot H) \qquad b = \operatorname{round}(s \cdot W)
+   h = b = \operatorname{round}\left(s \cdot \min(H, W)\right)
 
 .. math::
 
-   \Delta r = \operatorname{round}(j \cdot h) \qquad \Delta c = \operatorname{round}(j \cdot b)
+   \Delta r = \Delta c = \operatorname{round}(j \cdot h)
 
 Python rounds half to even.
 The worked example in the code base: :math:`H = W = 1024` and :math:`s = 0.25` and :math:`j = 0.02` give :math:`h = b = 256` and :math:`\Delta r = \Delta c = 5`.
@@ -77,6 +78,7 @@ The worked example in the code base: :math:`H = W = 1024` and :math:`s = 0.25` a
 If this method fails
 --------------------
 
+The method raises ``AssertionError`` when :math:`\operatorname{round}(s \cdot \min(H, W)) = 0`.
 The method returns a step of 0 when :math:`\operatorname{round}(j \cdot h) = 0`.
 The grid generation then fails (see :ref:`P03 <pitfall-p03>`).
 Alternatives:
@@ -101,5 +103,4 @@ Troubleshooting
 ---------------
 
 * :ref:`P03 <pitfall-p03>` Zero grid step raises ``ZeroDivisionError``.
-* :ref:`P04 <pitfall-p04>` Non-square images produce non-square windows.
 * :ref:`P11 <pitfall-p11>` GUI and CLI defaults differ from engine defaults.

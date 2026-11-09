@@ -80,7 +80,7 @@ If this method fails
 * The method stops with fewer than :math:`K` ROIs when the grid cannot supply them.
   Lower ``window_scale``.
 * The method raises ``AssertionError`` when no ROI survives at all.
-* Use ``saris-classic`` when the run time of the fallback is too long.
+* Use ``ris-classic`` when the run time of the fallback is too long.
 
 References
 ----------

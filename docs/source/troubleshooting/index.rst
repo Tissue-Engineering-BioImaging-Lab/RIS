@@ -4,7 +4,7 @@ Troubleshooting and Pitfalls Report
 Scope
 -----
 
-This report lists the pitfalls and limitations that a user can meet with the methods of SARIS.
+This report lists the pitfalls and limitations that a user can meet with the methods of RIS.
 The source revision is branch ``henrique_sarissam`` at commit ``698510d`` with the working tree of 2026-10-25.
 
 Each entry has a label.
@@ -87,9 +87,9 @@ P02 Two different noise floors
 
 *Evidence:* source.
 
-The grid path of ``saris-classic`` uses the threshold 0.015.
+The grid path of ``ris-classic`` uses the threshold 0.015.
 The scalar test ``is_window_above_noise_floor`` uses 0.2.
-The scalar test serves ``saris-ai-mode`` and the grid fallback.
+The scalar test serves ``ris-ai-mode`` and the grid fallback.
 The comment of the scalar test states that the threshold is the same.
 
 *Consequence:* the two engines reject different windows on the same image.
@@ -296,7 +296,7 @@ Large windows leave room for few ROIs.
 Observed result on a 64 by 64 random image: ``window_scale`` 0.5 with ``number_samples`` 50 returned 1 ROI.
 ``window_scale`` 1.0 returned 1 ROI.
 
-``saris-ai-mode`` tries to reach the requested number by the grid fallback.
+``ris-ai-mode`` tries to reach the requested number by the grid fallback.
 It stops with fewer ROIs when the grid cannot supply them.
 
 *Action:* compare the number of rows in the CSV with ``number_samples``.
@@ -413,7 +413,7 @@ P22 AI mode needs a checkpoint download and a usable device
 *Evidence:* source.
 
 The checkpoint of ``vit_b_lm`` downloads on first use.
-A machine without network access and without a cached checkpoint cannot run ``saris-ai-mode``.
+A machine without network access and without a cached checkpoint cannot run ``ris-ai-mode``.
 The device selection runs a 1 by 1 matrix product on the GPU.
 When the product fails the model loads on the CPU.
 CPU inference is slower.

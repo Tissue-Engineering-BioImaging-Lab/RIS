@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: dockerfile/Dockerfile.webapp
-    image: saris-webapp:latest
+    image: ris-webapp:latest
     ports:
       - "8501:8501"
     volumes:
@@ -14,7 +14,7 @@ services:
     build:
       context: .
       dockerfile: dockerfile/Dockerfile.core
-    image: saris-core:latest
+    image: ris-core:latest
     volumes:
       - ./input:/app/input
       - ./output:/app/output

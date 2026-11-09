@@ -82,7 +82,7 @@ If this method fails
 * Use ``signal-entropy`` when the number of different grey levels matters more than their spread.
 * Use ``signal-energy`` when brightness is the property of interest.
 * Use ``rank = random`` when no criterion fits.
-* Compute the Michelson contrast or a local-variance measure outside SARIS and select ROIs from the CSV.
+* Compute the Michelson contrast or a local-variance measure outside RIS and select ROIs from the CSV.
 
 References
 ----------

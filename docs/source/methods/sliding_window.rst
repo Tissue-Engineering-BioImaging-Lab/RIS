@@ -87,7 +87,7 @@ The criterion function (:doc:`contrast` and :doc:`energy` and :doc:`entropy` and
 If this method fails
 --------------------
 
-* Use ``saris-ai-mode`` when the objects of interest are sparse and the grid places windows on background.
+* Use ``ris-ai-mode`` when the objects of interest are sparse and the grid places windows on background.
 * Raise ``jump_step`` to reduce run time.
 * Use ``rank = random`` when no criterion fits the question.
 * Select ROIs by hand in FIJI/ImageJ when the experiment needs a defined anatomical region.
