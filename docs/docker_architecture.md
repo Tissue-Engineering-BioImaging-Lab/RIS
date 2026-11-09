@@ -1,6 +1,6 @@
-# Docker Architecture — SARIS
+# Docker Architecture — RIS
 
-This document describes how SARIS is packaged into Docker images and how
+This document describes how RIS is packaged into Docker images and how
 those images are wired together for deployment. It is written so the
 pattern can be lifted into another project: two purpose-built images
 sharing one library, orchestrated by Compose, with `just` recipes as the
@@ -14,8 +14,8 @@ no knowledge of which frontend calls it. Two Docker images wrap that same
 
 | Image           | Entrypoint script | Purpose                                   | Exposed port |
 |------------------|--------------------|--------------------------------------------|--------------|
-| `saris-core`     | `run_batch.py`     | Headless batch CLI (HPC / CI / cron jobs)   | none         |
-| `saris-webapp`   | `webapp.py`        | Interactive browser UI (Streamlit)          | `8501`       |
+| `ris-core`     | `run_batch.py`     | Headless batch CLI (HPC / CI / cron jobs)   | none         |
+| `ris-webapp`   | `webapp.py`        | Interactive browser UI (Streamlit)          | `8501`       |
 
 Both entrypoint scripts call the exact same orchestration function,
 `lib.processing.process_images_parallel`, so a result produced through the
@@ -120,7 +120,7 @@ services:
     build:
       context: .
       dockerfile: dockerfile/Dockerfile.webapp
-    image: saris-webapp:latest
+    image: ris-webapp:latest
     ports:
       - "8501:8501"
     volumes:
@@ -131,7 +131,7 @@ services:
     build:
       context: .
       dockerfile: dockerfile/Dockerfile.core
-    image: saris-core:latest
+    image: ris-core:latest
     volumes:
       - ./input:/app/input
       - ./output:/app/output
@@ -157,7 +157,7 @@ Design choices worth carrying forward:
   docker-run-core` recipe, which uses a plain `docker run` instead of
   Compose so it can pass one-off CLI args cleanly).
 - **`image:` pins a stable tag.** Naming the built image explicitly
-  (`saris-webapp:latest`, `saris-core:latest`) rather than letting Compose
+  (`ris-webapp:latest`, `ris-core:latest`) rather than letting Compose
   derive a project-prefixed name keeps the `just docker-run-*` recipes
   (which invoke `docker run` directly, bypassing Compose) referencing the
   same image Compose built.
@@ -172,20 +172,20 @@ invocations. The relevant recipes:
 docker-build-all: docker-build-webapp docker-build-core
 
 docker-build-webapp:
-  docker build -f dockerfile/Dockerfile.webapp -t saris-webapp:latest .
+  docker build -f dockerfile/Dockerfile.webapp -t ris-webapp:latest .
 
 docker-build-core:
-  docker build -f dockerfile/Dockerfile.core -t saris-core:latest .
+  docker build -f dockerfile/Dockerfile.core -t ris-core:latest .
 
 docker-run-webapp:
   docker run --rm -p 8501:8501 \
     -v $(pwd)/input:/app/input -v $(pwd)/output:/app/output \
-    saris-webapp:latest
+    ris-webapp:latest
 
 docker-run-core *args:
   docker run --rm \
     -v $(pwd)/input:/app/input -v $(pwd)/output:/app/output \
-    saris-core:latest {{args}}
+    ris-core:latest {{args}}
 
 deploy: docker-build-all
   docker compose up -d webapp

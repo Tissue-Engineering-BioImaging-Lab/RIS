@@ -4,13 +4,18 @@ from lib.gui import (
   styles,
   constants,
 )
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtGui import QIcon
+from PyQt6.QtCore import (
+  Qt,
+  QSize,
+  pyqtSignal,
+)
 from PyQt6.QtWidgets import (
   QWidget,
   QVBoxLayout,
   QHBoxLayout,
   QPushButton,
-  QRadioButton,
+  QToolButton,
   QButtonGroup,
   QLabel,
   QComboBox,
@@ -19,6 +24,10 @@ from PyQt6.QtWidgets import (
   QGroupBox,
   QFormLayout
 )
+FIELD_WIDTH : int = 170
+ICON_DIR : Path = Path( __file__ ).resolve().parents[2] / "docs" / "art" / "icon"
+MODE_ICON_WIDTH : int = 160
+MODE_ICON_HEIGHT : int = 60
 #===============================================================================
 class File_Selection_Widget( QWidget ):
   # >> File section or Folder Selection
@@ -54,7 +63,7 @@ class Parameters_Widget( QWidget ):
   # >> Build the Parameter Widget as a single block Widget
   def __init__( self, parent_ = None ):
     super().__init__( parent_ )
-    self.imaging_mode = "Brightfield"  
+    self.ris_mode = constants.Parameter_Constants.RIS_MODE_DEFAULT
     self.init_ui()
   # ============================================================================
   def init_ui( self ):
@@ -62,16 +71,31 @@ class Parameters_Widget( QWidget ):
     layout.setContentsMargins( 0, 0, 0, 0 )
     self.setLayout( layout )
 
-    self.imaging_mode_widget = Imaging_Mode_Widget()
-    self.imaging_mode_widget.mode_changed.connect( self.set_imaging_mode )
-    layout.addWidget( self.imaging_mode_widget )
+    self.ris_mode_widget = Ris_Mode_Widget()
+    self.ris_mode_widget.mode_changed.connect( self.set_ris_mode )
+    layout.addWidget( self.ris_mode_widget )
 
     params_group = QGroupBox( "Parameters" )
     params_layout = QFormLayout()
+    params_layout.setFieldGrowthPolicy(
+      QFormLayout.FieldGrowthPolicy.FieldsStayAtSizeHint
+    )
+    params_layout.setLabelAlignment( Qt.AlignmentFlag.AlignLeft )
     params_group.setLayout( params_layout )
+
+    self.imaging_mode_combo = QComboBox()
+    self.imaging_mode_combo.addItems(
+      [ mode_.value for mode_ in constants.Image_Modes ]
+    )
+    self.imaging_mode_combo.setCurrentText(
+      constants.Image_Modes.FLUORESCENT.value
+    )
+    self.imaging_mode_combo.setFixedWidth( FIELD_WIDTH )
+    params_layout.addRow( "Image Mode:", self.imaging_mode_combo )
 
     self.criteria_combo = QComboBox()
     self.criteria_combo.addItems( constants.Parameter_Constants.CRITERIA_OPTIONS )
+    self.criteria_combo.setFixedWidth( FIELD_WIDTH )
     params_layout.addRow( "Criteria:", self.criteria_combo )
 
     self.window_scale_spin = QDoubleSpinBox()
@@ -82,6 +106,7 @@ class Parameters_Widget( QWidget ):
     self.window_scale_spin.setSingleStep( constants.Parameter_Constants.WINDOW_SCALE_STEP )
     self.window_scale_spin.setValue( constants.Parameter_Constants.WINDOW_SCALE_DEFAULT )
     self.window_scale_spin.setDecimals( constants.Parameter_Constants.WINDOW_SCALE_DECIMALS )
+    self.window_scale_spin.setFixedWidth( FIELD_WIDTH )
     params_layout.addRow( "Window Scale:", self.window_scale_spin )
 
     self.num_samples_spin = QSpinBox()
@@ -90,16 +115,18 @@ class Parameters_Widget( QWidget ):
       constants.Parameter_Constants.NUM_SAMPLES_MAX
     )
     self.num_samples_spin.setValue( constants.Parameter_Constants.NUM_SAMPLES_DEFAULT )
+    self.num_samples_spin.setFixedWidth( FIELD_WIDTH )
     params_layout.addRow( "Number Samples:", self.num_samples_spin )
 
     self.rank_combo = QComboBox()
     self.rank_combo.addItems( constants.Parameter_Constants.RANK_OPTIONS )
+    self.rank_combo.setFixedWidth( FIELD_WIDTH )
     params_layout.addRow( "Rank:", self.rank_combo )
 
     layout.addWidget( params_group )
   # ============================================================================
-  def set_imaging_mode( self, mode_ ):
-    self.imaging_mode = mode_
+  def set_ris_mode( self, mode_ ):
+    self.ris_mode = mode_
   # ===========================================================================
   def get_parameters( self ):
     return {
@@ -107,7 +134,8 @@ class Parameters_Widget( QWidget ):
       'window_scale': self.window_scale_spin.value(),
       'number_samples': self.num_samples_spin.value(),
       'rank': self.rank_combo.currentText(),
-      'imaging_mode': self.imaging_mode
+      'imaging_mode': self.imaging_mode_combo.currentText(),
+      'ris_mode': self.ris_mode,
     }
 #===============================================================================
 class Icon_Button( QPushButton ):
@@ -120,68 +148,72 @@ class Icon_Button( QPushButton ):
       constants.UI_Constants.ICON_BUTTON_SIZE
     )
 #===============================================================================
-class Imaging_Mode_Widget( QWidget ):
-
+class Ris_Mode_Widget( QWidget ):
+  # >> Select between the sliding-window (classic) and segmentation-guided
+  # >> (AI) ROI-selection engines through mutually exclusive icon buttons.
   mode_changed = pyqtSignal( str )
 
   def __init__( self, parent_ = None ):
     super().__init__( parent_ )
     self.init_ui()
   # ============================================================================
-  # >> Select Circular Options
+  def build_icon_button( self, icon_path_, tooltip_ ):
+    button = QToolButton()
+    button.setIcon( QIcon( str( icon_path_ ) ) )
+    button.setIconSize( QSize( MODE_ICON_WIDTH, MODE_ICON_HEIGHT ) )
+    button.setToolTip( tooltip_ )
+    button.setCheckable( True )
+    button.setCursor( Qt.CursorShape.PointingHandCursor )
+    button.setStyleSheet( styles.Style_Sheets.MODE_ICON_BUTTON )
+    return button
+  # ============================================================================
   def init_ui( self ):
     layout = QVBoxLayout()
     layout.setContentsMargins( 0, 0, 0, 0 )
     self.setLayout( layout )
 
-    mode_group = QGroupBox( "Imaging Mode" )
-    mode_layout = QVBoxLayout()
+    mode_group = QGroupBox( "RIS Mode" )
+    mode_layout = QHBoxLayout()
     mode_group.setLayout( mode_layout )
 
-
     self.button_group = QButtonGroup( self )
+    self.button_group.setExclusive( True )
 
-    self.fluorescent_radio = QRadioButton( "Fluorescent" )
-    self.brightfield_radio = QRadioButton( "Brightfield" )
-    self.darkfield_radio = QRadioButton( "Darkfield" )
+    self.classic_button = self.build_icon_button(
+      ICON_DIR / "ris-classic.png", "RIS-classic (sliding-window)"
+    )
+    self.ai_mode_button = self.build_icon_button(
+      ICON_DIR / "RIS-AI.png", "RIS-AI (segmentation-guided)"
+    )
 
-    self.button_group.addButton( self.brightfield_radio )
-    self.button_group.addButton( self.darkfield_radio )
-    self.button_group.addButton( self.fluorescent_radio )
+    self.button_group.addButton( self.classic_button )
+    self.button_group.addButton( self.ai_mode_button )
 
-    self.fluorescent_radio.setChecked( True )
+    self.classic_button.setChecked( True )
 
-    mode_layout.addWidget( self.brightfield_radio )
-    mode_layout.addWidget( self.darkfield_radio )
-    mode_layout.addWidget( self.fluorescent_radio )
+    mode_layout.addWidget( self.classic_button )
+    mode_layout.addWidget( self.ai_mode_button )
+    mode_layout.addStretch()
 
     layout.addWidget( mode_group )
 
-    self.brightfield_radio.toggled.connect( self.on_mode_changed )
-    self.darkfield_radio.toggled.connect( self.on_mode_changed )
-    self.fluorescent_radio.toggled.connect( self.on_mode_changed )
+    self.classic_button.toggled.connect( self.on_mode_changed )
+    self.ai_mode_button.toggled.connect( self.on_mode_changed )
   # ============================================================================
   def on_mode_changed( self ):
-    
-    if self.brightfield_radio.isChecked():
-      self.mode_changed.emit( "Brightfield" )
 
-    elif self.darkfield_radio.isChecked():
-      self.mode_changed.emit( "Darkfield" )
+    selected_mode = self.get_selected_mode()
 
-    elif self.fluorescent_radio.isChecked():
-      self.mode_changed.emit( "Fluorescent" )
+    if selected_mode is not None:
+      self.mode_changed.emit( selected_mode )
   # ============================================================================
   def get_selected_mode( self ):
-    
-    if self.brightfield_radio.isChecked():
-      return "Brightfield"
 
-    elif self.darkfield_radio.isChecked():
-      return "Darkfield"
+    if self.classic_button.isChecked():
+      return constants.Parameter_Constants.RIS_MODE_CLASSIC
 
-    elif self.fluorescent_radio.isChecked():
-      return "Fluorescent"
+    elif self.ai_mode_button.isChecked():
+      return constants.Parameter_Constants.RIS_MODE_AI
 
     return None
 # ==============================================================================

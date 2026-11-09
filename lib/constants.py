@@ -37,6 +37,22 @@ class Parameter_Constants:
     RANK_LOWEST,
     RANK_RANDOM
   ]
+
+  RIS_MODE_CLASSIC = "classic"
+  RIS_MODE_AI = "ai-mode"
+
+  RIS_MODE_OPTIONS = [
+    RIS_MODE_CLASSIC,
+    RIS_MODE_AI,
+  ]
+
+  RIS_MODE_DEFAULT = RIS_MODE_CLASSIC
+# ==============================================================================
+# AI-mode's segmentation model type, segmentation mode, and minimum segment
+# area are not user-configurable - fixed in-code constants, not exposed on
+# any facade. See lib/ai_mode/load_segmentation_model.py's DEFAULT_MODEL_TYPE
+# / DEFAULT_SEGMENTATION_MODE and lib/ai_mode/calculate_segment_centroids.py's
+# DEFAULT_MIN_AREA.
 # ==============================================================================
 class File_Constants:
 

@@ -1,4 +1,4 @@
-# Scale-Aware Region Identification System (SARIS) reveals region-of-interest selection variability in quantitative microscopy 
+# Region Identification System (RIS) reveals region-of-interest selection variability in quantitative microscopy 
 
 ------
 
@@ -182,6 +182,33 @@ Once folders are chosen, the GUI prompts for the following parameters:
 
 Auto-ROI exposes a composable Python API for integration into notebooks, scripts, and HPC pipelines. All public functions follow the project's pure-function / immutability contract : inputs are never mutated.
 
+### Embedding RIS as a module in another project
+
+`cli.py`'s `main()` accepts an optional configuration dictionary instead of reading `sys.argv`, so RIS can be vendored as a subrepository/submodule inside another codebase and driven entirely in-process — no subprocess call, no CLI flags, and no interference with the host program's own argument parsing. Any key left out of the dictionary falls back to a sensible default (see `cli.DEFAULT_ARGUMENTS`).
+
+```python
+import sys
+sys.path.insert(0, "path/to/RIS")  # only needed if RIS isn't already importable
+
+import cli
+
+cli.main({
+    "dataset_folders": ["/data/my_experiment/images"],
+    "output_folder": "/data/my_experiment/roi_output",
+    "criterias": ["classic-contrast", "signal-energy"],
+    "window_scales": [0.1, 0.2],
+    "number_samples": 5,
+    "rank": "highest",
+    "imaging_mode": "fluorescent",
+    "ris_mode": "classic",       # or "ai-mode" for segmentation-guided ROI selection
+    "jump_step": 0.02,
+    "parallel": True,              # False runs single-process (easier to debug)
+    "log_level": "INFO",
+})
+```
+
+Every recognized key is documented in `cli.main`'s own docstring. The host application's `sys.argv` is never touched — `main()` only parses command-line flags when `cli.py` is run directly as a script (`python cli.py` / `just start-cli`).
+
 ------
 
 ## Command-Line Scripts
@@ -267,7 +294,7 @@ webfront/batch computation, plus a legacy standalone-binary image.
 ### Webfront + core-computation images
 
 ```bash
-just docker-build-all       # builds saris-webapp and saris-core
+just docker-build-all       # builds ris-webapp and ris-core
 # or individually:
 just docker-build-webapp
 just docker-build-core
@@ -281,8 +308,8 @@ just undeploy                # stop and remove the compose-managed containers
 
 | Image           | Dockerfile                     | Purpose                                    |
 | --------------- | ------------------------------- | ------------------------------------------ |
-| `saris-webapp`  | `dockerfile/Dockerfile.webapp`  | Streamlit browser UI (port 8501)           |
-| `saris-core`    | `dockerfile/Dockerfile.core`    | Headless batch `auto_roi` over volumes     |
+| `ris-webapp`  | `dockerfile/Dockerfile.webapp`  | Streamlit browser UI (port 8501)           |
+| `ris-core`    | `dockerfile/Dockerfile.core`    | Headless batch `auto_roi` over volumes     |
 
 ### Standalone-binary image (legacy)
 

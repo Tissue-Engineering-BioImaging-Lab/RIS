@@ -55,6 +55,12 @@ def parse_args():
   )
   parser.add_argument( "--mode", type = str, default = "Fluorescent" )
   parser.add_argument(
+    "--ris-mode", type = str,
+    default = Parameter_Constants.RIS_MODE_DEFAULT,
+    choices = Parameter_Constants.RIS_MODE_OPTIONS,
+    help = "ROI-selection engine: 'classic' (sliding-window) or 'ai-mode' (segmentation-guided)",
+  )
+  parser.add_argument(
     "--log", type = str, default = "INFO",
     choices = [ "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL" ],
   )
@@ -83,6 +89,7 @@ def main():
     "number_samples": args.number_samples,
     "rank": args.rank,
     "imaging_mode": args.mode,
+    "ris_mode": args.ris_mode,
   }
 
   log.info( f"Processing {len( image_list )} image(s) from {args.input} into {args.output}" )

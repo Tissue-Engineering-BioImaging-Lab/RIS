@@ -9,6 +9,7 @@ LINE_THICKNESS = 5
 ROI_BOX_COLOR = ( 255, 215, 0 )   # gold, matches the original (R=255,G=215,B=0)
 ROI_LABEL_COLOR = ( 255, 255, 0 ) # yellow, matches the original mpl 'yellow'
 ROI_LABEL_FONT_SIZE = 40
+ROI_LABEL_PADDING = 8 # keeps the rank label clear of the box's own border line
 # ==============================================================================
 def plot_rois_location(
     image_,
@@ -64,8 +65,11 @@ def plot_rois_location(
 
     label = f"{index+1}"
     label_bbox = draw.textbbox( ( 0, 0 ), label, font=font )
-    label_x = bottom_right[0] - ( label_bbox[2] - label_bbox[0] )
-    label_y = bottom_right[1] - ( label_bbox[3] - label_bbox[1] )
+    label_width = label_bbox[2] - label_bbox[0]
+    label_height = label_bbox[3] - label_bbox[1]
+    label_inset = LINE_THICKNESS + ROI_LABEL_PADDING
+    label_x = bottom_right[0] - label_width - label_inset
+    label_y = bottom_right[1] - label_height - label_inset
 
     draw.text(
       ( label_x, label_y ),

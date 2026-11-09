@@ -19,10 +19,12 @@ __all__ = [
 class UI_Constants:
 
   WINDOW_TITLE = "Auto-ROI Generator"
-  WINDOW_MIN_WIDTH = 800
-  WINDOW_MIN_HEIGHT = 400
-  LOGO_HEIGHT = 80
+  WINDOW_MIN_WIDTH = 440
+  WINDOW_MIN_HEIGHT = 570
+  WINDOW_DEFAULT_WIDTH = 480
+  WINDOW_DEFAULT_HEIGHT = 570
+  LOGO_HEIGHT = 56
   ICON_BUTTON_SIZE = 40
-  LAYOUT_SPACING = 15
+  LAYOUT_SPACING = 8
   BUTTON_SPACING = 10
 # ==============================================================================

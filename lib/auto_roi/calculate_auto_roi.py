@@ -1,92 +1,12 @@
 
 import os as os
 import lib as lib
+import numpy as np
 from lib.log import Logger
 from pathlib import Path
-from json import dump
-from numpy import (
-  integer,
-  issubdtype,
-  uint8,
-  float32,
-  int64,
-  arange,
-  argwhere,
-  cumsum,
-  maximum,
-  sqrt,
-  zeros,
-)
-from os.path import (
-  join,
-  dirname,
-  basename,
-  isdir,
-)
+from lib.auto_roi.window_noise_criteria import window_noise_criteria
 from skimage.util import view_as_windows
 
-# ==============================================================================
-DEFEAULT_NOISE_SD = 0.2
-# ==============================================================================
-def _windowed_noise_floor_mask(
-    image_,
-    rows_,
-    cols_,
-    window_size_x_,
-    window_size_y_,
-    noise_floor_,
-  ):
-  """
-  Vectorized population-std noise prefilter for every (row, col) window
-  start in rows_ x cols_.
-
-  Replaces calling numpy.std() once per candidate window (a python-level
-  loop over R*C windows, each an O(window_size_x_*window_size_y_)
-  reduction, with heavy re-work between overlapping windows) with a
-  summed-area table (integral image) built once in O(H*W), from which
-  every window's sum and sum-of-squares — and therefore its std — is
-  read off in O(1). Exact for uint8 input: sums stay within int64, so
-  there is no float accumulation error in the summed-area table itself.
-
-  Returns:
-    ndarray[bool] of shape (len(rows_), len(cols_)): True where the
-    window's std is >= noise_floor_ (i.e. would NOT have been skipped
-    by the original `if std(window) < noise_floor_: continue` check).
-  """
-  image_i64 = image_.astype( int64 )
-
-  sum_table = zeros(
-    ( image_.shape[0] + 1, image_.shape[1] + 1 ), dtype = int64
-  )
-  sum_table[ 1:, 1: ] = cumsum( cumsum( image_i64, axis = 0 ), axis = 1 )
-
-  sumsq_table = zeros(
-    ( image_.shape[0] + 1, image_.shape[1] + 1 ), dtype = int64
-  )
-  sumsq_table[ 1:, 1: ] = cumsum(
-    cumsum( image_i64 * image_i64, axis = 0 ), axis = 1
-  )
-
-  row_start, row_end = rows_, rows_ + window_size_x_
-  col_start, col_end = cols_, cols_ + window_size_y_
-
-  def _window_sums( table_ ):
-    return (
-      table_[ row_end[ :, None ], col_end[ None, : ] ]
-      - table_[ row_start[ :, None ], col_end[ None, : ] ]
-      - table_[ row_end[ :, None ], col_start[ None, : ] ]
-      + table_[ row_start[ :, None ], col_start[ None, : ] ]
-    )
-
-  window_area = window_size_x_ * window_size_y_
-  window_mean = _window_sums( sum_table ) / window_area
-  window_variance = maximum(
-    _window_sums( sumsq_table ) / window_area - window_mean ** 2,
-    0.0,
-  )
-  window_std = sqrt( window_variance ).astype( float32 )
-
-  return window_std >= noise_floor_
 # ==============================================================================
 # ! REFACTOR ME AS A CLASS PRETTY PLEASE                                       !
 # ! calculate_auto_roi is the constructor                                      !
@@ -97,32 +17,41 @@ def _windowed_noise_floor_mask(
 # ! hashmap_arg_to_function and main loop should be in the main method         !
 # ==============================================================================
 def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
+  
   log = Logger.get_logger( )
   log.debug("Entering calculate_auto_roi")
   
   # - Assert Image_ type and bit size
 
-  if not issubdtype( image_.dtype, integer ):
+  if not np.issubdtype( image_.dtype, np.integer ):
     raise AssertionError(
       "This method only accept graylevel images."
     )
-  assert image_.dtype == uint8, "Image must be an 8-bit image."
+  assert image_.dtype == np.uint8, "Image must be an 8-bit image."
   # - Assert Create results folder
 
 
-  output_folder_ = dirname( output_filename_ )
-  filename = os.path.splitext( basename( output_filename_ ) )[0]
-  final_output_filename = os.path.splitext(join( output_folder_, filename ))[0]
-  csv_directory = join( output_folder_, 'csv' )
-  csv_output_filename = os.path.splitext( join( csv_directory, filename ) )[0]
-  rois_directory = join( output_folder_, 'rois' )
-  roi_output_filename = os.path.splitext( join( rois_directory, filename ) )[0]
+  output_folder_ = os.path.dirname( output_filename_ )
+  filename = os.path.splitext(
+    os.path.basename( output_filename_ ) 
+  )[0]
+  final_output_filename = os.path.splitext(
+    os.path.join( output_folder_, filename )
+  )[0]
+  csv_directory = os.path.join( output_folder_, 'csv' )
+  csv_output_filename = os.path.splitext(
+    os.path.join( csv_directory, filename )
+  )[0]
+  rois_directory = os.path.join( output_folder_, 'rois' )
+  roi_output_filename = os.path.splitext(
+    os.path.join( rois_directory, filename )
+  )[0]
   
   Path( output_folder_ ).mkdir( parents=True, exist_ok=True )
   Path( rois_directory ).mkdir( parents=True, exist_ok=True )
   Path( csv_directory ).mkdir( parents=True, exist_ok=True )
   
-  assert isdir( output_folder_ ), "unable to create results folder."
+  assert os.path.isdir( output_folder_ ), "unable to create results folder."
 
   # ============================================================================
   # == Parse arg_ to get each parameter
@@ -133,25 +62,9 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   imaging_mode = str( arg_.get( "mode", "fluorescent" ) )
   rank = str( arg_.get("rank", "lowest" ) ).lower()
   # ============================================================================
-  # == Select the criteria
-  hashmap_arg_to_function = {
-    # "glcm-homogenity" : calculate_glcm_homogenity,
-    # "glcm-energy" : calculate_glcm_energy,
-    # "glcm-entropy" : calculate_glcm_entropy,
-    # "glcm-contrast" :  calculate_glcm_contrast,
-    "signal-energy" : lib.auto_roi.calculate_image_energy,
-    "signal-entropy" : lib.auto_roi.calculate_image_entropy,
-    "signal-snr" : lib.auto_roi.calculate_image_snr,
-    "classic-contrast" : lib.auto_roi.calculate_contrast_classic,
-    # ** In case you forget again the classical constrast is the variance.
-    # ** You keep forgeting that the variance is not being represented here,
-    # ** but it is in the contrast.
-    # ** And the energy is the mean of the power of the total signal.
-  }
-  criteria_function = hashmap_arg_to_function.get(
-    criteria_metric,
-    lib.auto_roi.calculate_contrast_classic
-  )
+  # == Select the criteria - shared with lib.ai_mode via get_criteria_function,
+  # == so both engines score candidate windows with the exact same mapping.
+  criteria_function = lib.auto_roi.get_criteria_function( criteria_metric )
   # ============================================================================
   # == Calculate optimal Window Size
   # ! In case we find out a way to calculate the best optimal window size.
@@ -161,9 +74,9 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   jump_step_x, jump_step_y = jump_step[ 0 ], jump_step[ 1 ]
   # ============================================================================
   # == Compute the optimal windows
-  windows = view_as_windows( image_, ( window_size_x, window_size_y ) )
-  rows = arange(0, windows.shape[0], jump_step_x)
-  cols = arange(0, windows.shape[1], jump_step_y)
+  windows = view_as_windows( image_, ( window_size_x, window_size_y ), jump_step_x )
+  rows = np.arange(0, windows.shape[0], jump_step_x)
+  cols = np.arange(0, windows.shape[1], jump_step_y)
 
   # ! THIS SHOULD BE THE SNR FILTER, ATM IT IS A SHORCUT                     !
   # ! WHY AM I USING A SHORTCUT ? CONFOCAL FLUORESCENCE MICROSCOPY USUALLY   !
@@ -172,12 +85,12 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   # ! THAT IS 1 MILLIONTH TIME LOWER COMPARED WITH THE AVERAGE QUALITY(BCS)  !
   # ! THAT IS REPORTED IN THE LITERATURE WITH THE SAME. THUS BY USING        !
   # ! JUST THE STDEV I BYPASS THE LIMITATION OF THE DATA THAT WAS AVAILABLE  !
-  passes_noise_floor = _windowed_noise_floor_mask(
-    image_, rows, cols, window_size_x, window_size_y, DEFEAULT_NOISE_SD
+  passes_noise_floor = window_noise_criteria(
+    image_, rows, cols, window_size_x, window_size_y
   )
 
   auto_rois = { }
-  for row_index, col_index in argwhere( passes_noise_floor ):
+  for row_index, col_index in np.argwhere( passes_noise_floor ):
     row, col = rows[ row_index ], cols[ col_index ]
     window_roi = windows[ row, col ]
     criteria = criteria_function( window_roi )
@@ -236,9 +149,12 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
         }
       }
     }
-  with open( f"{final_output_filename}_{criteria_metric}_{str(window_scale).replace(".","-")}_{jump_step}.json", "w") as file:
-    dump( metadata, file, indent=2 )
-  lib.misc.generate_pdf( metadata, f"{final_output_filename}.pdf" )
+  lib.misc.save_roi_metadata(
+    metadata,
+    f"{final_output_filename}_{criteria_metric}_{str(window_scale).replace(".","-")}_{jump_step}.json",
+    f"{final_output_filename}.csv",
+    f"{final_output_filename}.pdf",
+  )
 
   return auto_rois
 # ==============================================================================
