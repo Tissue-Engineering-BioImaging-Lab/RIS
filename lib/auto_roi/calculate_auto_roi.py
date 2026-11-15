@@ -5,7 +5,21 @@ import numpy as np
 from lib.log import Logger
 from lib.constants import Parameter_Constants
 from pathlib import Path
-from lib.auto_roi.window_noise_criteria import window_noise_criteria
+from lib.auto_roi.window_noise_criteria import (
+  DEFAULT_ROSE_FACTOR,
+  calculate_window_moment_maps,
+  calculate_window_rose_snr_map,
+  calculate_window_std_from_moments,
+)
+from lib.auto_roi.calculate_contrast_classic import (
+  UINT8_MAX,
+  calculate_contrast_classic,
+)
+from lib.auto_roi.calculate_image_energy import calculate_image_energy
+from lib.auto_roi.calculate_image_entropy import calculate_image_entropy
+from lib.auto_roi.calculate_window_entropy_map import (
+  calculate_window_entropy_map,
+)
 from skimage.util import view_as_windows
 
 # ==============================================================================
@@ -63,6 +77,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   num_samples = int( arg_.get( "number_samples", 5 ) )
   imaging_mode = str( arg_.get( "mode", "fluorescent" ) )
   rank = str( arg_.get("rank", "lowest" ) ).lower()
+  rose_factor = float( arg_.get( "rose_factor", DEFAULT_ROSE_FACTOR ) )
   # ============================================================================
   # == Select the criteria - shared with lib.ai_mode via get_criteria_function,
   # == so both engines score candidate windows with the exact same mapping.
@@ -80,25 +95,80 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   rows = np.arange(0, windows.shape[0], jump_step_x)
   cols = np.arange(0, windows.shape[1], jump_step_y)
 
-  # ! THIS SHOULD BE THE SNR FILTER, ATM IT IS A SHORCUT                     !
-  # ! WHY AM I USING A SHORTCUT ? CONFOCAL FLUORESCENCE MICROSCOPY USUALLY   !
-  # ! HAS SNR AROUND 10 TO 20 dB, WHICH IS CONSIDERED AN AVERAGE QUALITY     !
-  # ! IMAGE. THE IMAGES FROM OUR DATABASE SHOWS CONSISTENTLY SNR OF !-2 dB   !
-  # ! THAT IS 1 MILLIONTH TIME LOWER COMPARED WITH THE AVERAGE QUALITY(BCS)  !
-  # ! THAT IS REPORTED IN THE LITERATURE WITH THE SAME. THUS BY USING        !
-  # ! JUST THE STDEV I BYPASS THE LIMITATION OF THE DATA THAT WAS AVAILABLE  !
-  passes_noise_floor = window_noise_criteria(
+  # == Rose criterion prefilter: keep windows whose contrast over the image
+  # == background exceeds rose_factor times the estimated noise sigma.
+  window_mean, window_mean_square = calculate_window_moment_maps(
     image_, rows, cols, window_size_x, window_size_y
+  )
+  window_std = calculate_window_std_from_moments(
+    window_mean, window_mean_square
+  )
+  window_rose_snr = calculate_window_rose_snr_map( image_, window_mean )
+  passes_noise_floor = window_rose_snr >= rose_factor
+  del window_rose_snr
+
+  # ! Candidates live in flat arrays. Only the selected ROIs are turned into
+  # ! the { ( row, col ) : [ criteria, window ] } dictionary, so memory and
+  # ! time no longer grow with one Python object per candidate window.
+  candidate_index = np.argwhere( passes_noise_floor )
+  candidate_rows = rows[ candidate_index[ :, 0 ] ]
+  candidate_cols = cols[ candidate_index[ :, 1 ] ]
+
+  if rank == "random":
+    candidate_scores = np.zeros( len( candidate_rows ), dtype = np.float32 )
+
+  elif criteria_function is calculate_contrast_classic:
+    # ! std/255 for every window, read from the map that was already built
+    # ! for the noise floor: no per-window Python loop.
+    candidate_scores = window_std[ passes_noise_floor ] / np.float32( UINT8_MAX )
+
+  elif criteria_function is calculate_image_energy:
+    # ! mean(x^2)/255^2 from the same summed-area tables as the std map.
+    candidate_scores = (
+      window_mean_square[ passes_noise_floor ] / ( UINT8_MAX ** 2 )
+    )
+
+  elif criteria_function is calculate_image_entropy:
+    # ! sliding histogram over the row bands, only for bands that hold a
+    # ! candidate window.
+    candidate_scores = calculate_window_entropy_map(
+      image_,
+      rows,
+      cols,
+      window_size_x,
+      window_size_y,
+      passes_noise_floor,
+    )[ passes_noise_floor ]
+
+  else:
+    candidate_scores = np.fromiter(
+      (
+        criteria_function( windows[ row, col ] )
+        for row, col in zip( candidate_rows, candidate_cols )
+      ),
+      dtype = np.float64,
+      count = len( candidate_rows ),
+    )
+
+  del window_std, window_mean, window_mean_square
+  del passes_noise_floor, candidate_index
+
+  selected_indices = lib.auto_roi.select_uncorrelated_indices(
+    candidate_rows,
+    candidate_cols,
+    candidate_scores,
+    rank,
+    num_samples,
+    window_size_x,
   )
 
   auto_rois = { }
-  for row_index, col_index in np.argwhere( passes_noise_floor ):
-    row, col = rows[ row_index ], cols[ col_index ]
+  for selected_index in selected_indices:
+    row = candidate_rows[ selected_index ]
+    col = candidate_cols[ selected_index ]
     window_roi = windows[ row, col ]
-    criteria = criteria_function( window_roi )
-    auto_rois[ ( row, col ) ] = [ criteria, window_roi ]
+    auto_rois[ ( row, col ) ] = [ criteria_function( window_roi ), window_roi ]
 
-  auto_rois = lib.auto_roi.remove_correlated_roi( auto_rois, rank, num_samples )
   # ============================================================================
   # == Analyze the results
   lib.auto_roi.analyze_auto_roi(
@@ -141,6 +211,7 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
       'overlap-centrality': f"{jump_step}",
       'window-scale': f"{window_scale}",
       'number-samples': f"{num_samples}",
+      'rose-factor': f"{rose_factor}",
     }
   }
   for index, (key, value) in enumerate( auto_rois.items() ):

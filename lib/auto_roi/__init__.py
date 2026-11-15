@@ -2,8 +2,11 @@ from .auto_roi import auto_roi
 from .calculate_auto_roi import calculate_auto_roi
 
 from .analyze_auto_roi import analyze_auto_roi
-from .intercept import intercept
-from .remove_correlated_roi import remove_correlated_roi
+from .intercept import intercept, intercept_mask
+from .remove_correlated_roi import (
+  remove_correlated_roi,
+  select_uncorrelated_indices,
+)
 from .plot_rois_location import plot_rois_location
 
 from .calculate_window_shape import calculate_window_shape
@@ -19,7 +22,16 @@ from .__legacy__calculate_glcm_entropy import calculate_glcm_entropy
 from .__legacy__calculate_glcm_homogeneity import calculate_glcm_homogeneity
 from .get_criteria_function import get_criteria_function
 from .is_window_above_noise_floor import is_window_above_noise_floor
-from .window_noise_criteria import window_noise_criteria
+from .calculate_window_entropy_map import calculate_window_entropy_map
+from .window_noise_criteria import (
+  calculate_window_moment_maps,
+  calculate_window_rose_snr_map,
+  calculate_window_std_from_moments,
+  calculate_window_std_map,
+  estimate_background_mean,
+  estimate_noise_sigma,
+  window_rose_criteria,
+)
 
 __all__: list[str] = [
   "analyze_auto_roi",
@@ -38,8 +50,17 @@ __all__: list[str] = [
   "get_criteria_function",
   "is_window_above_noise_floor",
   "intercept",
+  "intercept_mask",
   "remove_correlated_roi",
+  "select_uncorrelated_indices",
   "plot_rois_location",
   "auto_roi",
-  "window_noise_criteria",
+  "calculate_window_entropy_map",
+  "calculate_window_moment_maps",
+  "calculate_window_std_from_moments",
+  "calculate_window_std_map",
+  "calculate_window_rose_snr_map",
+  "estimate_background_mean",
+  "estimate_noise_sigma",
+  "window_rose_criteria",
 ]

@@ -21,7 +21,7 @@ from lib.processing.process_image_worker import process_image_worker
 
 DATASET_DIR : Path = (
   Path( __file__ ).resolve().parent
-  / "human-v-saris_real_images"
+  / "human-saris_assay"
   / "dataset"
 )
 RESULTS_DIR : Path = ROOT_DIR / "results" / "human-v-saris_saris-results"
@@ -43,13 +43,13 @@ TIME_COLUMNS : List[ str ] = [
 # set_name : ( input folder, criteria, window side in px )
 RUN_SETTINGS : Dict[ str, Tuple[ str, str, int ] ] = {
   "contrast" : (
-    "images_mtdr", Parameter_Constants.CLASSIC_CONTRAST, 60
+    "images_phalloidin", Parameter_Constants.CLASSIC_CONTRAST, 60
   ),
   "energy" : (
     "images_dapi", Parameter_Constants.SIGNAL_ENERGY, 300
   ),
   "entropy" : (
-    "images_phalloidin", Parameter_Constants.SIGNAL_ENTROPY, 800
+    "images_mtdr", Parameter_Constants.SIGNAL_ENTROPY, 800
   ),
 }
 # ==============================================================================

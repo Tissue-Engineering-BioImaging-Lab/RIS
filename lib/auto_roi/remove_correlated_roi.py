@@ -1,66 +1,110 @@
-
+import numpy as np
 from lib.log import Logger
-from lib.auto_roi import intercept
+from lib.auto_roi.intercept import intercept_mask
 from numpy.random import shuffle
 from os.path import basename
+# ==============================================================================
+def select_uncorrelated_indices(
+  rows_,
+  cols_,
+  scores_,
+  rank_,
+  num_samples_,
+  roi_size_,
+):
+  """
+  Greedily select up to num_samples_ non-overlapping candidates from arrays.
+
+  Candidates are ranked by score (or shuffled, for "random"). The ranking is
+  stable, so equal scores keep their input order. Every selected candidate
+  discards all lower-ranked candidates that intercept it, using one
+  vectorized distance computation per selected candidate instead of one
+  Python call per pair.
+
+  Args:
+    rows_ (np.ndarray): candidate rows, shape (N,)
+    cols_ (np.ndarray): candidate cols, shape (N,)
+    scores_ (np.ndarray): candidate criteria values, shape (N,)
+    rank_ (str): "highest", "lowest" or "random"
+    num_samples_ (int): maximum number of candidates to keep
+    roi_size_ (int): ROI side in px
+
+  Returns:
+    list[int]: indices into the input arrays in selection order
+
+  Raises:
+    ValueError: If rank_ is not "highest", "lowest" or "random"
+  """
+  assert rows_.shape == cols_.shape == scores_.shape, "array shape mismatch"
+  assert len( scores_ ) > 0, "No uncorrelated ROI found!"
+  assert num_samples_ > 0, "num_samples_ must be positive"
+
+  if rank_ == "highest":
+    order = np.argsort( -scores_, kind = "stable" )
+
+  elif rank_ == "lowest":
+    order = np.argsort( scores_, kind = "stable" )
+
+  elif rank_ == "random":
+    order = np.arange( len( scores_ ) )
+    shuffle( order )
+
+  else:
+    raise ValueError( "Rank must be 'highest', 'lowest' or 'random'" )
+
+  ranked_rows = rows_[ order ]
+  ranked_cols = cols_[ order ]
+  discarded = np.zeros( len( order ), dtype = bool )
+
+  selected = [ ]
+  position = 0
+
+  while position < len( order ) and len( selected ) < num_samples_:
+
+    position += int( np.argmin( discarded[ position: ] ) )
+
+    if discarded[ position ]:
+      break
+
+    selected.append( int( order[ position ] ) )
+
+    if len( selected ) >= num_samples_:
+      break
+
+    discarded[ position + 1: ] |= intercept_mask(
+      ( ranked_rows[ position ], ranked_cols[ position ] ),
+      ranked_rows[ position + 1: ],
+      ranked_cols[ position + 1: ],
+      roi_size_,
+    )
+    position += 1
+
+  assert len( selected ) > 0, "No uncorrelated ROI found!"
+
+  return selected
 # ==============================================================================
 def remove_correlated_roi( roi_dict_, rank_, num_samples_ ):
   """
   Greedily select up to num_samples_ non-overlapping ROIs, ranked by
   criteria value (or shuffled, for "random").
 
-  Walks the ranked candidates once, keeping each survivor and marking
-  every later candidate that intercepts it as discarded. This is the
-  same greedy elimination the previous implementation performed by
-  repeatedly sorting into a dict, shallow-copying it every round, and
-  diffing the copy against the original to detect "nothing left to
-  remove" (relying on CPython's identity-shortcut in dict/list equality
-  to avoid ever actually comparing the numpy ROI arrays). That approach
-  allocated a new dict on every one of up to N rounds; here a single
-  ranked list plus one boolean "discarded" array replaces all of that
-  per-round cloning with O(1)-per-step bookkeeping.
+  Dictionary front end of select_uncorrelated_indices: keys are (row, col),
+  values are [criteria, window]. The selected entries are returned in
+  selection order with their original keys and values.
   """
   log = Logger.get_logger( )
   log.debug(f"Entering {basename(__file__)}")
 
-  if rank_ in ( "highest", "lowest" ):
-    ranked_items = sorted(
-      roi_dict_.items(),
-      key = lambda item: item[1][0],
-      reverse = ( rank_ == "highest" ),
-    )
+  assert len( roi_dict_ ) > 0, "No uncorrelated ROI found!"
 
-  elif rank_ == "random":
-    ranked_items = list( roi_dict_.items() )
-    shuffle( ranked_items )
+  items = list( roi_dict_.items( ) )
+  rows = np.array( [ key[ 0 ] for key, _ in items ] )
+  cols = np.array( [ key[ 1 ] for key, _ in items ] )
+  scores = np.array( [ value[ 0 ] for _, value in items ] )
+  roi_window_size = items[ 0 ][ 1 ][ 1 ].shape[ 0 ]
 
-  else:
-    raise ValueError( "Rank must be 'highest', 'lowest' or 'random'" )
+  selected = select_uncorrelated_indices(
+    rows, cols, scores, rank_, num_samples_, roi_window_size
+  )
 
-  roi_window_size = ranked_items[0][1][1].shape[0]
-  discarded = [ False ] * len( ranked_items )
-
-  final_result_window = {}
-
-  for i, ( current_key, current_value ) in enumerate( ranked_items ):
-
-    if discarded[ i ]:
-      continue
-
-    final_result_window[ current_key ] = current_value
-
-    if len( final_result_window ) >= num_samples_:
-      break
-
-    for j in range( i + 1, len( ranked_items ) ):
-
-      if discarded[ j ]:
-        continue
-
-      next_key = ranked_items[ j ][0]
-
-      if intercept( current_key, next_key, roi_window_size ):
-        discarded[ j ] = True
-
-  assert len( final_result_window ) > 0, "No uncorrelated ROI found!"
-  return final_result_window
+  return { items[ i ][ 0 ] : items[ i ][ 1 ] for i in selected }
