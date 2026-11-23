@@ -5,7 +5,7 @@ from skimage.filters import threshold_otsu
 
 # ==============================================================================
 # Rose criterion (Rose 1948; Bushberg et al. 2012): a feature is detectable
-# when ( mean_signal - mean_background ) / sigma_noise >= 5.
+# when SNR = mean_signal / sigma_noise >= 5.
 DEFAULT_ROSE_FACTOR : float = 5.0
 # Immerkaer (1996) noise-estimation mask.
 IMMERKAER_MASK : np.ndarray = np.array(
@@ -70,7 +70,7 @@ def calculate_window_rose_snr_map(
   ):
   """
   Rose signal-to-noise ratio of every window from its mean map:
-  ( window_mean - background_mean ) / noise_sigma.
+  window_mean / noise_sigma.
 
   Args:
     image_ (np.ndarray): 2D graylevel image the windows were cut from
@@ -78,18 +78,16 @@ def calculate_window_rose_snr_map(
 
   Returns:
     ndarray[float32] with the shape of window_mean_. A zero noise sigma
-    gives +inf where the window is above background and 0.0 elsewhere.
+    gives +inf where the window mean is above 0.0 and 0.0 elsewhere.
   """
   assert window_mean_.ndim == 2, "window_mean_ must be a 2D map"
 
-  background_mean : float = estimate_background_mean( image_ )
   noise_sigma : float = estimate_noise_sigma( image_ )
-  contrast : np.ndarray = window_mean_ - background_mean
 
   if noise_sigma == 0.0:
-    rose_snr : np.ndarray = np.where( contrast > 0.0, np.inf, 0.0 )
+    rose_snr : np.ndarray = np.where( window_mean_ > 0.0, np.inf, 0.0 )
   else:
-    rose_snr = contrast / noise_sigma
+    rose_snr = window_mean_ / noise_sigma
 
   rose_snr = rose_snr.astype( np.float32 )
 
@@ -206,7 +204,7 @@ def window_rose_criteria(
 
   Returns:
     ndarray[bool] of shape (len(rows_), len(cols_)): True where
-    ( window_mean - background_mean ) / noise_sigma >= rose_factor_.
+    window_mean / noise_sigma >= rose_factor_.
   """
   assert rose_factor_ > 0.0, "rose_factor_ must be positive"
 

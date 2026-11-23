@@ -95,8 +95,8 @@ def calculate_auto_roi(	image_,	arg_,	output_filename_ ):
   rows = np.arange(0, windows.shape[0], jump_step_x)
   cols = np.arange(0, windows.shape[1], jump_step_y)
 
-  # == Rose criterion prefilter: keep windows whose contrast over the image
-  # == background exceeds rose_factor times the estimated noise sigma.
+  # == Rose criterion prefilter: keep windows whose mean exceeds rose_factor
+  # == times the estimated noise sigma ( SNR = mean / sigma >= rose_factor ).
   window_mean, window_mean_square = calculate_window_moment_maps(
     image_, rows, cols, window_size_x, window_size_y
   )

@@ -41,9 +41,7 @@ def test_rose_snr_matches_definition():
   cols = np.arange( 0, 71, 10 )
   window_mean, _ = calculate_window_moment_maps( image, rows, cols, 10, 10 )
   rose_map = calculate_window_rose_snr_map( image, window_mean )
-  expected = (
-    window_mean - estimate_background_mean( image )
-  ) / estimate_noise_sigma( image )
+  expected = window_mean / estimate_noise_sigma( image )
   assert rose_map.shape == ( len( rows ), len( cols ) )
   assert np.allclose( rose_map, expected, rtol = 1e-5 )
 # ==============================================================================
@@ -56,14 +54,23 @@ def test_rose_criteria_keeps_signal_rejects_background():
   assert not mask[ 0, 0 ]
   assert not mask[ 6, 0 ]
 # ==============================================================================
-def test_rose_criteria_rejects_pure_noise():
+def test_rose_criteria_rejects_low_snr_noise():
   generator = np.random.default_rng( 5 )
   image = np.clip(
-    generator.normal( 60.0, 6.0, ( 80, 80 ) ), 0, 255
+    generator.normal( 20.0, 10.0, ( 80, 80 ) ), 0, 255
   ).astype( np.uint8 )
   rows = np.arange( 0, 71, 10 )
   mask = window_rose_criteria( image, rows, rows, 10, 10 )
   assert not np.any( mask )
+# ==============================================================================
+def test_rose_criteria_passes_bright_flat_background():
+  generator = np.random.default_rng( 5 )
+  image = np.clip(
+    generator.normal( 100.0, 4.0, ( 80, 80 ) ), 0, 255
+  ).astype( np.uint8 )
+  rows = np.arange( 0, 71, 10 )
+  mask = window_rose_criteria( image, rows, rows, 10, 10 )
+  assert np.all( mask )
 # ==============================================================================
 def test_rose_factor_is_monotonic():
   image = build_image( 8.0 )
