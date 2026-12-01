@@ -45,7 +45,7 @@ def _cuda_is_actually_usable( ):
 
   return _cuda_usable_cache
 # ==============================================================================
-def load_segmentation_model( model_type_=DEFAULT_MODEL_TYPE, segmentation_mode_=DEFAULT_SEGMENTATION_MODE, device_=None ):
+def load_segmentation_model( model_type_=DEFAULT_MODEL_TYPE, segmentation_mode_=DEFAULT_SEGMENTATION_MODE, device_=None, is_tiled_=False ):
   '''
   Loads (and caches) a micro-sam predictor + segmenter pair. Checkpoints
   auto-download from the open bioimage.io bucket on first use. Repeat calls
@@ -58,7 +58,7 @@ def load_segmentation_model( model_type_=DEFAULT_MODEL_TYPE, segmentation_mode_=
   if device_ is None:
     device_ = "cuda" if _cuda_is_actually_usable( ) else "cpu"
     log.debug(f"Auto-detected device: {device_}")
-  cache_key = ( model_type_, segmentation_mode_, device_ )
+  cache_key = ( model_type_, segmentation_mode_, device_, bool( is_tiled_ ) )
 
   if cache_key in _model_cache:
     log.debug(f"Reusing cached segmentation model: {cache_key}")
@@ -76,6 +76,7 @@ def load_segmentation_model( model_type_=DEFAULT_MODEL_TYPE, segmentation_mode_=
       model_type = model_type_,
       device = device_,
       segmentation_mode = segmentation_mode_,
+      is_tiled = bool( is_tiled_ ),
     )
 
   _model_cache[ cache_key ] = ( predictor, segmenter )

@@ -103,7 +103,10 @@ def calculate_sam_auto_roi( image_, arg_, output_filename_ ):
   window_size, jump_step = lib.auto_roi.calculate_window_shape( image_, window_scale, jump_step_arg )
   window_size_x, window_size_y = window_size[ 0 ], window_size[ 1 ]
 
-  predictor, segmenter = load_segmentation_model( device_ = device )
+  predictor, segmenter = load_segmentation_model(
+    device_ = device,
+    is_tiled_ = tile_shape is not None,
+  )
   instance_labels = segment_image(
     image_,
     predictor,

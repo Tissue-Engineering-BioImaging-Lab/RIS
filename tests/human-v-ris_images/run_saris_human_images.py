@@ -1,4 +1,4 @@
-"""Run RIS classic on the human assay images and record status and time."""
+"""Run RIS classic or RIS ai on the human assay images and record status and time."""
 
 import argparse
 import csv
@@ -24,7 +24,20 @@ DATASET_DIR : Path = (
   / "human-saris_assay"
   / "dataset"
 )
-RESULTS_DIR : Path = ROOT_DIR / "results" / "human-v-saris_saris-results"
+RESULTS_DIRS : Dict[ str, Path ] = {
+  Parameter_Constants.RIS_MODE_CLASSIC : (
+    ROOT_DIR / "results" / "human-v-saris_saris-results"
+  ),
+  Parameter_Constants.RIS_MODE_AI : (
+    ROOT_DIR / "results" / "human-v-ris_ris-ai-results"
+  ),
+}
+FILE_TAGS : Dict[ str, str ] = {
+  Parameter_Constants.RIS_MODE_CLASSIC : Parameter_Constants.RIS_FILE_TAG_CLASSIC,
+  Parameter_Constants.RIS_MODE_AI : Parameter_Constants.RIS_FILE_TAG_AI,
+}
+AI_TILE_SHAPE : Tuple[ int, int ] = ( 384, 384 )
+AI_HALO : Tuple[ int, int ] = ( 64, 64 )
 SMALLEST_DIMENSION_PX : int = 14276
 NUMBER_SAMPLES : int = 5
 DEFAULT_JUMP_STEP : float = 0.02
@@ -57,9 +70,12 @@ def build_params(
   criteria_ : str,
   window_scale_ : float,
   jump_step_ : float = DEFAULT_JUMP_STEP,
+  ris_mode_ : str = Parameter_Constants.RIS_MODE_CLASSIC,
 ) -> dict:
 
-  """Build the RIS classic parameter dictionary for one set."""
+  """Build the RIS parameter dictionary for one set and one engine."""
+
+  assert ris_mode_ in Parameter_Constants.RIS_MODE_OPTIONS, "unknown mode"
 
   assert 0.0 < window_scale_ <= 1.0, "invalid window scale"
   assert 0.0 < jump_step_ <= 1.0, "invalid jump step"
@@ -71,8 +87,12 @@ def build_params(
     "number_samples" : NUMBER_SAMPLES,
     "rank" : Parameter_Constants.RANK_HIHEST,
     "imaging_mode" : "Fluorescent",
-    "ris_mode" : Parameter_Constants.RIS_MODE_CLASSIC,
+    "ris_mode" : ris_mode_,
   }
+
+  if ris_mode_ == Parameter_Constants.RIS_MODE_AI:
+    params[ "tile_shape" ] = AI_TILE_SHAPE
+    params[ "halo" ] = AI_HALO
 
   return params
 # ==============================================================================
@@ -83,6 +103,7 @@ def run_set(
   writer_ : csv.writer,
   index_ : int = -1,
   handle_ = None,
+  ris_mode_ : str = Parameter_Constants.RIS_MODE_CLASSIC,
 ) -> int:
 
   """Process the images of one set sequentially and log one row each."""
@@ -100,8 +121,10 @@ def run_set(
   if index_ >= 0:
     image_list = [ image_list[ index_ ] ]
 
-  params : dict = build_params( criteria, window_scale, jump_step_ )
-  output_dir : Path = RESULTS_DIR / set_name_
+  params : dict = build_params(
+    criteria, window_scale, jump_step_, ris_mode_
+  )
+  output_dir : Path = RESULTS_DIRS[ ris_mode_ ] / set_name_
   output_dir.mkdir( parents = True, exist_ok = True )
 
   error_count : int = 0
@@ -114,6 +137,11 @@ def run_set(
       str( output_dir ),
     )
     seconds : float = perf_counter( ) - start
+    stem : str = Path( image_file ).stem
+    if status == "success" and not (
+      output_dir / f"{stem}_{FILE_TAGS[ ris_mode_ ]}.csv"
+    ).is_file( ):
+      status, error_msg = "error", "no output csv produced"
     error_count += int( status == "error" )
 
     writer_.writerow( [
@@ -146,6 +174,10 @@ def main( ) -> int:
   parser.add_argument( "--jump-step", type = float, default = DEFAULT_JUMP_STEP )
   parser.add_argument( "--limit", type = int, default = 0 )
   parser.add_argument( "--index", type = int, default = -1 )
+  parser.add_argument(
+    "--mode", default = Parameter_Constants.RIS_MODE_CLASSIC,
+    choices = Parameter_Constants.RIS_MODE_OPTIONS,
+  )
   parser.add_argument( "--table", type = str, default = "run_status.csv" )
   args = parser.parse_args( )
 
@@ -154,16 +186,18 @@ def main( ) -> int:
   resource.setrlimit( resource.RLIMIT_AS, ( memory_bytes, memory_bytes ) )
 
   Logger.configure( name_ = "run_human_images" )
-  RESULTS_DIR.mkdir( parents = True, exist_ok = True )
+  results_dir : Path = RESULTS_DIRS[ args.mode ]
+  results_dir.mkdir( parents = True, exist_ok = True )
 
   total_errors : int = 0
-  with open( RESULTS_DIR / args.table, "a", newline = "" ) as handle:
+  with open( results_dir / args.table, "a", newline = "" ) as handle:
     writer = csv.writer( handle, lineterminator = "\n" )
     if handle.tell( ) == 0:
       writer.writerow( TIME_COLUMNS )
     for set_name in args.sets:
       total_errors += run_set(
-        set_name, args.jump_step, args.limit, writer, args.index, handle
+        set_name, args.jump_step, args.limit, writer, args.index, handle,
+        args.mode,
       )
       handle.flush( )
 
