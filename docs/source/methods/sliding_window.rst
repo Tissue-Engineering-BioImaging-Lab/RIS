@@ -8,7 +8,7 @@ What is this method
 
 The classic engine slides a window of fixed size over the image in steps.
 Each position is a candidate ROI.
-Positions that pass the noise-floor prefilter receive a score.
+Positions that pass the noise-floor prefilter (the Rose criterion with an SNR threshold of 5) receive a score.
 
 What is this method used for
 ----------------------------
@@ -47,7 +47,7 @@ The logic in simple terms
 
 1. Compute the window size and step.
 2. List every allowed top-left corner on the grid.
-3. Remove corners whose window is flat.
+3. Remove corners whose window has an SNR below 5.
 4. Score each remaining window.
 5. Keep the best windows that do not overlap.
 
@@ -56,9 +56,9 @@ A conceptual example
 
 Picture a transparent frame lying on a photograph.
 The frame moves a few pixels to the right and stops.
-At each stop the method asks if the picture inside is flat.
-If the picture is flat the method skips the stop.
-If it is not flat the method writes down a score for the stop.
+At each stop the method asks if the picture inside is bright enough compared with the noise of the image.
+If it is not bright enough the method skips the stop.
+If it is bright enough the method writes down a score for the stop.
 At the end of the row the frame goes back to the left and one step down.
 After the last row the method has a list of stops with scores.
 
@@ -109,6 +109,6 @@ Troubleshooting
 * :ref:`P01 <pitfall-p01>` The prefilter threshold has the wrong scale.
 * :ref:`P03 <pitfall-p03>` Zero grid step.
 * :ref:`P04 <pitfall-p04>` Non-square windows.
-* :ref:`P13 <pitfall-p13>` Uniform images fail with an uninformative message.
+* :ref:`P13 <pitfall-p13>` Images without a passing window fail with an assertion.
 * :ref:`P14 <pitfall-p14>` ``number_samples`` is an upper bound.
 * :ref:`P16 <pitfall-p16>` Errors are swallowed by the wrapper.

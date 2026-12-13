@@ -35,7 +35,7 @@ How to interpret the results
 ----------------------------
 
 The result is a two-dimensional array of integers between 0 and 255.
-Grey level 0 is the lowest value of the source range and 255 the highest.
+Gray level 0 is the lowest value of the source range and 255 the highest.
 The mapping depends on the source type:
 
 * ``uint8`` data stays unchanged.
@@ -43,7 +43,7 @@ The mapping depends on the source type:
 * Floating-point data in the range 0 to 1 becomes ``round(255 x)``.
 
 The conversion is not a contrast stretch.
-A 16-bit image with a narrow intensity range uses a few grey levels after the conversion (see :ref:`P05 <pitfall-p05>`).
+A 16-bit image with a narrow intensity range uses a few gray levels after the conversion (see :ref:`P05 <pitfall-p05>`).
 
 The logic in simple terms
 -------------------------
@@ -68,7 +68,7 @@ The algorithms
 
 TIFF files open with ``PIL.Image.open``.
 PNG and JPEG files open with ``skimage.io.imread(as_gray=True)``.
-The grey conversion of scikit-image uses the luminance weights :math:`Y = 0.2125 R + 0.7154 G + 0.0721 B`.
+The gray conversion of scikit-image uses the luminance weights :math:`Y = 0.2125 R + 0.7154 G + 0.0721 B`.
 The array receives native byte order when the file stores another order.
 ``skimage.util.img_as_ubyte`` performs the final conversion.
 
@@ -98,7 +98,7 @@ Further reading and see also
 Troubleshooting
 ---------------
 
-* :ref:`P05 <pitfall-p05>` 12-bit data collapses to 16 grey levels.
+* :ref:`P05 <pitfall-p05>` 12-bit data collapses to 16 gray levels.
 * :ref:`P06 <pitfall-p06>` Multichannel and multipage TIFF files.
 * :ref:`P17 <pitfall-p17>` Only 8-bit integer arrays reach the engine.
 * :ref:`P28 <pitfall-p28>` Unsupported extension or missing file.

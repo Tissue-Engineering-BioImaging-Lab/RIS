@@ -31,7 +31,8 @@ Key                     Engine default           Allowed values           Meanin
 ``rank``                ``lowest``               ``highest`` ``lowest``   Which scores the selection prefers
                                                  ``random``
 ``mode``                ``fluorescent``          any text                 Label written to the metadata
-``ris_mode``          ``classic``              ``classic`` ``ai-mode``  Engine that generates candidates
+``ris_mode``            ``classic``              ``classic`` ``ai-mode``  Engine that generates candidates
+``rose_factor``         5.0                      above 0                  SNR threshold of the Rose prefilter (classic)
 ``tile_shape``          none                     tuple of two integers    Tile size for the embedding of large images (ai-mode)
 ``halo``                none                     tuple of two integers    Tile overlap (ai-mode)
 ``device``              automatic                ``cpu`` ``cuda``         Device of the segmentation model (ai-mode)
@@ -57,9 +58,36 @@ The rank defines whether the user wants the highest or the lowest score.
 
 * Use ``classic-contrast`` with ``highest`` to select windows with the widest spread of intensity.
 * Use ``classic-contrast`` with ``lowest`` to select the flattest windows that still pass the noise-floor prefilter.
-* Use ``signal-entropy`` to select windows with many different grey levels.
+* Use ``signal-entropy`` to select windows with many different gray levels.
 * Use ``signal-energy`` to select windows with a high mean intensity.
 * Use ``random`` to draw windows without a preference.
+
+The thesis names the three ranking modes descending and ascending and random.
+They correspond to ``highest`` and ``lowest`` and ``random``.
+
+The thesis relates each criterion to a type of structure and to a window scale.
+The window scale is the percentage of the image side.
+
+====================== ================== ========== ================== ==============================================
+Target                 Criterion and rank Window      Synthetic image    Real structures
+                                           scale
+====================== ================== ========== ================== ==============================================
+Boundary regions       Energy and         4% to 8%   Membranes near     Actin in the cell cytoskeleton membrane
+                       contrast highest              edges and fibre
+                                                     bundles
+Homogeneous regions    Contrast lowest    8% to 16%  Large distinct     Cell regions with a lower label signal
+                                                     regions
+Heterogeneous regions  Entropy highest    4% to 8%   Clusters of small  Mitochondria and chromatin
+                                                     regions
+Distinct objects       Energy highest     8% to 32%  Blobs with a       Nucleus and single cell
+                                                     defined edge
+====================== ================== ========== ================== ==============================================
+
+The table is Table 1 of the thesis chapter on RIS.
+Smaller windows capture fine local features and can fragment larger structures.
+Larger windows integrate broader domains and can include adjacent background or unrelated structures.
+The thesis does not give one optimal parameter set.
+The scale must match the biological structure and the question.
 
 No criterion separates signal from noise.
 See pitfall :ref:`P12 <pitfall-p12>`.

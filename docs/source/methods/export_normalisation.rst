@@ -6,7 +6,7 @@ Source: ``lib/image_process/normalize_to_uint8.py`` and ``lib/image_process/save
 What is this method
 -------------------
 
-The method stretches the grey values of one ROI between two percentiles and writes the ROI as TIFF and PNG files.
+The method stretches the gray values of one ROI between two percentiles and writes the ROI as TIFF and PNG files.
 
 What is this method used for
 ----------------------------
@@ -33,7 +33,7 @@ How to interpret the results
 
 The crops are for inspection only.
 Each crop uses its own percentiles.
-The same grey value means different intensities in different crops.
+The same gray value means different intensities in different crops.
 The maximum output value is 254.
 The brightest percent of the pixels saturates at 254.
 
@@ -42,16 +42,16 @@ Use the CSV coordinates to measure on the original image.
 The logic in simple terms
 -------------------------
 
-1. Find the grey value below which the lowest part of the pixels lies.
-2. Find the grey value below which 99 percent of the pixels lie.
+1. Find the gray value below which the lowest part of the pixels lies.
+2. Find the gray value below which 99 percent of the pixels lie.
 3. Map the first value to black and the second value to white.
 4. Clip everything outside.
 
 A conceptual example
 --------------------
 
-ROI A has grey values between 10 and 40.
-ROI B has grey values between 100 and 200.
+ROI A has gray values between 10 and 40.
+ROI B has gray values between 100 and 200.
 After the stretch both crops use the full black-to-white range.
 The two crops look equally bright although ROI B is brighter than ROI A in the source image.
 
@@ -65,7 +65,7 @@ The algorithms
 The symbols :math:`P_\ell` and :math:`P_u` are the lower and upper percentiles of the window.
 ``numpy.percentile`` uses linear interpolation [Harris2020]_.
 When :math:`P_u = P_\ell` the window is only clipped.
-The export writes TIFF with ``tifffile`` and PNG with ``matplotlib.pyplot.imsave`` and the grey colour map.
+The export writes TIFF with ``tifffile`` and PNG with ``matplotlib.pyplot.imsave`` and the gray colour map.
 
 If this method fails
 --------------------

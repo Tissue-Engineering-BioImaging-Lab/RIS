@@ -10,7 +10,7 @@ No criterion name reaches these functions.
 What is this method
 -------------------
 
-Four functions compute texture features from the grey-level co-occurrence matrix (GLCM) of a window.
+Four functions compute texture features from the gray-level co-occurrence matrix (GLCM) of a window.
 The features are contrast and energy and entropy and homogeneity.
 
 What is this method used for
@@ -41,11 +41,11 @@ Contrast:
    Large for windows with strong differences between neighbours.
 
 Energy:
-   Large for windows with few repeated grey-level pairs.
+   Large for windows with few repeated gray-level pairs.
    This quantity differs from the signal energy of :doc:`energy`.
 
 Entropy:
-   Large for windows with many different grey-level pairs.
+   Large for windows with many different gray-level pairs.
    The logarithm is the natural logarithm.
    The unit is nats.
    The value differs from the base-2 entropy of :doc:`entropy`.
@@ -57,7 +57,7 @@ The logic in simple terms
 -------------------------
 
 1. Look at every pair of neighbouring pixels.
-2. Count how often each pair of grey values occurs.
+2. Count how often each pair of gray values occurs.
 3. Turn the counts into shares.
 4. Summarise the shares with a formula for each feature.
 5. Repeat for four directions and average.

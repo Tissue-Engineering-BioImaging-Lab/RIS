@@ -27,11 +27,11 @@ Summary table
 ====== =========================================================== =========== ==============================
 ID     Pitfall                                                     Evidence    Methods concerned
 ====== =========================================================== =========== ==============================
-P01    Noise-floor threshold applies to the wrong scale            executed    :doc:`../methods/noise_floor`
+P01    Rose SNR prefilter uses one noise estimate per image        source      :doc:`../methods/noise_floor`
 P02    Two different noise floors                                  source      :doc:`../methods/noise_floor`
 P03    Zero grid step raises ``ZeroDivisionError``                 executed    :doc:`../methods/window_shape`
 P04    Non-square images produce non-square windows                executed    :doc:`../methods/window_shape`
-P05    12-bit data collapses to 16 grey levels                     executed    :doc:`../methods/load_image`
+P05    12-bit data collapses to 16 gray levels                     executed    :doc:`../methods/load_image`
 P06    Multichannel and multipage TIFF files                       executed    :doc:`../methods/load_image`
 P07    ``random`` rank is not reproducible                         executed    :doc:`../methods/greedy_selection`
 P08    Each exported crop has its own intensity scale              source      :doc:`../methods/export_normalisation`
@@ -39,7 +39,7 @@ P09    The same ROI carries two rank numbers                       executed    :
 P10    Unknown criterion falls back without a warning              executed    :doc:`../methods/contrast`
 P11    GUI and CLI defaults differ from engine defaults            source      :doc:`../usage`
 P12    Criteria do not separate signal from noise                  executed    :doc:`../methods/contrast`
-P13    Uniform images fail with an uninformative message           executed    :doc:`../methods/noise_floor`
+P13    Images without a passing window fail with an assertion      executed    :doc:`../methods/noise_floor`
 P14    ``number_samples`` is an upper bound                        executed    :doc:`../methods/greedy_selection`
 P15    Metadata labels are swapped or hold another quantity        executed    :doc:`../methods/outputs`
 P16    Errors are swallowed and the worker reports success         executed    :doc:`../methods/parallel_batch`
@@ -62,23 +62,21 @@ Entries
 
 .. _pitfall-p01:
 
-P01 Noise-floor threshold applies to the wrong scale
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+P01 Rose SNR prefilter uses one noise estimate per image
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-*Evidence:* executed.
+*Evidence:* source.
 
-The comment in ``window_noise_criteria.py`` states that the threshold 0.015 applies to a standard deviation divided by 255.
-The code compares the standard deviation of the raw 8-bit values with 0.015.
-The intended threshold in grey levels is :math:`0.015 \times 255 \approx 3.8`.
-The applied threshold is 0.015 grey levels.
+The grid path of ``ris-classic`` discards a window when its SNR is below 5 (Rose criterion).
+The code computes the SNR as the mean of the window divided by one noise standard deviation.
+The noise standard deviation comes from the whole image (Laplacian estimator of Immerkaer).
+The SNR of a window therefore depends on the window mean and on the noise of the whole image.
+The spread inside the window does not enter the test.
 
-Observed result: a 100 by 100 window with one pixel of value 1 and all others 0 is rejected (standard deviation near 0.01).
-The same window with one pixel of value 2 passes.
-The prefilter therefore removes only constant or almost constant windows.
-
-*Consequence:* dark windows with sensor noise pass the prefilter.
-*Action:* do not rely on the prefilter to remove background.
-Inspect the location plot of every image.
+*Consequence:* a bright window with a flat or a structured content passes the prefilter.
+A dim window with a mean below 5 times the noise estimate does not pass.
+*Action:* inspect the location plot of every image.
+Subtract a high background before loading the image when the background mean exceeds 5 times the noise estimate.
 
 .. _pitfall-p02:
 
@@ -87,10 +85,11 @@ P02 Two different noise floors
 
 *Evidence:* source.
 
-The grid path of ``ris-classic`` uses the threshold 0.015.
-The scalar test ``is_window_above_noise_floor`` uses 0.2.
+The grid path of ``ris-classic`` uses the Rose SNR test with the threshold 5.
+The scalar test ``is_window_above_noise_floor`` uses a standard deviation of 0.2 gray levels.
 The scalar test serves ``ris-ai-mode`` and the grid fallback.
-The comment of the scalar test states that the threshold is the same.
+The comment of the scalar test states that the threshold is the same as the one of the grid path.
+The thresholds and the quantities differ.
 
 *Consequence:* the two engines reject different windows on the same image.
 *Action:* compare results of the two engines only with this difference in mind.
@@ -135,7 +134,7 @@ The JSON metadata of the 200 by 400 image reports a window of 50 by 50 pixels wh
 
 .. _pitfall-p05:
 
-P05 12-bit data collapses to 16 grey levels
+P05 12-bit data collapses to 16 gray levels
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 *Evidence:* executed.
@@ -147,7 +146,7 @@ The conversion yields values between 0 and 15.
 Observed result: an array with values between 0 and 4095 loaded as values between 0 and 15.
 
 *Consequence:* the entropy has an upper bound of 4 bits and not 8 bits.
-All criteria operate on 16 grey levels.
+All criteria operate on 16 gray levels.
 
 *Action:* rescale the data to the full 16-bit range before loading.
 Record the original bit depth in the experiment notes.
@@ -159,10 +158,10 @@ P06 Multichannel and multipage TIFF files
 
 *Evidence:* executed for the multichannel case and source for the multipage case.
 
-TIFF files skip the grey conversion.
+TIFF files skip the gray conversion.
 A colour TIFF keeps its shape of rows by columns by 3.
 ``view_as_windows`` receives a two-dimensional window shape and raises ``ValueError``.
-PNG and JPEG files convert to grey.
+PNG and JPEG files convert to gray.
 
 Observed result: a colour TIFF loaded with shape (64, 64, 3).
 The same data as PNG loaded with shape (64, 64).
@@ -256,7 +255,7 @@ P12 Criteria do not separate signal from noise
 
 *Evidence:* executed.
 
-Contrast and energy and entropy measure the spread or the level of the grey values.
+Contrast and energy and entropy measure the spread or the level of the gray values.
 They do not measure structure.
 A window of random noise scores high on contrast and entropy.
 
@@ -269,18 +268,18 @@ The entropy ranks the noise window above the structured window.
 
 .. _pitfall-p13:
 
-P13 Uniform images fail with an uninformative message
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+P13 Images without a passing window fail with an assertion
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 *Evidence:* executed.
 
-When every window fails the noise prefilter the candidate dictionary is empty.
-``remove_correlated_roi`` then raises ``IndexError("list index out of range")``.
-The assertion message "No uncorrelated ROI found!" is never reached.
+When every window fails the noise prefilter the candidate list is empty.
+The selection stage then raises ``AssertionError("No uncorrelated ROI found!")``.
 
-Observed result: a 256 by 256 image filled with the value 9 raised ``IndexError``.
+Observed result: a 256 by 256 image filled with the value 0 raised ``AssertionError``.
+A 256 by 256 image filled with the value 9 passed the prefilter and returned ROIs, because the noise estimate is 0 and every window with a mean above 0 passes.
 
-*Action:* treat an ``IndexError`` from this stage as "no window passed the noise floor".
+*Action:* treat this ``AssertionError`` as "no window passed the noise floor".
 
 .. _pitfall-p14:
 
@@ -483,8 +482,7 @@ Energy is the mean of the squared normalised intensity.
 A bright window with a small spread scores higher than a dim window with a large spread.
 
 Observed result: a window filled with 255 has an energy of 1.0.
-Such a window is rejected by the prefilter.
-A window of value 250 with a standard deviation of 0.71 grey levels passes the prefilter and scores 0.961.
+A window of value 250 with a standard deviation of 0.71 gray levels scores 0.961.
 
 *Action:* use energy only when brightness is the property of interest.
 

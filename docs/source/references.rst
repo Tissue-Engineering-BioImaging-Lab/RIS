@@ -10,6 +10,18 @@ References
    Use of watersheds in contour detection.
    *International Workshop on Image Processing: Real-time Edge and Motion Detection/Estimation* Rennes France.
 
+.. [Burgess1999] Burgess A. E. (1999).
+   The Rose model, revisited.
+   *Journal of the Optical Society of America A* 16:633.
+
+.. [Bushberg2020] Bushberg J. T. and Seibert J. A. and Leidholdt E. M. Jr. and Boone J. M. (2020).
+   *The Essential Physics of Medical Imaging*.
+   Lippincott Williams & Wilkins.
+
+.. [Cherry2003] Cherry S. R. and Sorenson J. A. and Phelps M. E. (2003).
+   *Physics in Nuclear Medicine* 3rd edition.
+   Saunders.
+
 .. [Cooley1965] Cooley J. W. and Tukey J. W. (1965).
    An algorithm for the machine calculation of complex Fourier series.
    *Mathematics of Computation* 19(90):297-301.

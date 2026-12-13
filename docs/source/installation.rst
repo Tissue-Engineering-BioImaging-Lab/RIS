@@ -15,6 +15,7 @@ just                       1.14 or newer
 The ``ris-ai-mode`` engine needs PyTorch and micro-sam.
 The first run downloads the model checkpoint.
 That download needs network access.
+The file ``uv.lock`` pins micro-sam 1.8.14 and PyTorch 2.14.1, the versions that the thesis reports.
 
 Install with just
 -----------------

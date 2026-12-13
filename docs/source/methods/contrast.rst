@@ -9,7 +9,7 @@ What is this method
 -------------------
 
 The criterion returns the root-mean-square (RMS) contrast of a window.
-It is the population standard deviation of the grey values divided by 255.
+It is the population standard deviation of the gray values divided by 255.
 
 What is this method used for
 ----------------------------
@@ -18,6 +18,10 @@ The criterion ranks windows by the spread of their intensities.
 With ``highest`` the selection prefers windows with large intensity differences.
 With ``lowest`` the selection prefers the flattest windows that passed the prefilter.
 It is the default criterion of the engine and the fallback for unknown names.
+The thesis reports that ``highest`` selects boundary-rich and filamentous regions such as actin.
+Window scales of 4% to 8% of the image side gave this result.
+The thesis reports that ``lowest`` selects homogeneous regions.
+Window scales of 8% to 16% gave this result.
 
 How to use this method
 ----------------------
@@ -46,7 +50,7 @@ Random noise has a high score (see :ref:`P12 <pitfall-p12>`).
 The logic in simple terms
 -------------------------
 
-1. Compute the average grey value of the window.
+1. Compute the average gray value of the window.
 2. Measure how far each pixel lies from that average.
 3. Combine the distances into one typical distance.
 4. Divide by 255 so that the number does not depend on the bit depth of 8-bit images.
@@ -57,7 +61,7 @@ A conceptual example
 A window shows a dark background with one bright cell.
 Most pixels lie near the average and a few lie far from it.
 The typical distance is moderate.
-A second window shows a uniform grey field.
+A second window shows a uniform gray field.
 All pixels lie at the average and the typical distance is zero.
 A third window shows a sharp border between black and white.
 Every pixel lies far from the average and the typical distance is the largest possible.
@@ -79,7 +83,7 @@ NumPy accumulates in ``float32``.
 If this method fails
 --------------------
 
-* Use ``signal-entropy`` when the number of different grey levels matters more than their spread.
+* Use ``signal-entropy`` when the number of different gray levels matters more than their spread.
 * Use ``signal-energy`` when brightness is the property of interest.
 * Use ``rank = random`` when no criterion fits.
 * Compute the Michelson contrast or a local-variance measure outside RIS and select ROIs from the CSV.
@@ -101,4 +105,4 @@ Troubleshooting
 
 * :ref:`P10 <pitfall-p10>` Unknown criterion falls back to this criterion without a warning.
 * :ref:`P12 <pitfall-p12>` Criteria do not separate signal from noise.
-* :ref:`P05 <pitfall-p05>` 12-bit data collapses to 16 grey levels.
+* :ref:`P05 <pitfall-p05>` 12-bit data collapses to 16 gray levels.

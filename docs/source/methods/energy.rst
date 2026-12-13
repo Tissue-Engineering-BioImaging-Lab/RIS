@@ -9,13 +9,15 @@ What is this method
 -------------------
 
 The criterion returns the mean power of the signal in a window.
-It is the mean of the squared grey values after division by 255.
+It is the mean of the squared gray values after division by 255.
 
 What is this method used for
 ----------------------------
 
 The criterion ranks windows by their brightness and their spread together.
 It suits questions where the signal level is the property of interest.
+The thesis reports that energy selects compact high-intensity domains such as nuclei and single cells.
+Window scales of 8% to 32% of the image side gave this result.
 The README names it as the recommended default of the GUI.
 
 How to use this method
@@ -73,7 +75,7 @@ If this method fails
 
 * Use ``classic-contrast`` when the spread matters and the mean does not.
 * Subtract the background before loading the image when a bright background dominates the score.
-* Use ``signal-entropy`` for the number of grey levels.
+* Use ``signal-entropy`` for the number of gray levels.
 
 References
 ----------
@@ -94,4 +96,4 @@ Troubleshooting
 
 * :ref:`P27 <pitfall-p27>` Energy depends on brightness.
 * :ref:`P12 <pitfall-p12>` Criteria do not separate signal from noise.
-* :ref:`P05 <pitfall-p05>` 12-bit data collapses to 16 grey levels.
+* :ref:`P05 <pitfall-p05>` 12-bit data collapses to 16 gray levels.

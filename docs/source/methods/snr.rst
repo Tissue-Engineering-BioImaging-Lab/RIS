@@ -39,7 +39,7 @@ The decibel value is :math:`10 \log_{10}(\mathrm{SNR})`.
 
 The method returns 0 when the standard deviation is 0.
 A constant bright window therefore ranks as the worst window (see :ref:`P19 <pitfall-p19>`).
-The prefilter removes constant windows in the classic engine.
+The prefilter of the classic engine tests the Rose SNR (window mean over the image noise) and not this criterion.
 
 The score equals the inverse of the squared coefficient of variation.
 It does not estimate the camera noise.
@@ -48,7 +48,7 @@ A window of biological structure has a large spread and a low score.
 The logic in simple terms
 -------------------------
 
-1. Compute the average grey value.
+1. Compute the average gray value.
 2. Compute the spread around the average.
 3. Divide the squared average by the squared spread.
 
@@ -86,13 +86,13 @@ References
 
 No dedicated reference.
 The quantity is the inverse squared coefficient of variation.
-The Rose criterion [Rose1948]_ cited in the code comments concerns the noise-floor prefilter (see :doc:`noise_floor`).
+The Rose criterion [Rose1948]_ concerns the noise-floor prefilter and not this criterion (see :doc:`noise_floor`).
 
 Further reading and see also
 ----------------------------
 
 * :doc:`contrast` and :doc:`energy` and :doc:`entropy`.
-* :doc:`noise_floor` for the prefilter that removes constant windows.
+* :doc:`noise_floor` for the Rose SNR prefilter.
 
 Troubleshooting
 ---------------

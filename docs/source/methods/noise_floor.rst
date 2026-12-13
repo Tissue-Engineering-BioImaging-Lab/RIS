@@ -6,34 +6,43 @@ Source: ``lib/auto_roi/window_noise_criteria.py`` and ``lib/auto_roi/is_window_a
 What is this method
 -------------------
 
-The prefilter rejects windows whose standard deviation lies below a threshold.
+The prefilter rejects candidate windows that fail a signal-to-noise test.
 Two versions exist.
-The vectorised version tests every grid window at once.
-The scalar version tests one window.
+The vectorised version belongs to ``ris-classic``.
+It applies the signal-to-noise ratio (SNR) rule of the Rose criterion [Rose1948]_ to every grid window at once.
+A window is discarded when its SNR is below 5.
+The scalar version belongs to ``ris-ai-mode`` and to the grid fallback.
+It rejects a window whose standard deviation is below 0.2 gray levels.
 
 What is this method used for
 ----------------------------
 
-A window with no variation carries no information for any criterion.
-Some criteria divide by the standard deviation.
-The prefilter removes these windows before the scoring step.
+The classic engine removes background-dominated regions before the scoring step.
+The Rose criterion states that a feature is detectable when its SNR reaches 5 [Burgess1999]_ [Cherry2003]_ [Bushberg2020]_.
+The thesis reports that moderate variations of the SNR threshold did not substantially alter the ranking of the high-scoring regions.
+The AI engine does not use the Rose test.
+The segmentation replaces the sliding-window search and the SNR filter.
+The AI engine discards only windows with a gray-value standard deviation below 0.2 gray levels as background.
 
 How to use this method
 ----------------------
 
 The prefilter runs inside the engines.
-The user cannot change the thresholds from the interfaces.
+The interfaces do not expose the thresholds.
+The engine function ``calculate_auto_roi`` reads the optional key ``rose_factor`` from the parameter dictionary.
+The default is 5.0.
+The value is written to the JSON metadata as ``rose-factor``.
 A developer can call the functions.
 
 .. code-block:: python
 
    import numpy as np
-   from lib.auto_roi.window_noise_criteria import window_noise_criteria
+   from lib.auto_roi.window_noise_criteria import window_rose_criteria
    from lib.auto_roi.is_window_above_noise_floor import is_window_above_noise_floor
 
    rows = np.arange(0, 100, 10)
    cols = np.arange(0, 100, 10)
-   mask = window_noise_criteria(image, rows, cols, 32, 32)   # bool, shape (10, 10)
+   mask = window_rose_criteria(image, rows, cols, 32, 32)    # bool, shape (10, 10)
    ok = is_window_above_noise_floor(image[0:32, 0:32])       # single bool
 
 How to interpret the results
@@ -43,18 +52,22 @@ The vectorised version returns a Boolean array with one entry per grid position.
 ``True`` keeps the position.
 The scalar version returns one Boolean.
 
-The thresholds are 0.015 for the vectorised version and 0.2 for the scalar version.
-Both thresholds apply to the standard deviation of the raw 8-bit values.
-A threshold of 0.015 removes only constant or almost constant windows (see :ref:`P01 <pitfall-p01>`).
+The vectorised version keeps a window when its SNR is 5 or more.
+The scalar version keeps a window when the standard deviation of the raw 8-bit values is 0.2 or more.
+The two tests measure different quantities (see :ref:`P02 <pitfall-p02>`).
 
 The logic in simple terms
 -------------------------
 
-The method measures how much the pixel values in a window differ from their average.
+The vectorised version divides the mean of each window by an estimate of the noise of the image.
+A window whose mean lies below 5 times the noise estimate is thrown away.
+The noise estimate comes from the whole image and is computed once (see :ref:`P01 <pitfall-p01>`).
+
+The scalar version measures how much the pixel values in a window differ from their average.
 A window where all pixels have the same value gets a spread of zero.
 The method throws that window away.
 
-To avoid recomputing the average for every overlapping window the method builds a table once.
+To avoid recomputing the average for every overlapping window the vectorised version builds a table once.
 Each entry of the table holds the sum of all pixels above and to the left of it.
 The sum of any window then follows from four table entries.
 
@@ -67,10 +80,26 @@ You subtract the totals at the upper-right and lower-left corners.
 You add back the total at the upper-left corner because you subtracted it twice.
 The method does this for the pixel values and for their squares.
 From these two totals it gets the mean and the spread of each window without visiting the pixels of the window again.
+The Rose test uses the mean.
+The energy and contrast scores of the classic engine use the mean of the squares and the spread.
 
 The algorithms
 --------------
 
+The vectorised version estimates the noise standard deviation :math:`\sigma_n` of the image once with the Laplacian estimator of Immerkaer (1996), as named in the code.
+The estimator convolves the image with the mask :math:`\left[\begin{smallmatrix} 1 & -2 & 1 \\ -2 & 4 & -2 \\ 1 & -2 & 1 \end{smallmatrix}\right]` and sums the absolute response:
+
+.. math::
+
+   \sigma_n = \sqrt{\frac{\pi}{2}} \, \frac{1}{6 (W-2)(H-2)} \sum \left| I * M \right|
+
+A window passes when
+
+.. math::
+
+   \mathrm{SNR}_w = \frac{\mu_w}{\sigma_n} \ge 5
+
+When :math:`\sigma_n = 0` a window passes when its mean is above 0.
 The summed-area table [Crow1984]_ (also named integral image [Viola2001]_) of the image and of its square are built with two cumulative sums.
 A zero row and a zero column pad the tables.
 
@@ -101,34 +130,34 @@ A per-window ``numpy.std`` costs :math:`O(|\mathcal{R}||\mathcal{C}| \cdot hb)`.
 
 The scalar version computes ``numpy.std(window, ddof=0, dtype=float32) >= 0.2``.
 
-The code comment cites the Rose criterion [Rose1948]_ and a value of 4.
-The cited paper reports a value near 5 for the human observer.
+The code comment of ``window_noise_criteria.py`` cites the Rose criterion [Rose1948]_ and gives the threshold 5.
+The thesis chapter on RIS states the same threshold and cites [Burgess1999]_ and [Cherry2003]_ and [Bushberg2020]_.
 
 If this method fails
 --------------------
 
-* Every window rejected: the image is uniform or saturated.
-  The engine then raises ``IndexError`` (see :ref:`P13 <pitfall-p13>`).
+* Every window rejected: the image has no window with an SNR of 5 or more.
+  The engine then raises ``AssertionError`` (see :ref:`P13 <pitfall-p13>`).
   Check the acquisition settings and the intensity range of the file.
-* Too many windows accepted: the threshold is too low for the noise of the camera (see :ref:`P01 <pitfall-p01>`).
+* Background windows accepted: the image noise estimate is high or the background mean is high (see :ref:`P01 <pitfall-p01>`).
   Subtract the background in FIJI/ImageJ before loading the image or inspect the location plot.
 
 References
 ----------
 
 [Crow1984]_ and [Viola2001]_ for the summed-area table.
-[Rose1948]_ for the Rose criterion cited in the code.
+[Rose1948]_ and [Burgess1999]_ and [Cherry2003]_ and [Bushberg2020]_ for the Rose criterion.
 
 Further reading and see also
 ----------------------------
 
 * :doc:`sliding_window` calls the vectorised version.
 * :doc:`grid_fallback` and :doc:`ai_segmentation` call the scalar version.
-* :doc:`contrast` measures the same quantity as the filter.
+* :doc:`contrast` measures the same quantity as the scalar filter.
 
 Troubleshooting
 ---------------
 
 * :ref:`P01 <pitfall-p01>` The threshold applies to the wrong scale.
 * :ref:`P02 <pitfall-p02>` Two different noise floors.
-* :ref:`P13 <pitfall-p13>` Uniform images fail with an uninformative message.
+* :ref:`P13 <pitfall-p13>` Images without a passing window fail with an assertion.

@@ -8,6 +8,9 @@ An experiment often produces many images.
 A measurement needs one or a few regions from each image.
 Choosing those regions by hand introduces variation between operators.
 RIS replaces the manual choice with a repeatable rule.
+The rule is a ranking of candidate windows by an interpretable statistical descriptor.
+It needs no annotated training data and no model training.
+RIS complements segmentation and does not replace it.
 
 The rule has four parts:
 
@@ -19,13 +22,37 @@ The rule has four parts:
 Two engines generate the candidates.
 
 ``ris-classic``
-   Candidates come from a regular grid of window positions that covers the whole image.
+   Candidates come from a regular grid of window positions that covers the whole image (a sliding window).
+   A signal-to-noise filter based on the Rose criterion removes windows with an SNR below 5 (:doc:`methods/noise_floor`).
+   The thesis names this mode RIS-Classic and describes it as deterministic.
+   The rank ``random`` is the exception (see :ref:`P07 <pitfall-p07>`).
 
 ``ris-ai-mode``
    Candidates come from the objects that a segmentation model finds.
+   The model is Segment Anything for Microscopy (µSAM) with the generalist light-microscopy model ``vit_b_lm`` [Archit2025]_.
+   The model is used as distributed, without fine-tuning.
+   The segmentation step replaces the sliding-window search and the SNR filter.
+   The centroids of the segmented objects become the candidates.
    A grid search completes the list when the objects do not provide enough windows.
+   The thesis names this mode RIS-AI.
 
 Both engines share the scoring and the selection stages.
+
+Limitations
+-----------
+
+The thesis states these limitations.
+
+* RIS depends on user-defined parameters: the window scale and the criterion and the number of ROIs.
+  The user must justify the choice relative to the biological question.
+* The criteria are first-order descriptors: energy and contrast and entropy.
+  They do not represent every property of an image.
+* RIS can select imaging artefacts or noise-dominated regions when these produce high criterion values.
+  The signal-to-noise filter reduces this risk.
+* When the selected ROIs cover a large fraction of the image the difference between local ROI analysis and whole-image analysis becomes small.
+* ``ris-ai-mode`` needs more processing time than ``ris-classic`` on the synthetic images of the thesis.
+  The median time per image was 41.7 to 41.9 s for ``ris-ai-mode`` and 0.25 to 1.61 s for ``ris-classic``.
+  On the real images of the thesis ``ris-ai-mode`` needed 890 s for one image with the energy criterion and 712 s for one image with the entropy criterion.
 
 Pipeline
 --------

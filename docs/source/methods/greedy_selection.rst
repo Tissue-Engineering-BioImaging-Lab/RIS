@@ -89,7 +89,7 @@ An unknown ``rank`` raises ``ValueError``.
 If this method fails
 --------------------
 
-* An empty candidate set raises ``IndexError`` (see :ref:`P13 <pitfall-p13>`).
+* An empty candidate set raises ``AssertionError`` (see :ref:`P13 <pitfall-p13>`).
   Lower the window scale or check the image.
 * Use ``ris-ai-mode`` to place windows on objects.
 * Set the NumPy seed before the call when ``random`` must repeat.
@@ -109,6 +109,6 @@ Troubleshooting
 ---------------
 
 * :ref:`P07 <pitfall-p07>` The ``random`` rank is not reproducible.
-* :ref:`P13 <pitfall-p13>` Uniform images fail with an uninformative message.
+* :ref:`P13 <pitfall-p13>` Images without a passing window fail with an assertion.
 * :ref:`P14 <pitfall-p14>` ``number_samples`` is an upper bound.
 * :ref:`P18 <pitfall-p18>` The overlap test rejects windows that only touch.

@@ -109,6 +109,8 @@ Centroids:
    (\bar r_m, \bar c_m) = \frac{1}{|\Omega_m|} \sum_{(r,c) \in \Omega_m} (r, c)
 
 The model type and the mode and the minimum area are constants in the code.
+The experiments of the thesis segmented each image as a whole in one pass without tiling and without fine-tuning of the model.
+The thesis used micro-sam 1.8.14 and PyTorch 2.14.1.
 
 If this method fails
 --------------------
